@@ -1,0 +1,482 @@
+/**
+ * The metrics of one orientation (WORKFLOW §2.2). An orientation is a "down" vector: the
+ * direction, in the part's own frame, that ends up pointing at the bed.
+ */
+import { DEG, normalize, perpendicularBasis, type Vec3 } from './math';
+import type { Analysis } from './mesh';
+
+export interface Load {
+  /** Direction of the force on the part, in the part's own frame. */
+  direction: Vec3;
+  weight?: number;
+}
+
+export interface EvaluateOptions {
+  /** Faces steeper than this from vertical need support. Default 45°. */
+  overhangAngleDeg?: number;
+  loads?: readonly Load[];
+  /** 1 per triangle the user marked as a visible ("cosmetic") face. */
+  cosmeticMask?: Uint8Array;
+  /** Support columns along the longer side of the footprint. Default 96. */
+  gridResolution?: number;
+}
+
+export interface Metrics {
+  /** mm³ of support material, from the bed or the part below up to each overhang. */
+  supportVolume: number;
+  /** mm² of surface that needs support. */
+  overhangArea: number;
+  /** mm. */
+  buildHeight: number;
+  /** mm² of flat face on the bed. */
+  contactArea: number;
+  /** mm², weighted: gently sloped top surfaces show visible layer steps. */
+  stairStep: number;
+  /** Centre-of-mass height over its distance to the edge of the footprint; 10 = unstable. */
+  tippingRisk: number;
+  /** 0 = load runs along the layers (strong), 1 = it pulls the layers apart (weak). */
+  loadAcrossLayers: number;
+  /** mm² of cosmetic surface that would sit on supports. */
+  cosmeticExposure: number;
+}
+
+export const DEFAULT_OVERHANG_DEG = 45;
+export const MAX_TIPPING = 10;
+const DEFAULT_GRID = 96;
+const CONTACT_COS = -0.9999; // within ~0.8° of facing straight down
+const STAIR_MIN_DEG = 0.5;
+const STAIR_MAX_DEG = 30;
+// Sample offsets inside each column, as fractions of the cell: irrational-ish so samples
+// don't land exactly on the edges of axis-aligned triangles.
+const JITTER_U = 0.01379;
+const JITTER_V = 0.02917;
+
+/** Per-triangle class. */
+const Kind = {
+  Skip: 0,
+  Up: 1,
+  DownOk: 2,
+  NeedsSupport: 3,
+  Contact: 4,
+} as const;
+
+/** Reusable buffers, so evaluating hundreds of orientations doesn't churn the GC. */
+export interface Scratch {
+  proj: Float64Array;
+  kind: Uint8Array;
+  head: Int32Array;
+  flag: Uint8Array;
+  entryH: Float64Array;
+  entryKind: Uint8Array;
+  entryNext: Int32Array;
+  sortH: Float64Array;
+  sortKind: Uint8Array;
+  pts: Float64Array;
+}
+
+export function createScratch(): Scratch {
+  return {
+    proj: new Float64Array(0),
+    kind: new Uint8Array(0),
+    head: new Int32Array(0),
+    flag: new Uint8Array(0),
+    entryH: new Float64Array(1024),
+    entryKind: new Uint8Array(1024),
+    entryNext: new Int32Array(1024),
+    sortH: new Float64Array(64),
+    sortKind: new Uint8Array(64),
+    pts: new Float64Array(0),
+  };
+}
+
+function frameFor(down: Vec3): { up: Vec3; e1: Vec3; e2: Vec3 } {
+  const d = normalize(down);
+  if (d[0] === 0 && d[1] === 0 && d[2] === 0) throw new Error('The down direction is zero.');
+  const up: Vec3 = [-d[0], -d[1], -d[2]];
+  const [e1, e2] = perpendicularBasis(up);
+  return { up, e1, e2 };
+}
+
+interface Projection {
+  up: Vec3;
+  e1: Vec3;
+  e2: Vec3;
+  umin: number;
+  umax: number;
+  vmin: number;
+  vmax: number;
+  wmin: number;
+  wmax: number;
+  eps: number;
+}
+
+/** Projects every vertex into (u, v, height above the bed) and classifies every triangle. */
+function projectAndClassify(
+  a: Analysis,
+  down: Vec3,
+  opts: EvaluateOptions,
+  s: Scratch,
+): Projection {
+  const { up, e1, e2 } = frameFor(down);
+  const T = a.triangles;
+  const P = a.positions;
+  const nv = T * 3;
+  if (s.proj.length < nv * 3) s.proj = new Float64Array(nv * 3);
+  if (s.kind.length < T) s.kind = new Uint8Array(T);
+  const proj = s.proj;
+
+  let umin = Infinity;
+  let umax = -Infinity;
+  let vmin = Infinity;
+  let vmax = -Infinity;
+  let wmin = Infinity;
+  let wmax = -Infinity;
+  for (let v = 0; v < nv; v++) {
+    const x = P[v * 3];
+    const y = P[v * 3 + 1];
+    const z = P[v * 3 + 2];
+    const u = x * e1[0] + y * e1[1] + z * e1[2];
+    const w2 = x * e2[0] + y * e2[1] + z * e2[2];
+    const h = x * up[0] + y * up[1] + z * up[2];
+    proj[v * 3] = u;
+    proj[v * 3 + 1] = w2;
+    proj[v * 3 + 2] = h;
+    if (u < umin) umin = u;
+    if (u > umax) umax = u;
+    if (w2 < vmin) vmin = w2;
+    if (w2 > vmax) vmax = w2;
+    if (h < wmin) wmin = h;
+    if (h > wmax) wmax = h;
+  }
+  for (let v = 0; v < nv; v++) proj[v * 3 + 2] -= wmin;
+
+  const eps = Math.max(1e-3, 1e-4 * a.diagonal);
+  const sinLimit = Math.sin((opts.overhangAngleDeg ?? DEFAULT_OVERHANG_DEG) * DEG);
+  const N = a.normals;
+  for (let t = 0; t < T; t++) {
+    if (a.areas[t] === 0) {
+      s.kind[t] = Kind.Skip;
+      continue;
+    }
+    const f = N[t * 3] * up[0] + N[t * 3 + 1] * up[1] + N[t * 3 + 2] * up[2];
+    const h0 = proj[t * 9 + 2];
+    const h1 = proj[t * 9 + 5];
+    const h2 = proj[t * 9 + 8];
+    if (f > 0) s.kind[t] = Kind.Up;
+    else if (f === 0) s.kind[t] = Kind.Skip;
+    else if (f < CONTACT_COS && Math.max(h0, h1, h2) < eps) s.kind[t] = Kind.Contact;
+    else if (-f > sinLimit && (h0 + h1 + h2) / 3 > eps) s.kind[t] = Kind.NeedsSupport;
+    else s.kind[t] = Kind.DownOk;
+  }
+  return { up, e1, e2, umin, umax, vmin, vmax, wmin, wmax, eps };
+}
+
+/** 1 for every triangle that needs support in this orientation. */
+export function overhangMask(
+  a: Analysis,
+  down: Vec3,
+  opts: EvaluateOptions = {},
+  scratch: Scratch = createScratch(),
+): Uint8Array {
+  projectAndClassify(a, down, opts, scratch);
+  const mask = new Uint8Array(a.triangles);
+  for (let t = 0; t < a.triangles; t++) mask[t] = scratch.kind[t] === Kind.NeedsSupport ? 1 : 0;
+  return mask;
+}
+
+function growEntries(s: Scratch): void {
+  const n = s.entryH.length * 2;
+  const h = new Float64Array(n);
+  h.set(s.entryH);
+  const k = new Uint8Array(n);
+  k.set(s.entryKind);
+  const nx = new Int32Array(n);
+  nx.set(s.entryNext);
+  s.entryH = h;
+  s.entryKind = k;
+  s.entryNext = nx;
+}
+
+/**
+ * Support volume by column rasterisation: a grid of vertical columns over the footprint; in each
+ * column, every overhang that needs support gets a pillar down to the surface below it (or the
+ * bed). Only columns under an overhang are stored.
+ */
+function supportVolume(a: Analysis, p: Projection, opts: EvaluateOptions, s: Scratch): number {
+  const T = a.triangles;
+  let anyNeeds = false;
+  for (let t = 0; t < T; t++) {
+    if (s.kind[t] === Kind.NeedsSupport) {
+      anyNeeds = true;
+      break;
+    }
+  }
+  if (!anyNeeds) return 0;
+
+  const du = p.umax - p.umin;
+  const dv = p.vmax - p.vmin;
+  const cell = Math.max(du, dv) / (opts.gridResolution ?? DEFAULT_GRID);
+  if (!(cell > 0)) return 0;
+  const nu = Math.max(1, Math.ceil(du / cell));
+  const nvCols = Math.max(1, Math.ceil(dv / cell));
+  const cols = nu * nvCols;
+  if (s.head.length < cols) {
+    s.head = new Int32Array(cols);
+    s.flag = new Uint8Array(cols);
+  }
+  s.head.fill(-1, 0, cols);
+  s.flag.fill(0, 0, cols);
+  const proj = s.proj;
+  let count = 0;
+  let iLo = nu;
+  let iHi = -1;
+  let jLo = nvCols;
+  let jHi = -1;
+
+  // mode 0: flag the columns under overhangs. mode 1: record every surface crossing them.
+  const raster = (t: number, mode: 0 | 1): void => {
+    const o = t * 9;
+    const u0 = proj[o];
+    const v0 = proj[o + 1];
+    const h0 = proj[o + 2];
+    const u1 = proj[o + 3];
+    const v1 = proj[o + 4];
+    const h1 = proj[o + 5];
+    const u2 = proj[o + 6];
+    const v2 = proj[o + 7];
+    const h2 = proj[o + 8];
+    const area2 = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+    if (Math.abs(area2) < 1e-12 * cell * cell) return;
+    const inv = 1 / area2;
+    let i0 = Math.ceil((Math.min(u0, u1, u2) - p.umin) / cell - 0.5 - JITTER_U);
+    let i1 = Math.floor((Math.max(u0, u1, u2) - p.umin) / cell - 0.5 - JITTER_U);
+    let j0 = Math.ceil((Math.min(v0, v1, v2) - p.vmin) / cell - 0.5 - JITTER_V);
+    let j1 = Math.floor((Math.max(v0, v1, v2) - p.vmin) / cell - 0.5 - JITTER_V);
+    if (mode === 1) {
+      i0 = Math.max(i0, iLo);
+      i1 = Math.min(i1, iHi);
+      j0 = Math.max(j0, jLo);
+      j1 = Math.min(j1, jHi);
+    } else {
+      i0 = Math.max(i0, 0);
+      i1 = Math.min(i1, nu - 1);
+      j0 = Math.max(j0, 0);
+      j1 = Math.min(j1, nvCols - 1);
+    }
+    const kind = s.kind[t];
+    for (let j = j0; j <= j1; j++) {
+      const sv = p.vmin + (j + 0.5 + JITTER_V) * cell;
+      for (let i = i0; i <= i1; i++) {
+        const su = p.umin + (i + 0.5 + JITTER_U) * cell;
+        const l0 = ((u1 - su) * (v2 - sv) - (u2 - su) * (v1 - sv)) * inv;
+        const l1 = ((u2 - su) * (v0 - sv) - (u0 - su) * (v2 - sv)) * inv;
+        const l2 = 1 - l0 - l1;
+        if (l0 < 0 || l1 < 0 || l2 < 0) continue;
+        const col = j * nu + i;
+        if (mode === 0) {
+          s.flag[col] = 1;
+          if (i < iLo) iLo = i;
+          if (i > iHi) iHi = i;
+          if (j < jLo) jLo = j;
+          if (j > jHi) jHi = j;
+          continue;
+        }
+        if (!s.flag[col]) continue;
+        if (count === s.entryH.length) growEntries(s);
+        s.entryH[count] = l0 * h0 + l1 * h1 + l2 * h2;
+        s.entryKind[count] = kind;
+        s.entryNext[count] = s.head[col];
+        s.head[col] = count;
+        count++;
+      }
+    }
+  };
+
+  for (let t = 0; t < T; t++) if (s.kind[t] === Kind.NeedsSupport) raster(t, 0);
+  if (iHi < 0) return 0;
+  for (let t = 0; t < T; t++) if (s.kind[t] !== Kind.Skip) raster(t, 1);
+
+  let total = 0;
+  for (let j = jLo; j <= jHi; j++) {
+    for (let i = iLo; i <= iHi; i++) {
+      const col = j * nu + i;
+      if (!s.flag[col]) continue;
+      // Gather and insertion-sort this column's crossings by height; at equal height a
+      // top surface comes before a bottom one, so touching bodies leave no gap.
+      let n = 0;
+      for (let e = s.head[col]; e !== -1; e = s.entryNext[e]) {
+        if (n === s.sortH.length) {
+          const h = new Float64Array(n * 2);
+          h.set(s.sortH);
+          const k = new Uint8Array(n * 2);
+          k.set(s.sortKind);
+          s.sortH = h;
+          s.sortKind = k;
+        }
+        const h = s.entryH[e];
+        const k = s.entryKind[e];
+        const rank = k === Kind.Up ? 0 : 1;
+        let m = n - 1;
+        while (m >= 0) {
+          const hm = s.sortH[m];
+          const rm = s.sortKind[m] === Kind.Up ? 0 : 1;
+          if (hm > h || (hm === h && rm > rank)) {
+            s.sortH[m + 1] = hm;
+            s.sortKind[m + 1] = s.sortKind[m];
+            m--;
+          } else break;
+        }
+        s.sortH[m + 1] = h;
+        s.sortKind[m + 1] = k;
+        n++;
+      }
+      let below = 0; // the bed
+      for (let m = 0; m < n; m++) {
+        const h = s.sortH[m];
+        if (s.sortKind[m] === Kind.NeedsSupport && h > below) total += h - below;
+        below = h;
+      }
+    }
+  }
+  return total * cell * cell;
+}
+
+/** Convex hull (monotone chain) of 2D points packed as [u0, v0, u1, v1, ...]. CCW. */
+function convexHull(pts: Float64Array, n: number): number[] {
+  const order = Array.from({ length: n }, (_, i) => i);
+  order.sort((p, q) => pts[p * 2] - pts[q * 2] || pts[p * 2 + 1] - pts[q * 2 + 1]);
+  const cross = (o: number, p: number, q: number): number =>
+    (pts[p * 2] - pts[o * 2]) * (pts[q * 2 + 1] - pts[o * 2 + 1]) -
+    (pts[p * 2 + 1] - pts[o * 2 + 1]) * (pts[q * 2] - pts[o * 2]);
+  const lower: number[] = [];
+  for (const i of order) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], i) <= 0)
+      lower.pop();
+    lower.push(i);
+  }
+  const upper: number[] = [];
+  for (let k = order.length - 1; k >= 0; k--) {
+    const i = order[k];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], i) <= 0)
+      upper.pop();
+    upper.push(i);
+  }
+  lower.pop();
+  upper.pop();
+  return lower.concat(upper);
+}
+
+function tippingRisk(a: Analysis, p: Projection, s: Scratch): number {
+  const T = a.triangles;
+  const proj = s.proj;
+  let n = 0;
+  const ensure = (k: number) => {
+    if (s.pts.length < k * 2) {
+      const next = new Float64Array(Math.max(k * 2, s.pts.length * 2));
+      next.set(s.pts.subarray(0, n * 2));
+      s.pts = next;
+    }
+  };
+  for (let t = 0; t < T; t++) {
+    if (s.kind[t] !== Kind.Contact) continue;
+    ensure(n + 3);
+    for (let k = 0; k < 3; k++) {
+      s.pts[n * 2] = proj[t * 9 + k * 3];
+      s.pts[n * 2 + 1] = proj[t * 9 + k * 3 + 1];
+      n++;
+    }
+  }
+  if (n === 0) {
+    // No flat face on the bed: it rests on whatever vertices touch it.
+    for (let v = 0; v < T * 3; v++) {
+      if (proj[v * 3 + 2] >= p.eps) continue;
+      ensure(n + 1);
+      s.pts[n * 2] = proj[v * 3];
+      s.pts[n * 2 + 1] = proj[v * 3 + 1];
+      n++;
+    }
+  }
+  if (n < 3) return MAX_TIPPING;
+  const hull = convexHull(s.pts, n);
+  if (hull.length < 3) return MAX_TIPPING;
+
+  const c = a.centerOfMass;
+  const cu = c[0] * p.e1[0] + c[1] * p.e1[1] + c[2] * p.e1[2];
+  const cv = c[0] * p.e2[0] + c[1] * p.e2[1] + c[2] * p.e2[2];
+  const ch = c[0] * p.up[0] + c[1] * p.up[1] + c[2] * p.up[2] - p.wmin;
+  let dist = Infinity;
+  for (let k = 0; k < hull.length; k++) {
+    const i = hull[k];
+    const j = hull[(k + 1) % hull.length];
+    const ex = s.pts[j * 2] - s.pts[i * 2];
+    const ey = s.pts[j * 2 + 1] - s.pts[i * 2 + 1];
+    const len = Math.hypot(ex, ey);
+    if (len === 0) continue;
+    // Signed distance, positive inside a counter-clockwise hull.
+    const d = (ex * (cv - s.pts[i * 2 + 1]) - ey * (cu - s.pts[i * 2])) / len;
+    if (d < dist) dist = d;
+  }
+  if (!(dist > 0)) return MAX_TIPPING; // the centre of mass is outside the footprint
+  return Math.min(MAX_TIPPING, Math.max(0, ch) / Math.max(dist, 0.01 * a.diagonal));
+}
+
+function loadAcrossLayers(a: Analysis, up: Vec3, loads: readonly Load[] | undefined): number {
+  if (loads && loads.length > 0) {
+    let sum = 0;
+    let weights = 0;
+    for (const load of loads) {
+      const w = load.weight ?? 1;
+      const d = normalize(load.direction);
+      sum += w * Math.abs(d[0] * up[0] + d[1] * up[1] + d[2] * up[2]);
+      weights += w;
+    }
+    return weights > 0 ? sum / weights : 0;
+  }
+  // No loads given: assume the part is stressed along its longest axis.
+  const ax = a.principalAxes[0];
+  return Math.abs(ax[0] * up[0] + ax[1] * up[1] + ax[2] * up[2]);
+}
+
+/** All the metrics of one orientation. */
+export function evaluate(
+  a: Analysis,
+  down: Vec3,
+  opts: EvaluateOptions = {},
+  scratch: Scratch = createScratch(),
+): Metrics {
+  const p = projectAndClassify(a, down, opts, scratch);
+  const T = a.triangles;
+  const N = a.normals;
+  const cosStairMax = Math.cos(STAIR_MAX_DEG * DEG);
+  const cosStairMin = Math.cos(STAIR_MIN_DEG * DEG);
+  const cosmetic = opts.cosmeticMask;
+  let overhangArea = 0;
+  let contactArea = 0;
+  let stairStep = 0;
+  let cosmeticExposure = 0;
+  for (let t = 0; t < T; t++) {
+    const k = scratch.kind[t];
+    const area = a.areas[t];
+    if (k === Kind.Contact) contactArea += area;
+    else if (k === Kind.NeedsSupport) {
+      overhangArea += area;
+      if (cosmetic && cosmetic[t]) cosmeticExposure += area;
+    } else if (k === Kind.Up) {
+      const f = N[t * 3] * p.up[0] + N[t * 3 + 1] * p.up[1] + N[t * 3 + 2] * p.up[2];
+      if (f > cosStairMax && f < cosStairMin) {
+        const tilt = Math.acos(Math.min(1, f)) / DEG;
+        stairStep += area * (1 - tilt / STAIR_MAX_DEG);
+      }
+    }
+  }
+  return {
+    supportVolume: supportVolume(a, p, opts, scratch),
+    overhangArea,
+    buildHeight: p.wmax - p.wmin,
+    contactArea,
+    stairStep,
+    tippingRisk: tippingRisk(a, p, scratch),
+    loadAcrossLayers: loadAcrossLayers(a, p.up, opts.loads),
+    cosmeticExposure,
+  };
+}

@@ -41,6 +41,7 @@ CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and bui
 
 - Node 26 (`.nvmrc`), pnpm 12 (`packageManager` in package.json).
 - **TypeScript is pinned to `~6.0`.** typescript-eslint 8.x supports `<6.1`; move to TypeScript 7 only when it does.
+- **`noUncheckedIndexedAccess` is off on purpose.** The web app type-checks core's source directly (no build step), and the engine's typed-array kernels would need `!` on every read. Bounds are covered by the engine tests instead.
 - The repo lives in a OneDrive folder. If `pnpm install` or a build fails with `EPERM`/`EBUSY`, pause OneDrive sync and retry.
 - Shell is Windows PowerShell 5.1: chain with `;`, not `&&`.
 
