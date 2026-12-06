@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Builds and caches
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Local env and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Test output (Playwright, later)
+playwright-report/
+test-results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/

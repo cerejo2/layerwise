@@ -1,0 +1,96 @@
+/*
+ * Layerwise design tokens. Source of truth: docs/design-system.md.
+ * Dark is the default theme; [data-theme='light'] overrides it.
+ * Components never use raw hex values: they use the Tailwind names mapped in index.css.
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --lw-bg: #0f172a;
+  --lw-viewport: #0b1120; /* 3D canvas background, a step deeper than the page */
+  --lw-surface: #1b2336;
+  --lw-surface-2: #272f42;
+  --lw-border: #334155; /* decorative dividers */
+  --lw-border-strong: #64748b; /* form fields and controls: >= 3:1 on bg */
+
+  /* Text */
+  --lw-fg: #f8fafc; /* 17.1:1 on bg */
+  --lw-fg-muted: #94a3b8; /* 7.0:1 on bg, 5.2:1 on surface-2 */
+
+  /* Brand: "hot nozzle" orange for the main action */
+  --lw-accent: #f97316; /* 6.4:1 on bg */
+  --lw-on-accent: #0f172a;
+
+  /* Meaning */
+  --lw-success: #22c55e; /* improvements: "-38% supports" */
+  --lw-info: #22d3ee; /* load arrows, highlights */
+  --lw-warning: #f59e0b;
+  --lw-danger: #ef4444;
+  --lw-on-danger: #000000;
+  --lw-ring: #ffffff; /* focus ring: visible over the 3D canvas */
+
+  /* Score heatmap (orientation sphere): low -> high */
+  --lw-heat-0: #1e3a8a;
+  --lw-heat-1: #0891b2;
+  --lw-heat-2: #22c55e;
+  --lw-heat-3: #facc15;
+  --lw-heat-4: #f97316;
+
+  /* Light emission (glows, used sparingly) */
+  --lw-glow-accent: 0 0 0 1px rgb(249 115 22 / 0.35), 0 8px 32px -8px rgb(249 115 22 / 0.45);
+  --lw-shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.6);
+  --lw-grid-line: rgb(148 163 184 / 0.07); /* print-bed grid on the page background */
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --lw-bg: #f8fafc;
+  --lw-viewport: #e2e8f0;
+  --lw-surface: #ffffff;
+  --lw-surface-2: #f1f5f9;
+  --lw-border: #e2e8f0;
+  --lw-border-strong: #64748b;
+
+  --lw-fg: #0f172a;
+  --lw-fg-muted: #475569; /* 7.2:1 on bg */
+
+  --lw-accent: #c2410c; /* 5.0:1 on bg */
+  --lw-on-accent: #ffffff; /* 5.2:1 on accent */
+
+  --lw-success: #15803d;
+  --lw-info: #0e7490;
+  --lw-warning: #b45309;
+  --lw-danger: #b91c1c;
+  --lw-on-danger: #ffffff;
+  --lw-ring: #0f172a;
+
+  --lw-glow-accent: 0 0 0 1px rgb(194 65 12 / 0.3), 0 8px 24px -10px rgb(194 65 12 / 0.35);
+  --lw-shadow-panel: 0 1px 2px 0 rgb(15 23 42 / 0.06), 0 12px 32px -16px rgb(15 23 42 / 0.18);
+  --lw-grid-line: rgb(15 23 42 / 0.05);
+}
+
+/* Motion. GSAP reads these too (Phase 6). */
+:root {
+  --lw-dur-instant: 100ms; /* press feedback */
+  --lw-dur-fast: 160ms; /* hover, toggles */
+  --lw-dur-base: 260ms; /* panels, step changes */
+  --lw-dur-slow: 480ms; /* model reveal, goal switch */
+  --lw-dur-hero: 900ms; /* before -> after money shot */
+  --lw-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* enter: fast start, soft landing */
+  --lw-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* camera and part moves */
+  --lw-ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* exit: leaves faster than it enters */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lw-dur-instant: 0ms;
+    --lw-dur-fast: 0ms;
+    --lw-dur-base: 0ms;
+    --lw-dur-slow: 0ms;
+    --lw-dur-hero: 0ms;
+  }
+}

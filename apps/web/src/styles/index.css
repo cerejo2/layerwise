@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Map tokens to Tailwind utilities: bg-surface, text-fg-muted, border-border-strong, ... */
+@theme inline {
+  --color-bg: var(--lw-bg);
+  --color-viewport: var(--lw-viewport);
+  --color-surface: var(--lw-surface);
+  --color-surface-2: var(--lw-surface-2);
+  --color-border: var(--lw-border);
+  --color-border-strong: var(--lw-border-strong);
+  --color-fg: var(--lw-fg);
+  --color-fg-muted: var(--lw-fg-muted);
+  --color-accent: var(--lw-accent);
+  --color-on-accent: var(--lw-on-accent);
+  --color-success: var(--lw-success);
+  --color-info: var(--lw-info);
+  --color-warning: var(--lw-warning);
+  --color-danger: var(--lw-danger);
+  --color-on-danger: var(--lw-on-danger);
+  --color-ring: var(--lw-ring);
+
+  --shadow-glow: var(--lw-glow-accent);
+  --shadow-panel: var(--lw-shadow-panel);
+
+  --ease-out: var(--lw-ease-out);
+  --ease-in-out: var(--lw-ease-in-out);
+  --ease-in: var(--lw-ease-in);
+}
+
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--lw-bg);
+  }
+
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    /* A faint print-bed grid behind everything. */
+    background-image:
+      linear-gradient(var(--lw-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--lw-grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lw-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--lw-accent);
+    color: var(--lw-on-accent);
+  }
+
+  /* Numbers line up in comparisons ("-38%", "2h 14m"). */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

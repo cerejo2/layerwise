@@ -1,0 +1,447 @@
+# Layerwise: Build Workflow
+
+> Status: draft v0.2 · Owner: Rodrigo Cerejo (Cerejo) · Updated: 2026-12-06
+>
+> This is the working plan: what the product does, how the engine thinks, and the order we build it in.
+> The README is the public face. This file is the map.
+
+---
+
+## 0. Decisions so far
+
+| # | Decision | Choice | Why |
+|---|----------|--------|-----|
+| D1 | Product | Goal-driven print assistant for FDM printers | Slicers auto-orient; none ask *what the part is for* and explain the trade-off |
+| D2 | Users | Hobbyists **and** print services / farms | Hobbyists bring reach, farms bring a real workflow (intake → quote → queue) |
+| D3 | Platform | Web app, runs **entirely in the browser** | No install, free hosting, client files never leave the machine |
+| D4 | AI | Recognises the part (what it is, where the load goes, which faces matter) | Turns "upload a mesh" into "answer one question" |
+| D5 | AI providers | Pluggable, bring-your-own-key: Claude (default), Gemini, local Ollama | Open source can't pay for everyone's tokens; farms can stay 100% local |
+| D6 | Business model | Fully open source | Reach, trust, portfolio |
+| D7 | Languages | README in EN (+ PT copy); UI in EN and PT | Community is English-first; home market is Portuguese |
+| D8 | Materials (v1) | PLA, PETG, ABS, ASA, TPU, PA (nylon), PC, CF-filled variants | The popular ones; user picks, or the AI picks from the goal |
+| D9 | Physical validation | Test prints at NERD (DETI, Univ. Aveiro) | No printer at home for now |
+| D10 | Visual ambition | "Incredible": rich motion and 3D, where in the tool **motion explains the engine** and the landing page is the showreel | Council review (2026-12-06): the wow moment is watching *your* part find its best side, not a decorative background |
+| D11 | Accounts | The tool never asks for an account. Sign-in exists only for print-service owners, on a page with live 3D examples (§5.4). The first screen gets a sample-part Showroom instead (§5.3) | A login at the door contradicts "no account, files never leave". The Showroom delivers the 3D-first impression without the friction |
+| D12 | Design skills | Six skills, each assigned to a phase (§5.5). Only design tokens come before the Phase 1b gate | Design helps the engine (debug viewer → search animation) instead of delaying it |
+| D13 | Licence | MIT for the repo (Phase 0); revisit for `farm` when it exists | The §10 proposal; max adoption, our own engine |
+| D14 | Toolchain | Node 26, pnpm 12 workspaces, Vite 8, React 19, Tailwind 4, Vitest 5, TypeScript pinned to 6.0 | TypeScript 7 (native) isn't supported by typescript-eslint yet (`<6.1`) |
+| D15 | Design tokens | Dark-first slate, "hot nozzle" orange accent, IBM Plex Sans + JetBrains Mono, self-hosted fonts ([design-system.md](design-system.md)) | From `ui-ux-pro-max`, checked for WCAG AA; self-hosting keeps fonts private and offline |
+
+**Still open:** domain name, logo, reference laptop for the frame-rate budget, accounts beyond farm mode.
+
+---
+
+## 1. Product workflow (what the user goes through)
+
+### 1.1 Maker flow
+
+```mermaid
+flowchart LR
+  A[Drop STL / 3MF / OBJ<br/>or pick a sample part] --> B[Check & repair mesh]
+  B --> C{AI key set?}
+  C -- yes --> D[AI recognises the part]
+  C -- no --> E[Manual questions]
+  D --> F[Confirm goal, load, looks, material]
+  E --> F
+  F --> G[Search orientations]
+  G --> H{Too big or too wasteful?}
+  H -- yes --> I[Propose split + connectors]
+  H -- no --> J[Recommend settings]
+  I --> J
+  J --> K[Compare top 3 side by side]
+  K --> L[Export for my slicer + report]
+```
+
+1. **Drop the file, or pick a sample part.** STL, 3MF or OBJ (STEP comes later). Pick a printer profile: bed size, nozzle and enclosure yes/no. No file at hand? The Showroom (§5.3) runs the whole flow on a sample part.
+2. **Mesh check.** Non-manifold edges, flipped normals, holes, unit guess (mm vs inch). Auto-repair with a clear "we fixed X" message.
+3. **Recognise (AI, optional).** Six rendered views plus basic geometry go to the model, which returns what the part is, its likely load directions, its cosmetic faces and a suggested goal and material. The user always confirms or edits this.
+4. **Ask the main objective.** It is the heart of the product. One screen:
+   - **Goal:** Strength · Looks · Speed · Least material · Balanced
+   - **Where does the force go?** Click a face or drag an arrow on the model. The AI pre-fills this.
+   - **Which side must look good?** Click faces.
+   - **Where will it live?** Indoors · Outdoors/sun · Hot (car, near a motor) · Flexes/bends
+   - **Material:** pick one, or "choose for me".
+5. **Search.** The engine scores hundreds of orientations against the goal (§2).
+6. **Split, if it pays off.** Triggered when the part doesn't fit the bed, or when supports exceed a threshold. The engine proposes cut planes plus connectors (pins, dovetails) and shows the savings.
+7. **Settings.** Layer height, walls, infill density and pattern, top/bottom layers, supports (type and where), brim, temperatures. Every value comes with a one-line reason.
+8. **Compare.** The top 3 options side by side: time, grams, €, support volume, a strength score and a looks score, each with its "why".
+9. **Export.** A 3MF already oriented, with slicer settings embedded where the format allows (Bambu Studio / OrcaSlicer / PrusaSlicer), a rotated STL plus a settings sheet for Cura and others, and a PDF report.
+
+### 1.2 Print-service / farm flow
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant L as Layerwise (shop link)
+  participant S as Print service
+  S->>L: Owner signs in (3D sign-in page), sets prices
+  C->>L: Upload part + answer the objective questions (no account)
+  L->>L: Orient, estimate, quote
+  L->>C: Instant quote (range) + options
+  C->>S: Accept quote
+  S->>L: Job enters queue
+  S->>S: Print, mark done
+  L->>C: Status updates
+```
+
+- **Shop link:** `layerwise.app/s/<shop>`. The client answers the same objective questions, so the service finally knows *why* the part exists.
+- **Auto-quote:** grams × €/kg + machine hours × €/h + fixed handling + margin. The shop sets every price.
+- **Queue:** jobs with status (new → accepted → printing → done → collected), the chosen orientation and settings attached.
+- **Shareable report:** if the service doesn't want the queue, it gets a link or PDF with the recommendation.
+
+The core stays client-side. **Farm mode** is an optional module backed by Supabase (open source, self-hostable), so each shop owns its data. Only the shop owner signs in. Clients use the shop link without an account and leave an email only if they want status updates.
+
+---
+
+## 2. Engine design
+
+### 2.1 Pipeline
+
+```
+mesh ─▶ repair ─▶ analyse (normals, areas, BVH, convex hull, PCA)
+     ─▶ candidates ─▶ metrics per candidate ─▶ score by goal ─▶ Pareto front
+     ─▶ local refine ─▶ top 3 ─▶ explanations ─▶ settings ─▶ export
+```
+
+All heavy work runs in Web Workers. Above ~500k triangles we score on a decimated copy and validate the winners on the full mesh.
+
+### 2.2 Candidate orientations
+
+- Large flat faces from the convex hull, grouped by normal: each one is "this face on the bed".
+- ± principal axes (PCA), plus the 6 axis-aligned orientations.
+- ~200 directions on a Fibonacci sphere for coverage.
+- Local refinement around the best 10.
+- Rotation about Z only matters for bed fit and multi-part packing, so it is solved last.
+
+### 2.3 Metrics
+
+| Metric | How | Matters most for |
+|--------|-----|------------------|
+| **Overhang area** | Downward faces steeper than the material's limit | Looks, Least material |
+| **Support volume** | Overhang area projected down to bed/model (raycast via BVH) | Least material, Speed, Looks |
+| **Load vs layers** | Angle between the load direction(s) and Z. Tension across layers is the weak case | Strength |
+| **Build height** | Z extent → layer count → time | Speed |
+| **Bed contact** | First-layer area and shape | Adhesion; warping for ABS/ASA/PA |
+| **Cosmetic exposure** | Cosmetic faces touching supports, or facing down | Looks |
+| **Stair-stepping** | Area of shallow slopes (visible layer steps) | Looks |
+| **Stability** | Centre of mass height vs footprint (tall/thin parts tip over) | All |
+| **Holes & bridges** | Horizontal round holes, long unsupported bridges | Looks, Strength |
+
+Each goal is a weight vector over these metrics. Initial weights live in `packages/core/src/objectives.ts`. They are **guesses until the NERD tests (§7)** and get tuned from real prints.
+
+### 2.4 Build-strategy rules ("print it upside down" and friends)
+
+Rules run after scoring and either nudge the score or add an explanation:
+
+- **Biggest flat face down,** unless that face is cosmetic and the bed texture would ruin it (and vice versa: a smooth PEI or glass bed can *be* the best surface).
+- **Chamfers print, fillets don't.** A fillet on the bottom edge becomes an overhang, so flip the part when that helps.
+- **Round holes:** vertical axis prints round; horizontal needs a teardrop or a reorientation.
+- **Clips, snap-fits and living hinges:** layer lines must run *along* the flex.
+- **Threads and pins:** axis vertical.
+- **Text and embossing:** facing up or sideways, never on supports.
+- **Tall and thin:** add a brim, lower the speed, or propose a split.
+- **TPU:** avoid supports at almost any cost; prefer orientations with zero overhangs.
+- **ABS/ASA/PA:** penalise big, sharp-cornered footprints (warping); suggest brim or enclosure.
+
+### 2.5 Materials (starting values, always check the spool)
+
+| Material | Overhang limit | Warp risk | Nozzle °C | Bed °C | Notes |
+|----------|---------------|-----------|-----------|--------|-------|
+| PLA | ~50° | Low | 200–220 | 55–65 | Default. Weak in heat (car, sun) |
+| PETG | ~45° | Low–med | 230–250 | 70–85 | Tough, a bit stringy; good outdoors |
+| ABS | ~45° | High | 240–260 | 90–110 | Needs an enclosure; fumes |
+| ASA | ~45° | High | 240–260 | 90–110 | Like ABS, UV-resistant: the outdoor pick |
+| TPU | ~35° | Low | 210–230 | 30–60 | Flexible; slow; avoid supports |
+| PA (nylon) | ~45° | High | 250–280 | 70–90 | Strong, tough; must be dried |
+| PC | ~45° | Very high | 260–300 | 100–120 | Heat-resistant; hard to print |
+| *-CF (PLA/PETG/PA) | as base | Lower than base | as base +5 | as base | Stiff; abrasive, needs a hardened nozzle |
+
+**"Choose for me" logic:** environment + goal → material. Outdoors → ASA/PETG. Heat → PETG/ASA/PC. Flexes → TPU, or PETG/PA for snap-fits. Stiffness → CF variant. If the user's printer has no enclosure, ABS/ASA/PC/PA drop down the list.
+
+> Safety copy: Layerwise never claims a part is food-safe or safe for load-bearing/safety use. The report says so.
+
+### 2.6 Settings recommendation
+
+| Goal | Layer height | Walls | Infill | Notes |
+|------|-------------|-------|--------|-------|
+| Strength | 0.20 | 4–6 | 25–40% gyroid/cubic | Walls matter more than infill |
+| Looks | 0.12–0.16 | 3 | 15% | Slower outer wall; ironing on flat tops |
+| Speed | 0.28 | 2 | 10–15% | Bigger nozzle suggested if available |
+| Least material | 0.20 | 2 | 8–12% lightning* | Minimal supports, tree style |
+| Balanced | 0.20 | 3 | 15–20% gyroid | |
+
+\*Lightning infill exists in Cura, OrcaSlicer and Bambu Studio. Fall back to a sparse pattern elsewhere.
+
+### 2.7 Splitting
+
+- **Triggers:** bigger than the bed, support volume above X% of the part volume, or the best orientation for one region fights the best for another.
+- **Planes:** perpendicular to the principal axes, placed at minimum cross-sections; avoid cosmetic and load faces.
+- Each piece is re-oriented on its own.
+- **Connectors:** pin holes (with tolerance), dovetails, or glue-only. Made with Manifold booleans.
+- **Show the win:** "Split in 2 → −62% supports, −1h40, adds 1 glue joint."
+
+### 2.8 Estimates
+
+- **v1 (heuristic):** filament = (shell volume + infill % × inner volume) × density. Time = extruded volume ÷ volumetric flow + per-layer overhead + travel factor. Shown as a **range**, never a fake exact number.
+- **v2:** real slicing in the browser with an open-source engine (candidate: Kiri:Moto, licence to be confirmed) for exact numbers.
+
+### 2.9 Explanations
+
+Every option comes with up to 3 human sentences, generated from the metric deltas against the runner-up:
+
+> "Flipped upside down: the large flat face sits on the bed, so supports drop by 38%."
+> "Layer lines now run along the hook, so the load pulls along them instead of across them."
+
+These are templates in EN/PT. The AI may rephrase them, but never invents numbers.
+
+---
+
+## 3. AI layer
+
+### 3.1 Role
+
+The AI **recognises and asks**. Geometry decides; the AI never sets the final orientation.
+
+### 3.2 Providers (bring your own key)
+
+| Provider | Use | Browser notes |
+|----------|-----|---------------|
+| Claude (default) | Fast model for recognition, bigger model for hard parts | Direct browser calls need Anthropic's direct-browser-access header; the key stays in the user's browser |
+| Gemini | Free-tier alternative | Browser-callable |
+| Ollama (local) | Farms with client confidentiality | User sets `OLLAMA_ORIGINS` to allow the site |
+| None | Manual questions | Everything else still works |
+
+One interface, `AIProvider.recognise(views, geometry) → PartInsight`, so adding a provider is one file.
+
+### 3.3 Contract
+
+```jsonc
+// PartInsight (validated with zod; anything invalid → ignored + manual questions)
+{
+  "object": "wall shelf bracket",
+  "confidence": 0.82,
+  "loads": [{ "direction": [0, 0, -1], "applied_at": "top face", "type": "bending" }],
+  "cosmetic_faces": ["front"],
+  "functional_features": ["2 screw holes, horizontal"],
+  "environment_guess": "indoors",
+  "suggested_goal": "strength",
+  "suggested_material": "PETG",
+  "questions": ["Will it hold more than 5 kg?"]
+}
+```
+
+### 3.4 Guardrails
+
+- Below a confidence threshold → ask, don't assume.
+- Directions are snapped to the nearest mesh face, and the user sees the arrow and confirms.
+- No mesh upload to the cloud unless the user opted in; Ollama mode sends nothing out.
+
+---
+
+## 4. Architecture
+
+| Layer | Choice |
+|-------|--------|
+| App | Vite + React + TypeScript |
+| 3D | three.js via React Three Fiber + drei; `three-mesh-bvh` for raycasts |
+| Geometry | `manifold-3d` (WASM) for repair, cuts and connectors; own TS for metrics |
+| Workers | Web Workers + Comlink |
+| State | Zustand |
+| Files | STL/OBJ/3MF loaders; own 3MF writer (fflate zip) |
+| i18n | i18next (EN, PT) |
+| Styling | Tailwind + design tokens (see §5) |
+| Motion | GSAP (tool + landing), React Bits (selected components, copied into the repo), Lenis (landing only). All lazy-loaded (§5.6) |
+| Tests | Vitest (engine), Playwright (flows) |
+| Farm mode | Supabase (auth for shop owners only, Postgres + RLS, storage) |
+| Hosting | Cloudflare Pages or GitHub Pages; installable PWA (works offline) |
+
+```
+layerwise/
+├─ apps/
+│  └─ web/                 # the app + landing
+├─ packages/
+│  ├─ core/                # engine: analyse, candidates, metrics, score, split
+│  ├─ materials/           # material DB (JSON) + rules
+│  ├─ ai/                  # providers + PartInsight schema
+│  ├─ export/              # 3MF / STL / report writers
+│  └─ farm/                # Supabase client, quote maths
+├─ fixtures/models/        # CC-licensed test parts (with attribution)
+└─ docs/
+```
+
+`packages/core` is pure TypeScript with no DOM, so it runs in workers, in tests and in a future CLI or slicer plugin.
+
+---
+
+## 5. Design, motion and 3D (making it incredible)
+
+> **In the tool, motion explains. On the landing page, motion sells.** If an animation in the tool says nothing about the part, it moves to the landing page or it goes. (Council review, 2026-12-06.)
+
+The goal is a tool people screenshot and share: full of movement and good-looking 3D, where every movement teaches something about the part.
+
+### 5.1 Where the wow lives
+
+| Zone | What it is | Motion budget |
+|------|-----------|---------------|
+| **Landing page** | The showreel and the Upwork case study | Full: cinematic 3D hero, scroll-driven scenes, smooth scroll, text effects, WebGL backgrounds |
+| **Showroom + sign-in** | The first screen with sample parts (§5.3); the farm-owner sign-in page (§5.4) | High: live 3D scene; a decorative background is allowed (no user mesh competing for the GPU) |
+| **The tool** (Drop → Ask → Compare → Export) | Where the work happens | Purposeful: every animation shows the engine or the part; a single WebGL canvas |
+
+### 5.2 Motion catalogue (the tool)
+
+Every item has a reduced-motion version: its final frame, or two still panels.
+
+| Moment | What moves | What it explains | Reduced motion |
+|--------|-----------|------------------|----------------|
+| **Print-in reveal** | The dropped part builds up layer by layer (a clipping plane rising like a nozzle pass) | "This is about layers", in one second | Part appears whole |
+| **Mesh repair** | Fixed edges and holes pulse once, then settle | What "we fixed 3 holes" means | Fixed areas outlined |
+| **Search swarm** | Ghost copies of the part rotate through the candidates while an orientation sphere paints itself as a score heatmap | The progress bar *is* the explanation: hundreds of options, scored live | Heatmap sphere only, no ghosts |
+| **Goal switch** | Choosing Strength → Looks re-orients the part smoothly | Instant cause and effect | Snap to the new pose |
+| **Load + layers** | Arrows flow along the load; layer lines are striped across the part | Load along the layers vs across them | Static arrows and stripes |
+| **Before → after** (the money shot) | The part rotates from its upload pose to the best pose; support columns shrink; a counter runs to "−38% supports" | The core promise in one shot | Before and after panels, side by side, with the numbers |
+| **Compare top 3** | Three mini viewports; choosing one expands it (GSAP Flip) | Keeps context while choosing | Instant layout change |
+| **Split** | Exploded view: pieces slide apart along the cut plane, then pins or dovetails appear | Makes the split readable | Exploded still |
+| **Export** | The part settles onto a print bed; the file card slides in | Closure | Static success state |
+| **Micro-interactions** | Buttons, counters, text reveals, toasts | Feel | Fades only |
+
+**Share card (stretch):** a 5-second loop of the before → after shot with the headline number, exported as MP4 or GIF for Reddit, Printables and the shop report.
+
+**Swarm performance:** ghosts are instanced copies of a decimated mesh (target ≤ 20k triangles). Workers send candidates in batches, and the ghosts switch off when the frame rate drops below the budget (§5.6). The Phase 1 debug viewer (§6) is the first version of this scene.
+
+### 5.3 Showroom (the first screen)
+
+There is no login at the door. The first screen is the drop zone plus a shelf of 4–6 sample parts (hook, wall bracket, snap clip, gear, phone stand, vase) in one 3D scene.
+
+- Hovering spins a part. Clicking runs the whole flow on it with results cached from the real engine at build time, so it's instant.
+- Sample parts are our own models, or CC-licensed with attribution. No recognisable characters or brands.
+- The same scene component powers the landing hero and the sign-in page.
+
+### 5.4 Sign-in page (farm mode, Phase 7)
+
+The tool never asks for an account. Sign-in is for print-service owners (shop dashboard, prices, queue), and that page gets the full 3D treatment:
+
+- **Layout:** the form on the left (email magic link, plus Google/GitHub, through Supabase Auth); the 3D scene on the right. On mobile, the scene becomes a short banner above the form.
+- **Scene:** three sample parts (hook, bracket, clip) loop from "upload pose" to "best pose", each with a one-line caption: *"Strength: the layer lines now run along the hook."* It reuses the Showroom component.
+- **Background:** one React Bits WebGL background is allowed here; it pauses when the tab is hidden.
+- **Escape hatch:** *"Just want to orient a part? Use Layerwise without an account →"*
+- **Clients** coming through a shop link never see this page.
+- **Reduced motion or a weak GPU:** a still render of the three parts in their best pose.
+
+### 5.5 Design skills in the workflow
+
+🚦 **Gate:** only `ui-ux-pro-max` runs before Phase 1b passes. Everything else waits until the strength ranking has been checked against real prints. A beautiful app that recommends the wrong orientation is worse than a plain one that gets it right.
+
+Order: design system → screens → components → motion → scroll → landing.
+
+| # | Skill | When | Job | Limits |
+|---|-------|------|-----|--------|
+| 1 | `/ui-ux-pro-max:ui-ux-pro-max` | Phase 0 (one evening); review pass in Phase 6 | Style, palette, type pairing and UX rules for a technical-but-spectacular tool → design tokens in Tailwind, so even the Phase 1 debug viewer uses them | Tokens only in Phase 0, no screens |
+| 2 | `/superdesign:superdesign` | Phase 6; Phase 7 for the sign-in page | 2–3 variants each of Showroom/Drop, Ask, Compare, Export and the sign-in page; pick one per screen | Exploration only; production code is written in the repo |
+| 3 | `/react-bits:react-bits` | Phase 6 | DOM text effects, animated counters, cards, micro-interactions; WebGL backgrounds for the landing page and sign-in page | No WebGL background inside the tool (a second WebGL context fights the R3F canvas). Check each component's dependencies before adding it |
+| 4 | `/gsap:gsap` | Phase 6 | Timelines for the §5.2 catalogue (print-in, before → after, Flip in Compare, exploded split); ScrollTrigger on the landing page | Every animation sits in `gsap.matchMedia()` with a reduced-motion branch and is cleaned up with `gsap.context()` on unmount; lazy-loaded |
+| 5 | `/lenis:lenis` | Phase 6 (landing) | Smooth scroll on the landing page, synced with ScrollTrigger and driven by GSAP's ticker | Landing page only. Never on the tool or a 3D canvas, where the wheel drives the camera |
+| 6 | `/motionsites-web-builder:motionsites-web-builder` | Optional teaser after 1b (§6, 1c); full landing page in Phase 6 | The landing page: spec, real media, build, then the screenshot-and-fix loop until it averages 8+ | Landing page only; original copy and media |
+
+### 5.6 Budgets ("done when" for Phase 6)
+
+"Incredible" has to be testable, or Phase 6 never ends.
+
+- **Frame rate:** 60 fps target, never below 30 fps, during the before → after shot with a 500k-triangle part on the reference laptop (integrated GPU, 1366×768; pick the actual machine in Phase 0).
+- **One WebGL context** in the tool.
+- **Bundle:** GSAP and React Bits load lazily, outside the tool's first load. Lenis never ships to the tool.
+- **Adaptive quality:** when the frame rate drops, effects step down (no ghosts, lower pixel ratio, no shadows) before interaction suffers.
+- **Reduced motion:** every §5.2 item has its still version, tested with the OS setting on.
+- **Accessibility:** keyboard-usable, WCAG AA contrast, visible focus over 3D scenes, usable at 1366×768.
+- **Lighthouse:** ≥ 90 on the landing page and on the tool's first screen.
+- **People:** 5 strangers finish the flow unaided, and at least 4 of them can say *why* the part was flipped. That's how we know the motion did its job.
+
+---
+
+## 6. Development phases
+
+Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
+
+| Phase | Goal | Done when | Est. |
+|-------|------|-----------|------|
+| **0. Foundations** | Monorepo, CI, lint, i18n skeleton, licence, design tokens (`ui-ux-pro-max`, §5.5) | `pnpm dev` shows an empty app styled with the tokens; CI green; reference laptop chosen | 1 wk |
+| **1. Engine v0** | Load, repair, candidates, metrics, scoring, plus a **debug viewer** (candidate ghosts and the score-heatmap sphere, unstyled) | On 20 fixture parts, our "least material" pick matches or beats OrcaSlicer's auto-orient in support volume on ≥ 15; the debug viewer shows why the winner won | 3–4 wks |
+| **1b. NERD checkpoint** ⚠️🚦 | 3 parts × 2 orientations printed and broken/measured | Strength ranking agrees with reality on ≥ 2 of 3. **Opens the design gate (§5.5)** | 1 day |
+| *1c. Teaser landing (optional)* | One page with the before → after shot (`motionsites-web-builder` + `gsap`) | Live on a URL; only if the Upwork case study matters more than early users | 2–3 evenings |
+| **2. Ask + AI** | Objective screen, face picking, provider adapters | Bracket, hook and phone stand recognised with a correct load direction | 2 wks |
+| **3. Materials + settings** | Material DB, rules, "choose for me" | Every setting has a reason string, EN + PT | 1–2 wks |
+| **4. Compare + split** | Top-3 view, estimates, split + connectors | A part bigger than the bed gets a printable 2–3 piece split | 2–3 wks |
+| **5. Export** | 3MF for Bambu/Orca/Prusa, STL + sheet, PDF report | Exported 3MF opens oriented with settings in all three slicers | 1–2 wks |
+| **6. UI + motion** | Screens, Showroom, the §5.2 motion catalogue, landing page; skills 2–6 of §5.5 | Every budget in §5.6 met | 4 wks |
+| **7. Farm mode** | 3D sign-in page (§5.4), shop link, quote, queue | A test shop owner signs in and takes a job from link to "done"; the sign-in page meets the §5.6 budgets | 3 wks |
+| **8. Validation** | Full protocol at NERD (§7) | Weights tuned; results published in `docs/validation.md` | 2 wks |
+| **9. Launch** | v1.0 | Posted on r/3Dprinting, Printables, Show HN; case study on Upwork | 1 wk |
+
+> ⚠️ Phase 1b is deliberately early. If the strength scoring is wrong, everything built on top of it is wrong too. One afternoon at NERD after Phase 1 is cheap insurance; the full validation stays in Phase 8.
+>
+> 🚦 It is also the **design gate**: before 1b, design means tokens only. The debug viewer in Phase 1 counts as engine work. It exists to see why the score picked an orientation, and Phase 6 polishes it into the search-swarm animation.
+
+---
+
+## 7. Validation protocol (NERD)
+
+- **Parts:** a hook (tension across layers), a bracket (bending), a clip (flex), a vase-like shell (looks) and an overhang-heavy figure (supports).
+- **Per part:** Layerwise's top pick vs a slicer auto-orient vs a deliberately bad orientation.
+- **Measure:** actual print time and grams (from the printer or slicer), break load (luggage scale or weights until failure), and a looks score (3 people, blind, 1–5).
+- **Same** printer, filament spool and nozzle for every print. Log everything in `docs/validation.md` with photos.
+- **Success:** predicted ranking matches measured ranking in ≥ 80% of comparisons.
+
+---
+
+## 8. Risks
+
+| Risk | Impact | Mitigation |
+|------|--------|------------|
+| Scoring wrong without real prints | High | Phase 1b checkpoint; publish validation data |
+| Slicers add goal-based orientation | Med | Our moat is the whole flow: explain + split + farm intake + any slicer |
+| Huge meshes freeze the browser | Med | Workers, decimation, progress UI |
+| Vendor 3MF settings formats change | Med | Isolate per-vendor writers; fixture tests per slicer version |
+| Patents on stress-based orientation (e.g. Autodesk US10239258) | Low–med | Use the common layer-vs-load heuristic, not their cross-section stress method; get a proper check before any commercial use (not legal advice) |
+| Name clash: "LayerWise" was a Belgian metal-printing company (acquired by 3D Systems) | Low–med | Check EUIPO/USPTO trademarks before buying a domain |
+| AI keys scare users | Med | Works fully without AI; Ollama for local |
+| Scope creep | High | Phases are gates: don't start the next until "done when" is met |
+| Design work eats engine time | High | Design gate at 1b (§5.5); tokens only before it; §5.6 budgets make "incredible" testable, so Phase 6 has an end |
+| Motion tanks the frame rate on integrated GPUs | Med | One WebGL context in the tool, decimated instanced ghosts, adaptive quality, lazy-loaded libraries |
+| A sign-in screen scares off hobbyists | Med | The tool never asks for an account; sign-in is only for shop owners, with a "use without an account" link |
+| Too many animation engines in the bundle | Low–med | GSAP is the only animation engine in the tool; check each React Bits component's dependencies before adding it |
+
+---
+
+## 9. Working with Claude Code
+
+- **One phase = one GitHub milestone;** each row in §6 becomes 3–8 issues.
+- **`CLAUDE.md`** at the root: stack, commands, conventions, "never touch X".
+- **Phase prompt template:**
+
+```
+Phase <N>: <name>
+Goal: <one line from §6>
+Done when: <criteria from §6>
+Context: docs/WORKFLOW.md §<sections>
+Constraints: packages/core stays DOM-free; tests first for metrics; EN+PT strings
+Plan first, wait for my OK, then implement issue by issue.
+```
+
+- Engine work: tests before code (Vitest with the fixture parts).
+- Design work: load each skill in the phase §5.5 assigns to it: `/ui-ux-pro-max:ui-ux-pro-max` in Phase 0, the rest from Phase 6, once the 1b gate has opened. UI phase prompts add two lines:
+
+```
+Skills: /superdesign:superdesign → /react-bits:react-bits → /gsap:gsap → /lenis:lenis (landing) → /motionsites-web-builder:motionsites-web-builder (landing)
+Budgets: docs/WORKFLOW.md §5.6 (60 fps target, one WebGL context, reduced-motion stills, lazy-loaded motion libs)
+```
+
+---
+
+## 10. Open questions
+
+1. **Licence:** MIT (max adoption; we write our own engine) or GPL-3.0/AGPL-3.0 (same as the slicer ecosystem; lets us reuse GPL code such as Tweaker-3; stops closed SaaS forks of farm mode)? Proposal: **MIT** for `core`/`app`, revisit for `farm`. **Applied in Phase 0 (D13); still easy to change before the first public push.**
+2. **Domain:** `layerwise.app`? Check after the trademark search.
+3. **NERD:** confirm access, filament budget and dates for 1b and Phase 8.
+4. **Printer profiles:** which 10 printers ship in v1? (Bambu A1/P1S/X1, Prusa MK4/Core One, Creality K1/Ender-3 V3, Elegoo, Anycubic, Voron.)
+5. **Accounts beyond farm mode?** Syncing history or printer profiles across devices would put Supabase in the core and weaken "your files never leave". If wanted, it becomes a phase after v1.
+6. **Reference laptop** for the §5.6 frame-rate budget: a real machine with an integrated GPU, chosen in Phase 0.
+7. **Teaser landing (1c):** worth doing only if the Upwork case study matters more than early users.

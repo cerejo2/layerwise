@@ -1,0 +1,32 @@
+{
+  "app": {
+    "name": "Layerwise",
+    "tagline": "Goal-driven 3D printing",
+    "skipToContent": "Skip to content"
+  },
+  "home": {
+    "eyebrow": "Phase 0 · foundations",
+    "title": "Tell it what the part is for.",
+    "subtitle": "Layerwise finds the orientation, settings and cuts to get there, and tells you why.",
+    "dropTitle": "Drop an STL, 3MF or OBJ",
+    "dropHint": "The orientation engine arrives in Phase 1.",
+    "goalsLabel": "What's the main objective?"
+  },
+  "goals": {
+    "strength": "Strength",
+    "looks": "Looks",
+    "speed": "Speed",
+    "material": "Least material",
+    "balanced": "Balanced"
+  },
+  "settings": {
+    "language": "Language",
+    "theme": "Theme",
+    "themeToDark": "Switch to dark theme",
+    "themeToLight": "Switch to light theme"
+  },
+  "footer": {
+    "privacy": "Private by default: your files never leave this browser.",
+    "license": "Open source · MIT"
+  }
+}

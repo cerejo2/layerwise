@@ -1,0 +1,32 @@
+{
+  "app": {
+    "name": "Layerwise",
+    "tagline": "Impressão 3D orientada por objetivos",
+    "skipToContent": "Saltar para o conteúdo"
+  },
+  "home": {
+    "eyebrow": "Fase 0 · fundações",
+    "title": "Diz-lhe para que serve a peça.",
+    "subtitle": "O Layerwise encontra a orientação, as definições e os cortes para lá chegar, e explica porquê.",
+    "dropTitle": "Larga aqui um STL, 3MF ou OBJ",
+    "dropHint": "O motor de orientação chega na Fase 1.",
+    "goalsLabel": "Qual é o objetivo principal?"
+  },
+  "goals": {
+    "strength": "Resistência",
+    "looks": "Acabamento",
+    "speed": "Rapidez",
+    "material": "Menos material",
+    "balanced": "Equilíbrio"
+  },
+  "settings": {
+    "language": "Idioma",
+    "theme": "Tema",
+    "themeToDark": "Mudar para o tema escuro",
+    "themeToLight": "Mudar para o tema claro"
+  },
+  "footer": {
+    "privacy": "Privado por defeito: os teus ficheiros nunca saem deste browser.",
+    "license": "Open source · MIT"
+  }
+}

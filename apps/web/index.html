@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0F172A" />
+    <meta
+      name="description"
+      content="Tell it what the part is for. Layerwise finds the orientation, settings and cuts to get there, and tells you why."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Layerwise</title>
+    <script>
+      // Apply the saved theme before first paint (no flash). Dark is the default.
+      try {
+        var saved = localStorage.getItem('lw-theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        if (saved === 'light')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F8FAFC');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

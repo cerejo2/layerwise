@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No "DOM" on purpose: core must run in workers, tests and a future CLI.
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}

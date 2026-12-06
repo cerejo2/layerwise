@@ -1,0 +1,56 @@
+# Layerwise: notes for Claude Code
+
+Goal-driven 3D-print assistant that runs entirely in the browser. The plan is [docs/WORKFLOW.md](docs/WORKFLOW.md); read the relevant section before starting a phase.
+
+## Layout
+
+```
+apps/web/        Vite + React app (and later the landing page)
+packages/core/   the engine: pure TypeScript, no DOM
+docs/            WORKFLOW.md (the plan), design-system.md (tokens)
+```
+
+More packages (`materials`, `ai`, `export`, `farm`) are created in the phase that needs them, not before.
+
+## Commands
+
+```
+pnpm install
+pnpm dev            # app at http://localhost:5173
+pnpm test           # Vitest, every package
+pnpm typecheck      # tsc --noEmit, every package
+pnpm lint           # ESLint (flat config at the root)
+pnpm format         # Prettier (Markdown is excluded on purpose)
+pnpm build          # typecheck + production build
+```
+
+CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and build. Keep it green.
+
+## Rules
+
+- **`packages/core` stays DOM-free.** Its tsconfig has no `DOM` lib, so `document`/`window` fail to compile. It must run in workers, tests and a future CLI.
+- **Engine work: tests before code** (Vitest with fixture parts).
+- **Every user-facing string exists in EN and PT.** `apps/web/src/i18n/locales.test.ts` fails if the key sets differ.
+- **No raw hex in components.** Use the token utilities (`bg-surface`, `text-fg-muted`, `border-border-strong`, `text-accent`...). Tokens live in `apps/web/src/styles/tokens.css`; rationale in `docs/design-system.md`.
+- **The tool never asks for an account.** Sign-in is only for print-service owners (farm mode, Phase 7).
+- **Motion rules (WORKFLOW §5):** in the tool, every animation explains the part or the engine; one WebGL context in the tool; every animation has a reduced-motion still; GSAP/React Bits lazy-loaded; Lenis only on the landing page.
+- **Design gate:** before Phase 1b passes, design work means tokens only. Skills per phase are in WORKFLOW §5.5.
+- **Privacy:** user meshes never leave the browser unless the user picks a cloud AI provider.
+
+## Versions and gotchas
+
+- Node 26 (`.nvmrc`), pnpm 12 (`packageManager` in package.json).
+- **TypeScript is pinned to `~6.0`.** typescript-eslint 8.x supports `<6.1`; move to TypeScript 7 only when it does.
+- The repo lives in a OneDrive folder. If `pnpm install` or a build fails with `EPERM`/`EBUSY`, pause OneDrive sync and retry.
+- Shell is Windows PowerShell 5.1: chain with `;`, not `&&`.
+
+## Phase prompt template
+
+```
+Phase <N>: <name>
+Goal: <one line from WORKFLOW §6>
+Done when: <criteria from WORKFLOW §6>
+Context: docs/WORKFLOW.md §<sections>
+Constraints: packages/core stays DOM-free; tests first for metrics; EN+PT strings
+Plan first, wait for my OK, then implement issue by issue.
+```
