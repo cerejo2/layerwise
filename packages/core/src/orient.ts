@@ -132,6 +132,31 @@ export function scoreAll(result: OrientResult, goal: Goal, weights?: Weights): F
   );
 }
 
+/**
+ * Each pose's standing among all the poses tested, 0 to 100: the share of the other poses that
+ * score no better (lower is better). The best is 100, the worst 0; ties share the higher figure.
+ */
+export function ratePoses(scores: ArrayLike<number>): Float64Array {
+  const n = scores.length;
+  const out = new Float64Array(n);
+  if (n === 1) out[0] = 100;
+  if (n <= 1) return out;
+  const sorted = Float64Array.from(scores).sort();
+  for (let i = 0; i < n; i++) {
+    // How many score clearly lower (better): the first index at or above s − TIE.
+    const limit = scores[i] - TIE;
+    let lo = 0;
+    let hi = n;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (sorted[mid] < limit) lo = mid + 1;
+      else hi = mid;
+    }
+    out[i] = (100 * (n - 1 - lo)) / (n - 1);
+  }
+  return out;
+}
+
 export interface RankedOption {
   index: number;
   evaluation: Evaluation;

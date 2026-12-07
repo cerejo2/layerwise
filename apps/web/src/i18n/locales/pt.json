@@ -487,5 +487,19 @@
       "note": "É uma estimativa minha a partir destas definições, não de um slicer, por isso dou um intervalo",
       "price": "Preço do {{material}}"
     }
+  },
+  "compare": {
+    "title": "Lado a lado",
+    "intro": "Clica numa coluna para pôr essa posição na mesa. Resistência e acabamento vão de 0 a 100 face às {{n}} posições que testei.",
+    "measure": "Medida",
+    "row": {
+      "time": "Tempo",
+      "grams": "Filamento",
+      "cost": "Custo",
+      "support": "Suporte",
+      "height": "Altura",
+      "strength": "Resistência",
+      "looks": "Acabamento"
+    }
   }
 }

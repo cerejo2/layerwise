@@ -7,10 +7,8 @@
 import {
   PRICE_MAX,
   blocks,
-  estimatePrint,
   isMaterialId,
   parsePrice,
-  recommendSettings,
   type Estimate,
   type MaterialId,
   type NoteParams,
@@ -19,43 +17,19 @@ import {
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Readout, panel } from '../components/ui';
+import { useEstimateFormat, usePosePlanner } from './estimates';
 import { useMaterialText } from './materialText';
 import { setPrice, useTool } from './store';
 
 export function SettingsCard() {
   const { t, i18n } = useTranslation();
   const text = useMaterialText();
-  const goal = useTool((s) => s.goal);
   const material = useTool((s) => s.searchMaterial);
-  const printer = useTool((s) => s.printer);
-  const environment = useTool((s) => s.environment);
   const metrics = useTool((s) => s.search?.evaluations[s.selected]?.metrics);
-  const partVolume = useTool((s) => s.part?.volume);
-  const surfaceArea = useTool((s) => s.part?.surfaceArea);
-  const pricePerKg = useTool((s) => s.prices[s.searchMaterial]);
-
-  const advice = useMemo(
-    () =>
-      metrics && partVolume !== undefined
-        ? recommendSettings({ goal, material, printer, environment, metrics, partVolume })
-        : null,
-    [goal, material, printer, environment, metrics, partVolume],
-  );
-  const estimate = useMemo(
-    () =>
-      advice && metrics && partVolume !== undefined && surfaceArea !== undefined
-        ? estimatePrint({
-            volume: partVolume,
-            surfaceArea,
-            metrics,
-            advice,
-            material,
-            printer,
-            pricePerKg,
-          })
-        : null,
-    [advice, metrics, partVolume, surfaceArea, material, printer, pricePerKg],
-  );
+  const planner = usePosePlanner();
+  const plan = useMemo(() => (planner && metrics ? planner(metrics) : null), [planner, metrics]);
+  const advice = plan?.advice;
+  const estimate = plan?.estimate;
 
   const lang = i18n.resolvedLanguage ?? 'en';
   const fmt = useMemo(() => {
@@ -152,33 +126,17 @@ function SettingValue({ shown }: { shown: { value: string; unit: string } | stri
 
 /** The three figures, the honest note under them, and the price they use. */
 function EstimateBlock({ estimate, material }: { estimate: Estimate; material: MaterialId }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const text = useMaterialText();
-  const lang = i18n.resolvedLanguage ?? 'en';
+  const format = useEstimateFormat();
   const shown = useMemo(() => {
-    const whole = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
-    const one = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const two = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const range = (f: Intl.NumberFormat, [lo, hi]: [number, number]) =>
-      `${f.format(lo)}–${f.format(hi)}`;
-    const [, gramsHi] = estimate.grams;
-    const [, minutesHi] = estimate.minutes;
+    const e = format([estimate])[0];
     return [
-      {
-        key: 'grams',
-        value: range(gramsHi < 10 ? one : whole, estimate.grams),
-        unit: 'g',
-      },
-      minutesHi < 90
-        ? { key: 'time', value: range(whole, estimate.minutes), unit: 'min' }
-        : {
-            key: 'time',
-            value: range(one, [estimate.minutes[0] / 60, minutesHi / 60]),
-            unit: 'h',
-          },
-      { key: 'cost', value: range(two, estimate.cost), unit: '€' },
+      { key: 'grams', ...e.grams },
+      { key: 'time', ...e.time },
+      { key: 'cost', ...e.cost },
     ];
-  }, [estimate, lang]);
+  }, [estimate, format]);
 
   return (
     <div className="mt-4">

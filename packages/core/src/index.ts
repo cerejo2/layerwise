@@ -77,6 +77,7 @@ export {
 export {
   orient,
   rank,
+  ratePoses,
   scoreAll,
   sameOutcome,
   placeOnBed,

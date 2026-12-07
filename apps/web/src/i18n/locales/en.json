@@ -487,5 +487,19 @@
       "note": "My estimate from these settings, not a slicer's, so I give a range",
       "price": "{{material}} price"
     }
+  },
+  "compare": {
+    "title": "Side by side",
+    "intro": "Click a column to put that pose on the bed. Strength and looks go from 0 to 100 against the {{n}} poses I tested.",
+    "measure": "Measure",
+    "row": {
+      "time": "Time",
+      "grams": "Filament",
+      "cost": "Cost",
+      "support": "Support",
+      "height": "Height",
+      "strength": "Strength",
+      "looks": "Looks"
+    }
   }
 }

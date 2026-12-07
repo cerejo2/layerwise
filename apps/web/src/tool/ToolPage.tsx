@@ -23,6 +23,7 @@ import { Chevron, Field, chip, chipOff, chipOn, overlay, panel } from '../compon
 import { BedScene } from '../debug/PartView';
 import { SUMMARY_METRICS, useFormat } from '../lib/format';
 import { AskScene } from './AskScene';
+import { CompareCard } from './CompareCard';
 import { InsightCard } from './InsightCard';
 import { Questions } from './Questions';
 import { SettingsCard } from './SettingsCard';
@@ -116,6 +117,7 @@ export default function ToolPage() {
           className="order-first flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:order-none lg:self-start"
         >
           <Viewport />
+          {s.step === 'result' && <CompareCard />}
         </section>
 
         <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1">
@@ -225,7 +227,10 @@ function Viewport() {
 
   return (
     <div
-      className={`${panel} relative h-[52vh] min-h-[320px] overflow-hidden bg-viewport lg:h-[min(72vh,680px)] lg:min-h-[380px]`}
+      // With results the comparison sits under it, and both stay in view.
+      className={`${panel} relative h-[52vh] min-h-[320px] overflow-hidden bg-viewport lg:min-h-[380px] ${
+        s.step === 'result' ? 'lg:h-[min(50vh,520px)]' : 'lg:h-[min(72vh,680px)]'
+      }`}
     >
       <div
         role="img"

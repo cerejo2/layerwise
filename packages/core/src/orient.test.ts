@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describePose } from './explain';
 import { angleDeg } from './math';
-import { orient, rank, sameOutcome } from './orient';
+import { orient, rank, ratePoses, sameOutcome, scoreAll } from './orient';
 import { box, extrudeProfile, HOOK_PROFILE, T_PROFILE } from './samples';
 
 const codes = (r: { reasons: { code: string }[] }) => r.reasons.map((x) => x.code);
@@ -89,5 +89,34 @@ describe('describePose', () => {
     const tilted = describePose([0.5, 0, -0.866], [0, 0, -1]);
     expect(tilted.kind).toBe('tilted');
     expect(tilted.angleDeg).toBeCloseTo(30, 0);
+  });
+});
+
+describe('ratePoses', () => {
+  it('puts the best pose at 100 and the worst at 0 (lower score is better)', () => {
+    expect([...ratePoses([3, 1, 2, 5, 4])]).toEqual([50, 100, 75, 0, 25]);
+  });
+
+  it('gives tied poses the same, higher rating', () => {
+    // A mirror twin of the best pose is just as good, not one place worse.
+    const r = ratePoses([1, 1, 2, 3]);
+    expect([r[0], r[1], r[3]]).toEqual([100, 100, 0]);
+    expect(r[2]).toBeCloseTo(100 / 3, 9);
+    expect([...ratePoses([2, 2, 2])]).toEqual([100, 100, 100]);
+  });
+
+  it('rates a single pose 100', () => {
+    expect([...ratePoses([7])]).toEqual([100]);
+  });
+
+  it('agrees with the ranking: the first option is the best rated for its goal', () => {
+    const tbar = orient(extrudeProfile(T_PROFILE, 10));
+    for (const goal of ['strength', 'looks', 'speed'] as const) {
+      const ratings = ratePoses(scoreAll(tbar, goal));
+      const best = rank(tbar, goal).options[0]!.index;
+      expect(ratings[best]).toBe(100);
+      // The worst pose may have a mirror twin, so "about 0".
+      expect(Math.min(...ratings)).toBeLessThan(2);
+    }
   });
 });

@@ -17,6 +17,8 @@ import {
   overhangMask,
   placeOnBed,
   rank,
+  ratePoses,
+  scoreAll,
   repairMesh,
   supportPillars,
   type Analysis,
@@ -96,6 +98,8 @@ export interface RankSummary {
   options: RankedOption[];
   /** False when no pose fits the bed it was ranked for. */
   fits: boolean;
+  /** Every pose's standing for strength and for looks, 0–100 (ratePoses). */
+  ratings: { strength: Float64Array; looks: Float64Array };
 }
 
 export interface PoseView {
@@ -262,12 +266,19 @@ const api = {
    */
   rank(goal: Goal, material?: MaterialId, bed?: Bed): RankSummary {
     if (!result) throw new Error('Search first.');
+    const weights = (g: Goal) => (material ? goalWeights(g, material) : undefined);
     const r = rank(result, goal, {
-      ...(material ? { weights: goalWeights(goal, material) } : {}),
+      ...(material ? { weights: weights(goal) } : {}),
       ...(bed ? { bed } : {}),
     });
-    return Comlink.transfer({ goal, scores: r.scores, options: r.options, fits: r.fits }, [
+    const ratings = {
+      strength: ratePoses(scoreAll(result, 'strength', weights('strength'))),
+      looks: ratePoses(scoreAll(result, 'looks', weights('looks'))),
+    };
+    return Comlink.transfer({ goal, scores: r.scores, options: r.options, fits: r.fits, ratings }, [
       r.scores.buffer,
+      ratings.strength.buffer,
+      ratings.looks.buffer,
     ]);
   },
 
