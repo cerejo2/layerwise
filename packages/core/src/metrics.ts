@@ -2,7 +2,7 @@
  * The metrics of one orientation (WORKFLOW §2.2). An orientation is a "down" vector: the
  * direction, in the part's own frame, that ends up pointing at the bed.
  */
-import { DEG, normalize, perpendicularBasis, type Vec3 } from './math';
+import { DEG, fibonacciSphere, normalize, perpendicularBasis, type Vec3 } from './math';
 import type { Analysis } from './mesh';
 
 export interface Load {
@@ -46,6 +46,12 @@ export interface Metrics {
   footprintSpan: number;
   /** mm² of flat surface facing straight up (within 0.5°): where ironing helps. Not ranked. */
   flatTopArea: number;
+  /**
+   * mm: the smallest rectangle around the part's shadow on the bed, long side and short side.
+   * It may sit at any angle; bed.ts decides whether it fits the printer. Not ranked.
+   */
+  bedLong: number;
+  bedShort: number;
 }
 
 export const DEFAULT_OVERHANG_DEG = 45;
@@ -363,6 +369,98 @@ function supportVolume(
   return { volume: total * cell * cell, cell };
 }
 
+/**
+ * Directions for the part's outline. The vertex farthest along each lies on the convex hull, so
+ * these few hundred points stand in for the whole mesh when boxing its shadow. The gap they
+ * leave is under 0.7% of the part's size, well inside the bed margin.
+ */
+const OUTLINE_DIRECTIONS = fibonacciSphere(256);
+const outlineCache = new WeakMap<Analysis, Float64Array>();
+
+/** Hull vertices of the part (x, y, z packed), found once per analysis. */
+function outlinePoints(a: Analysis): Float64Array {
+  const cached = outlineCache.get(a);
+  if (cached) return cached;
+  const P = a.positions;
+  const nv = P.length / 3;
+  const D = OUTLINE_DIRECTIONS;
+  const best = new Int32Array(D.length).fill(-1);
+  const bestDot = new Float64Array(D.length).fill(-Infinity);
+  for (let v = 0; v < nv; v++) {
+    const x = P[v * 3];
+    const y = P[v * 3 + 1];
+    const z = P[v * 3 + 2];
+    for (let k = 0; k < D.length; k++) {
+      const d = D[k];
+      const dot = x * d[0] + y * d[1] + z * d[2];
+      if (dot > bestDot[k]) {
+        bestDot[k] = dot;
+        best[k] = v;
+      }
+    }
+  }
+  const unique = [...new Set(best)].filter((v) => v >= 0);
+  const out = new Float64Array(unique.length * 3);
+  unique.forEach((v, i) => out.set(P.subarray(v * 3, v * 3 + 3), i * 3));
+  outlineCache.set(a, out);
+  return out;
+}
+
+/** Smallest rectangle around the shadow on the bed: [long, short], mm. */
+function bedRectangle(a: Analysis, p: Projection): [number, number] {
+  const pts3 = outlinePoints(a);
+  const n = pts3.length / 3;
+  const uv = new Float64Array(n * 2);
+  for (let i = 0; i < n; i++) {
+    const x = pts3[i * 3];
+    const y = pts3[i * 3 + 1];
+    const z = pts3[i * 3 + 2];
+    uv[i * 2] = x * p.e1[0] + y * p.e1[1] + z * p.e1[2];
+    uv[i * 2 + 1] = x * p.e2[0] + y * p.e2[1] + z * p.e2[2];
+  }
+  const hull = n >= 3 ? convexHull(uv, n) : [];
+  if (hull.length < 3) {
+    // A shadow with no area (or a single point): its length is all there is.
+    let len = 0;
+    for (let i = 0; i < n; i++)
+      for (let j = i + 1; j < n; j++)
+        len = Math.max(len, Math.hypot(uv[i * 2] - uv[j * 2], uv[i * 2 + 1] - uv[j * 2 + 1]));
+    return [len, 0];
+  }
+  // The smallest box has a side along one of the hull's edges.
+  let bestArea = Infinity;
+  let best: [number, number] = [0, 0];
+  for (let k = 0; k < hull.length; k++) {
+    const i = hull[k];
+    const j = hull[(k + 1) % hull.length];
+    const ex = uv[j * 2] - uv[i * 2];
+    const ey = uv[j * 2 + 1] - uv[i * 2 + 1];
+    const len = Math.hypot(ex, ey);
+    if (len === 0) continue;
+    const cx = ex / len;
+    const cy = ey / len;
+    let a0 = Infinity;
+    let a1 = -Infinity;
+    let b0 = Infinity;
+    let b1 = -Infinity;
+    for (const h of hull) {
+      const along = uv[h * 2] * cx + uv[h * 2 + 1] * cy;
+      const across = -uv[h * 2] * cy + uv[h * 2 + 1] * cx;
+      if (along < a0) a0 = along;
+      if (along > a1) a1 = along;
+      if (across < b0) b0 = across;
+      if (across > b1) b1 = across;
+    }
+    const w = a1 - a0;
+    const d = b1 - b0;
+    if (w * d < bestArea - 1e-9) {
+      bestArea = w * d;
+      best = w >= d ? [w, d] : [d, w];
+    }
+  }
+  return best;
+}
+
 /** Convex hull (monotone chain) of 2D points packed as [u0, v0, u1, v1, ...]. CCW. */
 function convexHull(pts: Float64Array, n: number): number[] {
   const order = Array.from({ length: n }, (_, i) => i);
@@ -505,6 +603,7 @@ export function evaluate(
       }
     }
   }
+  const [bedLong, bedShort] = bedRectangle(a, p);
   return {
     supportVolume: supportVolume(a, p, opts, scratch).volume,
     overhangArea,
@@ -516,6 +615,8 @@ export function evaluate(
     cosmeticExposure,
     footprintSpan: fu1 >= fu0 ? Math.hypot(fu1 - fu0, fv1 - fv0) : a.diagonal,
     flatTopArea,
+    bedLong,
+    bedShort,
   };
 }
 

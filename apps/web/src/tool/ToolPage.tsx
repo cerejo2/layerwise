@@ -8,6 +8,8 @@ import {
   GOALS,
   MESH_FILE_ACCEPT,
   describePose,
+  fitsBed,
+  type Bed,
   type FixtureId,
 } from '@layerwise/core';
 import { overhangDegFor } from '@layerwise/materials';
@@ -313,6 +315,7 @@ function Viewport() {
 /** The answers the search ran with, and the way back to change them. */
 function UsedAnswers() {
   const { t } = useTranslation();
+  const f = useBedFormat();
   const s = useTool();
   return (
     <div className="flex flex-col gap-5">
@@ -346,6 +349,7 @@ function UsedAnswers() {
               material: t(`materials.names.${s.searchMaterial}`),
             })}
           </li>
+          <li>{t('results.bed', { bed: f.bed(s.printer.bed) })}</li>
         </ul>
         <p className="mt-2 text-xs text-fg-muted text-pretty">
           {t('results.overhang', {
@@ -361,13 +365,22 @@ function UsedAnswers() {
   );
 }
 
+/** "220 × 220 × 250", in the reader's number format. */
+function useBedFormat() {
+  const { i18n } = useTranslation();
+  const n = new Intl.NumberFormat(i18n.resolvedLanguage);
+  return { bed: (b: Bed) => `${n.format(b.x)} × ${n.format(b.y)} × ${n.format(b.z)}` };
+}
+
 function Results() {
   const { t } = useTranslation();
   const f = useFormat();
+  const fb = useBedFormat();
   const s = useTool();
   const { search, ranking } = s;
   if (!search || !ranking) return null;
   const baseline = search.evaluations[search.baselineIndex];
+  const bed = s.printer.bed;
   return (
     <section aria-labelledby="options-title" className={`${panel} p-5`}>
       <h2 id="options-title" className="text-sm font-medium">
@@ -379,6 +392,11 @@ function Results() {
           ms: f.int(search.elapsedMs),
         })}
       </p>
+      {!ranking.fits && (
+        <p className="mt-3 text-sm text-warning text-pretty">
+          {t('results.noFit', { bed: fb.bed(bed) })}
+        </p>
+      )}
       <ol className="mt-3 flex flex-col gap-3">
         {ranking.options.map((o, k) => (
           <li key={o.index}>
@@ -403,6 +421,9 @@ function Results() {
         }`}
       >
         <span className="text-sm font-medium">{t('results.baseline')}</span>
+        {ranking.fits && !fitsBed(baseline.metrics, bed) && (
+          <span className="mt-1 block text-xs text-fg-muted">{t('results.baselineNoFit')}</span>
+        )}
         <MetricRow keys={SUMMARY_METRICS} values={baseline.metrics} />
       </button>
     </section>

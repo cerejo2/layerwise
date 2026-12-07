@@ -394,7 +394,7 @@ export async function runSearch(): Promise<void> {
       { loads: s.loads.map((l) => ({ direction: l.direction })), cosmeticRegions: s.cosmetic },
     );
     if (id !== ticket) return;
-    const ranking = await engine.rank(s.goal, material);
+    const ranking = await engine.rank(s.goal, material, s.printer.bed);
     if (id !== ticket) return;
     const best = ranking.options[0]?.index ?? search.baselineIndex;
     const pose = await engine.pose(search.evaluations[best].down, angle);
@@ -419,7 +419,7 @@ export async function changeResultGoal(goal: Goal): Promise<void> {
   if (!search) return;
   const id = ++ticket;
   const engine = getEngine();
-  const ranking = await engine.rank(goal, searchMaterial);
+  const ranking = await engine.rank(goal, searchMaterial, get().printer.bed);
   if (id !== ticket) return;
   const best = ranking.options[0]?.index ?? search.baselineIndex;
   const pose = await engine.pose(search.evaluations[best].down, overhangDegFor(searchMaterial));

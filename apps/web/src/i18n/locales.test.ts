@@ -9,6 +9,7 @@ import {
 import type { Metrics } from '@layerwise/core';
 import {
   CHOICE_REASONS,
+  DEFAULT_PRINTER,
   ENVIRONMENTS,
   MATERIAL_IDS,
   NOZZLE_SIZES,
@@ -106,6 +107,8 @@ describe('locales', () => {
       cosmeticExposure: 0,
       footprintSpan: 28,
       flatTopArea: 400,
+      bedLong: 20,
+      bedShort: 20,
     };
     const shapes: Partial<Metrics>[] = [
       {},
@@ -123,7 +126,7 @@ describe('locales', () => {
                 goal,
                 material,
                 environment,
-                printer: { nozzleMm, enclosure: false, hardenedNozzle: false },
+                printer: { ...DEFAULT_PRINTER, nozzleMm },
                 metrics: { ...base, ...shape },
                 partVolume: 8000,
               });

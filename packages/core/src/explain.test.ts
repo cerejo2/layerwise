@@ -16,6 +16,8 @@ const base: Metrics = {
   cosmeticExposure: 0,
   footprintSpan: 28.3,
   flatTopArea: 0,
+  bedLong: 20,
+  bedShort: 20,
 };
 const input = (metrics: Partial<Metrics>, extra: Partial<ExplainInput> = {}): ExplainInput => ({
   goal: 'balanced',

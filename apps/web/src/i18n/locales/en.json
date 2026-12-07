@@ -92,7 +92,10 @@
     "material": "Material: {{material}}",
     "back": "Change the answers",
     "materialAuto": "Material: {{material}}, my pick",
-    "overhang": "{{material}} needs support past {{deg}}° from vertical"
+    "overhang": "{{material}} needs support past {{deg}}° from vertical",
+    "bed": "Bed: {{bed}} mm",
+    "noFit": "It doesn't fit your bed ({{bed}} mm) in any position. These are the best ones anyway",
+    "baselineNoFit": "As loaded, it doesn't fit your bed"
   },
   "tool": {
     "title": "Tell me what the part is for",
@@ -327,6 +330,15 @@
       "enclosureHelps": "An enclosure helps {{material}} stay flat on the bed",
       "needsHardenedNozzle": "Carbon fibre wears out a brass nozzle: this needs a hardened one",
       "nozzleTooSmall": "The fibres clog a 0.2 mm nozzle: use 0.4 mm or larger"
+    },
+    "bed": "Bed size",
+    "bedSize": "{{x}} × {{y}} × {{z}} mm",
+    "bedCustom": "Another size",
+    "bedRange": "Each side between {{min}} and {{max}} mm",
+    "axis": {
+      "x": "Width",
+      "y": "Depth",
+      "z": "Height"
     }
   },
   "materials": {

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MATERIAL_IDS, MATERIALS } from './materials';
-import { DEFAULT_PRINTER, blocks, parsePrinter, printerIssues, type Printer } from './printer';
+import {
+  BED_PRESETS,
+  DEFAULT_PRINTER,
+  blocks,
+  parseBedSide,
+  parsePrinter,
+  printerIssues,
+  type Printer,
+} from './printer';
 
 const open: Printer = DEFAULT_PRINTER;
 const closed: Printer = { ...DEFAULT_PRINTER, enclosure: true };
@@ -35,7 +43,12 @@ describe('printer issues', () => {
 
 describe('a saved printer', () => {
   it('comes back as saved', () => {
-    const p: Printer = { nozzleMm: 0.6, enclosure: true, hardenedNozzle: true };
+    const p: Printer = {
+      nozzleMm: 0.6,
+      enclosure: true,
+      hardenedNozzle: true,
+      bed: { x: 300, y: 250, z: 400 },
+    };
     expect(parsePrinter(JSON.parse(JSON.stringify(p)))).toEqual(p);
   });
 
@@ -46,5 +59,24 @@ describe('a saved printer', () => {
       ...DEFAULT_PRINTER,
       hardenedNozzle: true,
     });
+    // A printer saved before the bed existed gets the default bed.
+    expect(parsePrinter({ nozzleMm: 0.6, enclosure: false, hardenedNozzle: false }).bed).toEqual(
+      DEFAULT_PRINTER.bed,
+    );
+    expect(parsePrinter({ bed: { x: 220, y: 'big', z: 250 } }).bed).toEqual(DEFAULT_PRINTER.bed);
+  });
+
+  it('takes bed sides in whole mm, within reason', () => {
+    expect(parseBedSide('256')).toBe(256);
+    expect(parseBedSide(219.6)).toBe(220);
+    expect(parseBedSide('')).toBeNull();
+    expect(parseBedSide('12')).toBeNull();
+    expect(parseBedSide(5000)).toBeNull();
+    expect(parseBedSide('abc')).toBeNull();
+  });
+
+  it('the default bed is one of the presets, the smaller common one', () => {
+    expect(BED_PRESETS).toContainEqual(DEFAULT_PRINTER.bed);
+    expect(DEFAULT_PRINTER.bed).toEqual({ x: 220, y: 220, z: 250 });
   });
 });

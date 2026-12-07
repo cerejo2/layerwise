@@ -20,6 +20,7 @@ import {
   repairMesh,
   supportPillars,
   type Analysis,
+  type Bed,
   type CandidateSource,
   type FaceRegions,
   type LoadHint,
@@ -91,6 +92,8 @@ export interface RankSummary {
   goal: Goal;
   scores: Float64Array;
   options: RankedOption[];
+  /** False when no pose fits the bed it was ranked for. */
+  fits: boolean;
 }
 
 export interface PoseView {
@@ -250,11 +253,19 @@ const api = {
     };
   },
 
-  /** Ranks the last search for a goal; with a material, by that material's weights. */
-  rank(goal: Goal, material?: MaterialId): RankSummary {
+  /**
+   * Ranks the last search for a goal; with a material, by that material's weights; with a bed,
+   * offering only poses that fit it when any does.
+   */
+  rank(goal: Goal, material?: MaterialId, bed?: Bed): RankSummary {
     if (!result) throw new Error('Search first.');
-    const r = rank(result, goal, material ? { weights: goalWeights(goal, material) } : {});
-    return Comlink.transfer({ goal, scores: r.scores, options: r.options }, [r.scores.buffer]);
+    const r = rank(result, goal, {
+      ...(material ? { weights: goalWeights(goal, material) } : {}),
+      ...(bed ? { bed } : {}),
+    });
+    return Comlink.transfer({ goal, scores: r.scores, options: r.options, fits: r.fits }, [
+      r.scores.buffer,
+    ]);
   },
 
   pose(down: Vec3, overhangAngleDeg: number): PoseView {

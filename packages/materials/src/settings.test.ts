@@ -25,6 +25,8 @@ const cube: Metrics = {
   cosmeticExposure: 0,
   footprintSpan: 28.3,
   flatTopArea: 400,
+  bedLong: 20,
+  bedShort: 20,
 };
 
 const input = (over: Partial<SettingsInput> = {}, m: Partial<Metrics> = {}): SettingsInput => ({
@@ -265,7 +267,12 @@ describe('recommendSettings', () => {
   it('gives every setting a known reason, for every goal, filament, place and printer', () => {
     const printers: Printer[] = NOZZLE_SIZES.flatMap((nozzleMm) =>
       [false, true].flatMap((enclosure) =>
-        [false, true].map((hardenedNozzle) => ({ nozzleMm, enclosure, hardenedNozzle })),
+        [false, true].map((hardenedNozzle) => ({
+          ...DEFAULT_PRINTER,
+          nozzleMm,
+          enclosure,
+          hardenedNozzle,
+        })),
       ),
     );
     const shapes: Partial<Metrics>[] = [

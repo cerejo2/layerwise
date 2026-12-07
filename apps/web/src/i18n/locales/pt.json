@@ -92,7 +92,10 @@
     "material": "Material: {{material}}",
     "back": "Mudar as respostas",
     "materialAuto": "Material: {{material}}, escolhido por mim",
-    "overhang": "O {{material}} precisa de suporte a partir de {{deg}}° da vertical"
+    "overhang": "O {{material}} precisa de suporte a partir de {{deg}}° da vertical",
+    "bed": "Mesa: {{bed}} mm",
+    "noFit": "Não cabe na tua mesa ({{bed}} mm) em nenhuma posição. Estas são as melhores na mesma",
+    "baselineNoFit": "Assim como a carregaste, não cabe na tua mesa"
   },
   "tool": {
     "title": "Diz-me para que serve a peça",
@@ -327,6 +330,15 @@
       "enclosureHelps": "Uma impressora fechada ajuda o {{material}} a ficar colado à mesa",
       "needsHardenedNozzle": "A fibra de carbono gasta um bico de latão: este precisa de um bico endurecido",
       "nozzleTooSmall": "As fibras entopem um bico de 0,2 mm: usa 0,4 mm ou mais"
+    },
+    "bed": "Tamanho da mesa",
+    "bedSize": "{{x}} × {{y}} × {{z}} mm",
+    "bedCustom": "Outra medida",
+    "bedRange": "Cada lado entre {{min}} e {{max}} mm",
+    "axis": {
+      "x": "Largura",
+      "y": "Fundo",
+      "z": "Altura"
     }
   },
   "materials": {

@@ -4,6 +4,7 @@
  */
 
 export { GOALS, isGoal, type Goal } from './goals';
+export { BED_MARGIN, fitsBed, rectFits, type Bed } from './bed';
 export * from './math';
 export { analyse, triangleCount, type Analysis, type FlatFace, type Mesh } from './mesh';
 export {

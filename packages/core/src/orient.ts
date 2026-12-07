@@ -6,6 +6,7 @@ import {
   perturb,
   type CandidateSource,
 } from './candidates';
+import { fitsBed, type Bed } from './bed';
 import { describePose, explain, type PoseDescription, type Reason } from './explain';
 import { GOALS, type Goal } from './goals';
 import { angleDeg, mulMat3Vec, rotationToBed, type Mat3, type Vec3 } from './math';
@@ -143,6 +144,8 @@ export interface RankResult {
   goal: Goal;
   scores: Float64Array;
   options: RankedOption[];
+  /** False when a bed was given and no pose fits it: the options are the best anyway. */
+  fits: boolean;
 }
 
 export interface RankOptions {
@@ -151,6 +154,8 @@ export interface RankOptions {
   minSeparationDeg?: number;
   /** The goal's weights adjusted for the material (packages/materials). Default: the goal's. */
   weights?: Weights;
+  /** Only poses that fit this printer are offered, when any does (bed.ts). */
+  bed?: Bed;
 }
 
 /** Scores within this are a tie; ties go to the pose closest to the upload pose. */
@@ -185,10 +190,16 @@ export function rank(result: OrientResult, goal: Goal, opts: RankOptions = {}): 
   const base = evals[result.baselineIndex];
   const fromBase = evals.map((e) => angleDeg(e.down, base.down));
   const chosen: number[] = [];
+  const bed = opts.bed;
+  const fitting = bed ? evals.map((e) => fitsBed(e.metrics, bed)) : null;
+  // Nothing fits: offer the best anyway and say so (the split takes it from there).
+  const fits = !fitting || fitting.some(Boolean);
+  const allowed = (i: number) => !fitting || !fits || fitting[i];
 
   while (chosen.length < count) {
     const diag = result.analysis.diagonal;
     const eligible = (i: number) =>
+      allowed(i) &&
       chosen.every(
         (c) =>
           angleDeg(evals[i].down, evals[c].down) >= minSep &&
@@ -225,7 +236,7 @@ export function rank(result: OrientResult, goal: Goal, opts: RankOptions = {}): 
       }),
     };
   });
-  return { goal, scores, options };
+  return { goal, scores, options, fits };
 }
 
 export interface Placement {

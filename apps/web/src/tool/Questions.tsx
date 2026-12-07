@@ -4,18 +4,23 @@
  * until the user touches them.
  */
 import { MAX_LOADS } from '@layerwise/ai';
-import { GOALS, type Vec3 } from '@layerwise/core';
+import { GOALS, type Bed, type Vec3 } from '@layerwise/core';
 import {
+  BED_MAX,
+  BED_MIN,
+  BED_PRESETS,
   ENVIRONMENTS,
   MATERIAL_IDS,
   MATERIALS,
   NOZZLE_SIZES,
   blocks,
+  parseBedSide,
   printerIssues,
+  sameBed,
   type MaterialId,
   type NozzleMm,
 } from '@layerwise/materials';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chevron, chip, chipOff, chipOn } from '../components/ui';
 import {
@@ -340,7 +345,90 @@ function PrinterQuestion() {
           label={t('printer.hardened')}
         />
       </div>
+      <BedSize />
     </Question>
+  );
+}
+
+const AXES = ['x', 'y', 'z'] as const;
+
+/** The build volume: a common size, or one typed in. */
+function BedSize() {
+  const { t, i18n } = useTranslation();
+  const bed = useTool((s) => s.printer.bed);
+  const preset = BED_PRESETS.findIndex((b) => sameBed(b, bed));
+  const [typing, setTyping] = useState(preset < 0);
+  const custom = typing || preset < 0;
+  const n = new Intl.NumberFormat(i18n.resolvedLanguage);
+  const size = (b: Bed) =>
+    t('printer.bedSize', { x: n.format(b.x), y: n.format(b.y), z: n.format(b.z) });
+  return (
+    <div className="mt-2 flex flex-col gap-1">
+      <label htmlFor="bed" className="text-xs text-fg-muted">
+        {t('printer.bed')}
+      </label>
+      <div className="relative">
+        <select
+          id="bed"
+          value={custom ? 'custom' : String(preset)}
+          onChange={(e) => {
+            if (e.target.value === 'custom') return setTyping(true);
+            setTyping(false);
+            setPrinter({ bed: BED_PRESETS[Number(e.target.value)] });
+          }}
+          className={`${select} tabular`}
+        >
+          {BED_PRESETS.map((b, i) => (
+            <option key={i} value={i}>
+              {size(b)}
+            </option>
+          ))}
+          <option value="custom">{t('printer.bedCustom')}</option>
+        </select>
+        <Chevron />
+      </div>
+      {custom && (
+        <>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {AXES.map((axis) => (
+              <BedSide key={axis} axis={axis} />
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-fg-muted">
+            {t('printer.bedRange', { min: n.format(BED_MIN), max: n.format(BED_MAX) })}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** One side of a typed bed. Saved as soon as it reads as a sensible size. */
+function BedSide({ axis }: { axis: (typeof AXES)[number] }) {
+  const { t } = useTranslation();
+  const value = useTool((s) => s.printer.bed[axis]);
+  const [draft, setDraft] = useState(String(value));
+  const valid = parseBedSide(draft) !== null;
+  return (
+    <label className="flex flex-col gap-1 text-xs text-fg-muted">
+      {t(`printer.axis.${axis}`)}
+      <input
+        type="number"
+        inputMode="numeric"
+        min={BED_MIN}
+        max={BED_MAX}
+        value={draft}
+        aria-invalid={!valid}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const mm = parseBedSide(e.target.value);
+          if (mm !== null) setPrinter({ bed: { ...useTool.getState().printer.bed, [axis]: mm } });
+        }}
+        className={`tabular h-11 w-full rounded-md border bg-surface px-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2 ${
+          valid ? 'border-border-strong' : 'border-danger'
+        }`}
+      />
+    </label>
   );
 }
 

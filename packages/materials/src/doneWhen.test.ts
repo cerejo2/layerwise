@@ -9,7 +9,7 @@
 import { FIXTURES, GOALS, analyse, orient, rank, type OrientResult } from '@layerwise/core';
 import { describe, expect, it } from 'vitest';
 import { ENVIRONMENTS, MATERIAL_IDS, MATERIALS } from './materials';
-import { NOZZLE_SIZES, PRINTER_ISSUES, type Printer } from './printer';
+import { DEFAULT_PRINTER, NOZZLE_SIZES, PRINTER_ISSUES, type Printer } from './printer';
 import {
   SETTING_KEYS,
   SETTING_OPTIONS,
@@ -21,7 +21,12 @@ import { goalWeights, overhangDegFor } from './weights';
 
 const PRINTERS: Printer[] = NOZZLE_SIZES.flatMap((nozzleMm) =>
   [false, true].flatMap((enclosure) =>
-    [false, true].map((hardenedNozzle) => ({ nozzleMm, enclosure, hardenedNozzle })),
+    [false, true].map((hardenedNozzle) => ({
+      ...DEFAULT_PRINTER,
+      nozzleMm,
+      enclosure,
+      hardenedNozzle,
+    })),
   ),
 );
 

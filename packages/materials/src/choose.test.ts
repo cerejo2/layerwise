@@ -6,7 +6,7 @@ import { DEFAULT_PRINTER, blocks, printerIssues, type Printer } from './printer'
 
 const open: Printer = DEFAULT_PRINTER;
 const closed: Printer = { ...DEFAULT_PRINTER, enclosure: true };
-const workshop: Printer = { nozzleMm: 0.4, enclosure: true, hardenedNozzle: true };
+const workshop: Printer = { ...DEFAULT_PRINTER, enclosure: true, hardenedNozzle: true };
 
 const pick = (goal: Goal, environment: Environment | null, printer: Printer = open) =>
   chooseMaterial({ goal, environment, printer });

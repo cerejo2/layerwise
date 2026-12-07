@@ -16,12 +16,17 @@ export {
   type WarpLevel,
 } from './materials';
 export {
+  BED_MAX,
+  BED_MIN,
+  BED_PRESETS,
   DEFAULT_PRINTER,
   NOZZLE_SIZES,
   PRINTER_ISSUES,
   blocks,
+  parseBedSide,
   parsePrinter,
   printerIssues,
+  sameBed,
   type NozzleMm,
   type Printer,
   type PrinterIssue,
