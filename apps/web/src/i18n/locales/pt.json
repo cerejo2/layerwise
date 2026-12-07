@@ -363,5 +363,110 @@
       "brittle": "É rígido, mas estala em vez de dobrar",
       "betterNeedsEnclosure": "O {{other}} aguentava melhor, mas pede uma impressora fechada"
     }
+  },
+  "print": {
+    "title": "Definições para o {{material}}",
+    "intro": "Valores de partida para a opção escolhida; confirma-os na bobine",
+    "before": "Antes de imprimir",
+    "safety": "Não garanto que a peça seja segura para comida, nem para usos em que uma falha possa magoar alguém",
+    "key": {
+      "layerHeight": "Altura de camada",
+      "walls": "Paredes",
+      "topLayers": "Camadas de topo",
+      "bottomLayers": "Camadas de fundo",
+      "infill": "Enchimento",
+      "infillPattern": "Padrão de enchimento",
+      "supports": "Suportes",
+      "brim": "Brim",
+      "nozzleTemp": "Temperatura do bico",
+      "bedTemp": "Temperatura da mesa",
+      "fan": "Ventoinha da peça",
+      "speed": "Velocidade",
+      "ironing": "Alisar o topo (ironing)"
+    },
+    "option": {
+      "infillPattern": {
+        "gyroid": "Giroide (gyroid)",
+        "grid": "Grelha (grid)",
+        "lightning": "Relâmpago (lightning)"
+      },
+      "supports": {
+        "off": "Desligados",
+        "normal": "Normais",
+        "tree": "Em árvore"
+      },
+      "speed": {
+        "normal": "Normal",
+        "slowOuter": "Parede exterior mais lenta",
+        "slow": "Lenta",
+        "fast": "Rápida"
+      },
+      "ironing": {
+        "off": "Não",
+        "on": "Sim"
+      },
+      "brim": {
+        "off": "Sem brim"
+      }
+    },
+    "reason": {
+      "layerStrength": "Metade da largura do bico: as camadas colam bem",
+      "layerLooks": "Camadas finas disfarçam os degraus nas curvas",
+      "layerStairs": "Há {{cm2}} cm² de rampas suaves em cima, onde os degraus mais se notam",
+      "layerSpeed": "Camadas grossas: são menos, por isso acaba mais cedo",
+      "layerDefault": "Metade da largura do bico: o equilíbrio habitual entre tempo e acabamento",
+      "nozzleLimit": "Um bico de {{nozzle}} mm imprime camadas de {{min}} a {{max}} mm",
+      "wallsStrength": "São as paredes que aguentam a carga, mais do que o enchimento",
+      "wallsLooks": "Três paredes evitam que o enchimento se note por fora",
+      "wallsLight": "Duas chegam para uma peça que faz pouca força",
+      "wallsBalanced": "Três paredes: firme sem gastar muito mais",
+      "topShell": "Cerca de {{mm}} mm sólidos em cima, para o enchimento não se notar",
+      "bottomShell": "Cerca de {{mm}} mm sólidos em baixo",
+      "shellStrength": "Uma pele mais grossa, cerca de {{mm}} mm, aguenta mais",
+      "infillStrength": "Chega para segurar as paredes; a partir daqui, mais paredes ajudam mais",
+      "infillLooks": "Leve: o interior ninguém vê",
+      "infillSpeed": "Pouco enchimento, pouco para imprimir",
+      "infillMaterial": "Só o necessário para segurar o topo",
+      "infillBalanced": "Firme na mão, sem gastar muito filamento",
+      "gyroid": "Igualmente forte em todas as direções",
+      "grid": "Imprime-se depressa",
+      "lightning": "Só segura o topo; se o teu slicer não o tiver, usa um padrão esparso",
+      "noOverhangs": "Nesta posição nada precisa de suporte",
+      "supportsNormal": "Cerca de {{cm3}} cm³; os normais seguram bem saliências grandes",
+      "supportsTree": "Cerca de {{cm3}} cm³; em árvore gastam menos e tocam a peça em menos sítios",
+      "supportsTpu": "Cerca de {{cm3}} cm³; o TPU custa a soltar-se dos suportes, e os em árvore tocam-lhe menos",
+      "brimNone": "A face na mesa segura-a bem",
+      "brimWarp": "O {{material}} empena; o brim segura os cantos",
+      "brimTall": "Alta numa base pequena; o brim evita que tombe",
+      "brimUnstable": "Nada plano toca na mesa; o brim dá-lhe uma base",
+      "tempStrength": "Perto do máximo: camadas mais quentes colam melhor",
+      "tempLooks": "Perto do mínimo: mais frio dá detalhes mais nítidos",
+      "tempSpeed": "No máximo: imprimir depressa pede mais calor",
+      "tempMiddle": "No meio de {{min}}–{{max}} °C, o intervalo habitual",
+      "bedWarp": "No máximo: a mesa quente segura os cantos",
+      "bedMiddle": "No meio de {{min}}–{{max}} °C, o intervalo habitual",
+      "fanFixed": "O habitual para o {{material}}",
+      "fanStrength": "Menos ventilação: as camadas fundem-se melhor",
+      "fanLooks": "Mais ventilação: saliências e arestas mais limpas",
+      "fanMiddle": "No meio de {{min}}–{{max}}%, o intervalo habitual",
+      "speedTpu": "O TPU dobra-se no extrusor se for empurrado depressa",
+      "speedTall": "Alta e estreita: mais devagar evita que abane",
+      "speedUnstable": "Pouco a prende à mesa: mais devagar evita que se solte",
+      "speedFast": "Rápida em tudo menos na primeira camada",
+      "speedLooks": "Deixa mais lisa a superfície que se vê",
+      "speedNormal": "A velocidade habitual da tua impressora serve",
+      "ironingOn": "{{cm2}} cm² de topo plano; o ironing alisa-o",
+      "ironingNoTop": "Não há topo plano que valha a pena alisar",
+      "ironingNotLooks": "Demora mais e só ajuda o aspeto"
+    },
+    "warning": {
+      "dryRequired": "Seca o {{material}} antes de imprimir: absorve humidade e sai quebradiço",
+      "dryRecommended": "Se a bobine de {{material}} está aberta há algum tempo, secá-la ajuda",
+      "fumes": "O {{material}} liberta fumos: imprime numa divisão arejada",
+      "heatLimit": "O {{material}} amolece por volta dos {{c}} °C: onde a peça vai ficar, pode deformar",
+      "uvPoor": "O {{material}} desbota e fica quebradiço ao sol",
+      "brittle": "O {{material}} é rígido: pode partir onde a peça dobra",
+      "cosmeticOnSupports": "{{cm2}} cm² das faces que marcaste ficam sobre suportes"
+    }
   }
 }

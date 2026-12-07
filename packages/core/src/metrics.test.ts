@@ -35,6 +35,12 @@ describe('evaluate: boxes', () => {
     expect(evaluate(a, [Math.SQRT1_2, 0, -Math.SQRT1_2]).footprintSpan).toBeCloseTo(a.diagonal);
   });
 
+  it('flat top area is what faces straight up (for ironing)', () => {
+    expect(evaluate(a, UPRIGHT).flatTopArea).toBeCloseTo(200);
+    expect(evaluate(a, [-1, 0, 0]).flatTopArea).toBeCloseTo(600);
+    expect(evaluate(a, [Math.SQRT1_2, 0, -Math.SQRT1_2]).flatTopArea).toBe(0);
+  });
+
   it('a tall thin part standing up is a tipping risk', () => {
     const rod = analyse(box(10, 10, 80));
     const standing = evaluate(rod, UPRIGHT);

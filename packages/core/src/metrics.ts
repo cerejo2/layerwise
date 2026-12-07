@@ -44,6 +44,8 @@ export interface Metrics {
    * down, counts as the worst: the part's whole diagonal.
    */
   footprintSpan: number;
+  /** mm² of flat surface facing straight up (within ~1°): where ironing helps. Not ranked. */
+  flatTopArea: number;
 }
 
 export const DEFAULT_OVERHANG_DEG = 45;
@@ -474,6 +476,7 @@ export function evaluate(
   let contactArea = 0;
   let stairStep = 0;
   let cosmeticExposure = 0;
+  let flatTopArea = 0;
   const proj = scratch.proj;
   let fu0 = Infinity;
   let fu1 = -Infinity;
@@ -495,6 +498,7 @@ export function evaluate(
       if (cosmetic && cosmetic[t]) cosmeticExposure += area;
     } else if (k === Kind.Up) {
       const f = N[t * 3] * p.up[0] + N[t * 3 + 1] * p.up[1] + N[t * 3 + 2] * p.up[2];
+      if (f >= cosStairMin) flatTopArea += area;
       if (f > cosStairMax && f < cosStairMin) {
         const tilt = Math.acos(Math.min(1, f)) / DEG;
         stairStep += area * (1 - tilt / STAIR_MAX_DEG);
@@ -511,6 +515,7 @@ export function evaluate(
     loadAcrossLayers: loadAcrossLayers(a, p.up, opts.loads),
     cosmeticExposure,
     footprintSpan: fu1 >= fu0 ? Math.hypot(fu1 - fu0, fv1 - fv0) : a.diagonal,
+    flatTopArea,
   };
 }
 

@@ -36,3 +36,19 @@ export {
   type MaterialOption,
 } from './choose';
 export { goalWeights, overhangDegFor } from './weights';
+export {
+  SETTING_KEYS,
+  SETTING_OPTIONS,
+  SETTING_REASONS,
+  SETTING_WARNINGS,
+  recommendSettings,
+  type NoteParams,
+  type Setting,
+  type SettingKey,
+  type SettingReason,
+  type SettingReasonCode,
+  type SettingWarning,
+  type SettingWarningCode,
+  type SettingsAdvice,
+  type SettingsInput,
+} from './settings';

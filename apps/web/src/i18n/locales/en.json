@@ -363,5 +363,110 @@
       "brittle": "Stiff, but it snaps instead of bending",
       "betterNeedsEnclosure": "{{other}} would do better, but it needs an enclosed printer"
     }
+  },
+  "print": {
+    "title": "Settings for {{material}}",
+    "intro": "Starting values for the option you picked; check them against your spool",
+    "before": "Before you print",
+    "safety": "I can't vouch for a part being food-safe, or safe where a failure could hurt someone",
+    "key": {
+      "layerHeight": "Layer height",
+      "walls": "Walls",
+      "topLayers": "Top layers",
+      "bottomLayers": "Bottom layers",
+      "infill": "Infill",
+      "infillPattern": "Infill pattern",
+      "supports": "Supports",
+      "brim": "Brim",
+      "nozzleTemp": "Nozzle temperature",
+      "bedTemp": "Bed temperature",
+      "fan": "Part fan",
+      "speed": "Speed",
+      "ironing": "Ironing"
+    },
+    "option": {
+      "infillPattern": {
+        "gyroid": "Gyroid",
+        "grid": "Grid",
+        "lightning": "Lightning"
+      },
+      "supports": {
+        "off": "Off",
+        "normal": "Normal",
+        "tree": "Tree"
+      },
+      "speed": {
+        "normal": "Normal",
+        "slowOuter": "Slower outer wall",
+        "slow": "Slow",
+        "fast": "Fast"
+      },
+      "ironing": {
+        "off": "Off",
+        "on": "On"
+      },
+      "brim": {
+        "off": "None"
+      }
+    },
+    "reason": {
+      "layerStrength": "Half the nozzle width: the layers bond well",
+      "layerLooks": "Thin layers hide the steps on curves",
+      "layerStairs": "There are {{cm2}} cm² of gentle slopes on top, where steps show most",
+      "layerSpeed": "Thick layers: fewer of them, so it finishes sooner",
+      "layerDefault": "Half the nozzle width: the usual trade between time and finish",
+      "nozzleLimit": "A {{nozzle}} mm nozzle prints layers from {{min}} to {{max}} mm",
+      "wallsStrength": "The walls carry the load, more than the infill does",
+      "wallsLooks": "Three walls keep the infill from showing through",
+      "wallsLight": "Two are enough for a part that carries little load",
+      "wallsBalanced": "Three walls: sturdy without much extra plastic",
+      "topShell": "About {{mm}} mm of solid top, so the infill doesn't show",
+      "bottomShell": "About {{mm}} mm of solid bottom",
+      "shellStrength": "A thicker skin, about {{mm}} mm, takes more load",
+      "infillStrength": "Enough to brace the walls; past this, more walls help more",
+      "infillLooks": "Light: nobody sees the inside",
+      "infillSpeed": "Little infill, little to print",
+      "infillMaterial": "Just enough to hold up the top",
+      "infillBalanced": "Firm in the hand without much filament",
+      "gyroid": "Equally strong in every direction",
+      "grid": "Quick to print",
+      "lightning": "It only holds up the top; if your slicer lacks it, use a sparse pattern",
+      "noOverhangs": "Nothing needs support in this position",
+      "supportsNormal": "About {{cm3}} cm³; normal supports hold large overhangs firmly",
+      "supportsTree": "About {{cm3}} cm³; tree supports use less and touch the part in fewer places",
+      "supportsTpu": "About {{cm3}} cm³; TPU is hard to pull off supports, and tree ones touch it least",
+      "brimNone": "The face on the bed holds it well",
+      "brimWarp": "{{material}} warps; a brim holds the corners down",
+      "brimTall": "Tall on a small base; a brim keeps it from tipping",
+      "brimUnstable": "Nothing flat touches the bed; a brim gives it a base",
+      "tempStrength": "Near the top of the range: hotter layers bond better",
+      "tempLooks": "Near the bottom of the range: cooler keeps details crisp",
+      "tempSpeed": "Top of the range: printing fast needs the heat",
+      "tempMiddle": "Middle of {{min}}–{{max}} °C, the usual range",
+      "bedWarp": "Top of the range: a hot bed keeps the corners down",
+      "bedMiddle": "Middle of {{min}}–{{max}} °C, the usual range",
+      "fanFixed": "What {{material}} usually wants",
+      "fanStrength": "Less cooling: the layers fuse better",
+      "fanLooks": "More cooling: cleaner overhangs and edges",
+      "fanMiddle": "Middle of {{min}}–{{max}}%, the usual range",
+      "speedTpu": "TPU buckles in the extruder when pushed fast",
+      "speedTall": "Tall and narrow: slower stops it from wobbling",
+      "speedUnstable": "Little holds it to the bed: slower keeps it from coming loose",
+      "speedFast": "Fast everywhere but the first layer",
+      "speedLooks": "It leaves the surface you see smoother",
+      "speedNormal": "Your printer's usual speed is fine here",
+      "ironingOn": "{{cm2}} cm² of flat top; ironing smooths it",
+      "ironingNoTop": "No flat top worth smoothing",
+      "ironingNotLooks": "It takes longer and only helps looks"
+    },
+    "warning": {
+      "dryRequired": "Dry the {{material}} before printing: it takes up moisture and prints brittle",
+      "dryRecommended": "If the {{material}} spool has been open a while, drying it helps",
+      "fumes": "{{material}} gives off fumes: print it in a ventilated room",
+      "heatLimit": "{{material}} softens around {{c}} °C: where this part lives, it may deform",
+      "uvPoor": "{{material}} fades and turns brittle in the sun",
+      "brittle": "{{material}} is stiff: it may snap where the part bends",
+      "cosmeticOnSupports": "{{cm2}} cm² of the faces you marked sit on supports"
+    }
   }
 }

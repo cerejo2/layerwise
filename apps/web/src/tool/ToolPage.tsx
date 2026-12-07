@@ -23,6 +23,7 @@ import { SUMMARY_METRICS, useFormat } from '../lib/format';
 import { AskScene } from './AskScene';
 import { InsightCard } from './InsightCard';
 import { Questions } from './Questions';
+import { SettingsCard } from './SettingsCard';
 import {
   backToQuestions,
   changeResultGoal,
@@ -116,7 +117,14 @@ export default function ToolPage() {
         </section>
 
         <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1">
-          {s.step === 'ask' ? <InsightCard /> : <Results />}
+          {s.step === 'ask' ? (
+            <InsightCard />
+          ) : (
+            <>
+              <Results />
+              <SettingsCard />
+            </>
+          )}
         </div>
       </main>
     </div>

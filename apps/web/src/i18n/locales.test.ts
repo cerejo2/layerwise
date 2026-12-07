@@ -6,7 +6,19 @@ import {
   POSE_KINDS,
   REASON_CODES,
 } from '@layerwise/core';
-import { CHOICE_REASONS, MATERIAL_IDS, PRINTER_ISSUES } from '@layerwise/materials';
+import type { Metrics } from '@layerwise/core';
+import {
+  CHOICE_REASONS,
+  ENVIRONMENTS,
+  MATERIAL_IDS,
+  NOZZLE_SIZES,
+  PRINTER_ISSUES,
+  SETTING_KEYS,
+  SETTING_OPTIONS,
+  SETTING_REASONS,
+  SETTING_WARNINGS,
+  recommendSettings,
+} from '@layerwise/materials';
 import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import pt from './locales/pt.json';
@@ -49,6 +61,13 @@ describe('locales', () => {
       ['materials.names', MATERIAL_IDS],
       ['printer.issue', PRINTER_ISSUES],
       ['choice.reason', CHOICE_REASONS],
+      ['print.key', SETTING_KEYS],
+      ['print.reason', SETTING_REASONS],
+      ['print.warning', SETTING_WARNINGS],
+      ...Object.entries(SETTING_OPTIONS).map(([key, options]): [string, readonly string[]] => [
+        `print.option.${key}`,
+        options,
+      ]),
     ];
     const all = new Set(keys(en));
     for (const [group, codes] of groups) {
@@ -70,6 +89,70 @@ describe('locales', () => {
     for (const code of CHOICE_REASONS) {
       expect(vars(pt.choice.reason[code]), code).toEqual(vars(en.choice.reason[code]));
       for (const v of vars(en.choice.reason[code])) expect(['c', 'other'], code).toContain(v);
+    }
+  });
+
+  it('settings notes use exactly the parameters the rules send', () => {
+    // Every code the rules can give, with the params it came with, over a wide sweep.
+    const sent = new Map<string, Set<string>>();
+    const base: Metrics = {
+      supportVolume: 0,
+      overhangArea: 0,
+      buildHeight: 20,
+      contactArea: 400,
+      stairStep: 0,
+      tippingRisk: 1,
+      loadAcrossLayers: 0.5,
+      cosmeticExposure: 0,
+      footprintSpan: 28,
+      flatTopArea: 400,
+    };
+    const shapes: Partial<Metrics>[] = [
+      {},
+      { supportVolume: 3000, overhangArea: 400, stairStep: 600, cosmeticExposure: 80 },
+      { supportVolume: 900, overhangArea: 120 },
+      { tippingRisk: 4, footprintSpan: 140, flatTopArea: 0 },
+      { tippingRisk: 10, contactArea: 0 },
+    ];
+    for (const goal of GOALS)
+      for (const material of MATERIAL_IDS)
+        for (const environment of [null, ...ENVIRONMENTS])
+          for (const nozzleMm of NOZZLE_SIZES)
+            for (const shape of shapes) {
+              const a = recommendSettings({
+                goal,
+                material,
+                environment,
+                printer: { nozzleMm, enclosure: false, hardenedNozzle: false },
+                metrics: { ...base, ...shape },
+                partVolume: 8000,
+              });
+              const notes = [
+                ...a.settings.map((x) => ({ group: 'reason', ...x.reason })),
+                ...a.warnings.map((w) => ({ group: 'warning', ...w })),
+              ];
+              for (const n of notes) {
+                const key = `${n.group}.${n.code}`;
+                const params = sent.get(key) ?? new Set<string>();
+                for (const k of Object.keys(n.params ?? {})) params.add(k);
+                sent.set(key, params);
+              }
+            }
+    const vars = (s: string) => [...s.matchAll(/{{(\w+)}}/g)].map((m) => m[1]).sort();
+    const print = { en: en.print as Tree, pt: pt.print as Tree };
+    const text = (lang: 'en' | 'pt', key: string) => {
+      const [group, code] = key.split('.');
+      return (print[lang][group] as Tree)[code] as string;
+    };
+    const codes = [
+      ...SETTING_REASONS.map((c) => `reason.${c}`),
+      ...SETTING_WARNINGS.map((c) => `warning.${c}`),
+    ];
+    for (const key of codes) {
+      expect(sent.has(key), `${key} is never given`).toBe(true);
+      const want = [...(sent.get(key) ?? [])].sort();
+      expect(vars(text('en', key)), key).toEqual(want);
+      expect(vars(text('pt', key)), key).toEqual(want);
     }
   });
 });
