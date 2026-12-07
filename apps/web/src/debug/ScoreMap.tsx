@@ -18,7 +18,8 @@ const RAD = 180 / Math.PI;
 
 /**
  * Every pose the engine tried, as a map of where the part's top points (longitude / latitude
- * of the "up" direction). Colour is the score for the current goal: orange is better.
+ * of the "up" direction). Colour is the score for the current goal, on a
+ * sequential ramp from dim to the accent: the brighter, the better.
  * The upload pose (top pointing +Z) sits on the top edge.
  */
 export function ScoreMap({

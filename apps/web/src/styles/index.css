@@ -11,6 +11,7 @@
   --color-border-strong: var(--lw-border-strong);
   --color-fg: var(--lw-fg);
   --color-fg-muted: var(--lw-fg-muted);
+  --color-fg-subtle: var(--lw-fg-subtle);
   --color-accent: var(--lw-accent);
   --color-on-accent: var(--lw-on-accent);
   --color-success: var(--lw-success);
@@ -22,7 +23,6 @@
   --color-overhang: var(--lw-overhang);
   --color-support: var(--lw-support);
 
-  --shadow-glow: var(--lw-glow-accent);
   --shadow-panel: var(--lw-shadow-panel);
 
   --ease-out: var(--lw-ease-out);
@@ -48,11 +48,6 @@
 
   body {
     @apply bg-bg text-fg font-sans antialiased;
-    /* A faint print-bed grid behind everything. */
-    background-image:
-      linear-gradient(var(--lw-grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--lw-grid-line) 1px, transparent 1px);
-    background-size: 32px 32px;
     min-height: 100dvh;
   }
 

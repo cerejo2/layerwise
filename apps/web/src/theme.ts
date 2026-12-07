@@ -13,7 +13,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'light' ? '#F8FAFC' : '#0F172A');
+    ?.setAttribute('content', theme === 'light' ? '#F7F6F3' : '#141312');
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {

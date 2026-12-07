@@ -23,3 +23,6 @@ export function getEngine(): Comlink.Remote<EngineApi> {
 }
 
 export const progress = <T extends (...args: never[]) => unknown>(fn: T) => Comlink.proxy(fn);
+
+/** Hands a buffer to the worker instead of copying it (big meshes). */
+export const transfer = <T>(value: T, list: Transferable[]): T => Comlink.transfer(value, list);

@@ -26,12 +26,9 @@ export function AppHeader({ wide = false, children }: { wide?: boolean; children
     <header
       className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 ${wide ? 'max-w-[1440px]' : 'max-w-6xl'}`}
     >
-      <a href="#" className="flex items-center gap-3 rounded-md">
-        <LogoMark />
-        <div className="leading-tight">
-          <p className="text-base font-semibold tracking-tight">{t('app.name')}</p>
-          <p className="text-xs text-fg-muted">{t('app.tagline')}</p>
-        </div>
+      <a href="#" className="flex min-h-11 items-center gap-2.5 rounded-md">
+        <LogoMark className="size-7" />
+        <span className="text-base font-medium">{t('app.name')}</span>
       </a>
       <div className="flex items-center gap-3">
         {children}

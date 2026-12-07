@@ -3,7 +3,7 @@ import { LANGUAGES, type Language } from '../i18n';
 import { useTheme } from '../theme';
 
 const controlBase =
-  'inline-flex h-11 min-w-11 items-center justify-center rounded-md px-3 text-sm font-medium ' +
+  'inline-flex h-11 min-w-11 items-center justify-center rounded-md px-3 text-sm ' +
   'transition-colors duration-150 ease-out cursor-pointer';
 
 export function SettingsBar() {
@@ -25,13 +25,14 @@ export function SettingsBar() {
             lang={lng}
             aria-pressed={current === lng}
             onClick={() => void i18n.changeLanguage(lng)}
-            className={`${controlBase} h-10 font-mono uppercase ${
+            className={`${controlBase} h-10 font-mono ${
               current === lng
                 ? 'bg-surface-2 text-fg'
                 : 'text-fg-muted hover:text-fg hover:bg-surface-2/60'
             }`}
           >
-            {lng}
+            {/* Language codes, not labels: EN, PT. */}
+            {lng.toUpperCase()}
           </button>
         ))}
       </div>
@@ -53,10 +54,10 @@ function SunIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-5"
+      className="size-4.5"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinecap="round"
       aria-hidden="true"
     >
@@ -70,10 +71,10 @@ function MoonIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-5"
+      className="size-4.5"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

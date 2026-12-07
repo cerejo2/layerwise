@@ -1,10 +1,10 @@
 import {
   CANDIDATE_SOURCES,
+  FIXTURE_IDS,
   GOALS,
   METRIC_KEYS,
   POSE_KINDS,
   REASON_CODES,
-  SAMPLE_PARTS,
 } from '@layerwise/core';
 import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
@@ -44,7 +44,7 @@ describe('locales', () => {
       ['pose', POSE_KINDS],
       ['metrics', METRIC_KEYS],
       ['sources', CANDIDATE_SOURCES],
-      ['samples', SAMPLE_PARTS.map((s) => s.id)],
+      ['fixtures', FIXTURE_IDS],
     ];
     const all = new Set(keys(en));
     for (const [group, codes] of groups) {

@@ -11,22 +11,28 @@ export function useFormat() {
     const n1 = new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
     const n2 = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    const metric = (key: MetricKey, v: number): string => {
+    /** A metric split into its number and unit, so the unit can be set quieter. */
+    const metricParts = (key: MetricKey, v: number): { value: string; unit: string } => {
       switch (key) {
         case 'supportVolume':
-          return `${n1.format(v / 1000)} cm³`;
+          return { value: n1.format(v / 1000), unit: 'cm³' };
         case 'overhangArea':
         case 'contactArea':
         case 'stairStep':
         case 'cosmeticExposure':
-          return `${n1.format(v / 100)} cm²`;
+          return { value: n1.format(v / 100), unit: 'cm²' };
         case 'buildHeight':
-          return `${n1.format(v)} mm`;
+          return { value: n1.format(v), unit: 'mm' };
         case 'tippingRisk':
-          return n2.format(v);
+          return { value: n2.format(v), unit: '' };
         case 'loadAcrossLayers':
-          return `${n0.format(v * 100)} %`;
+          return { value: n0.format(v * 100), unit: '%' };
       }
+    };
+
+    const metric = (key: MetricKey, v: number): string => {
+      const { value, unit } = metricParts(key, v);
+      return unit ? `${value} ${unit}` : value;
     };
 
     const pose = (p: PoseDescription): string =>
@@ -42,6 +48,7 @@ export function useFormat() {
       int: (v: number) => n0.format(v),
       one: (v: number) => n1.format(v),
       metric,
+      metricParts,
       pose,
       reason,
     };

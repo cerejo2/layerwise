@@ -1,12 +1,13 @@
 import {
+  FIXTURE_IDS,
   GOALS,
+  MESH_FILE_ACCEPT,
   METRIC_KEYS,
-  SAMPLE_PARTS,
   describePose,
+  type FixtureId,
   type Goal,
   type MetricKey,
   type RankedOption,
-  type SamplePartId,
 } from '@layerwise/core';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +15,7 @@ import { AppHeader, SkipLink } from '../components/AppHeader';
 import {
   getEngine,
   progress,
+  transfer,
   type PartSummary,
   type PoseView,
   type RankSummary,
@@ -30,31 +32,33 @@ type Status =
   | { kind: 'ready' }
   | { kind: 'error'; message: string };
 
-type Source = { kind: 'sample'; id: SamplePartId } | { kind: 'file'; name: string };
+type Source = { kind: 'fixture'; id: FixtureId } | { kind: 'file'; name: string };
 
 const ANGLE_MIN = 30;
 const ANGLE_MAX = 70;
 const DEFAULT_ANGLE = 45;
 const SUMMARY_METRICS: MetricKey[] = ['supportVolume', 'buildHeight', 'contactArea'];
 
-const panel = 'rounded-xl border border-border bg-surface/80 shadow-panel backdrop-blur-sm';
+// Depth comes from surface steps and hairlines, not shadows or blur (design-system.md).
+const panel = 'rounded-lg border border-border bg-surface';
 const chip =
   'inline-flex min-h-11 items-center justify-center rounded-md border px-3 text-sm font-medium ' +
   'transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
 const chipOn = 'border-accent bg-accent text-on-accent';
 const chipOff = 'border-border-strong text-fg hover:bg-surface-2';
+const overlay = 'rounded-md border border-border bg-surface px-3 py-1.5';
 
 /**
- * Phase 1 debug view (WORKFLOW §6): runs the real engine on sample parts or your STL and shows
- * every pose it tried. It's a developer tool, not the product screen (that comes after the 1b
- * design gate), but it follows the same rules: tokens, EN/PT, keyboard, reduced motion.
+ * Phase 1 debug view (WORKFLOW §6): runs the real engine on the 20 test parts or your own file
+ * and shows every pose it tried. It's a developer tool, not the product screen (that comes after
+ * the 1b design gate), but it follows the same rules: tokens, voice, EN/PT, keyboard, reduced motion.
  */
 export default function DebugPage() {
   const { t } = useTranslation();
   const f = useFormat();
   const engine = getEngine();
 
-  const [source, setSource] = useState<Source>({ kind: 'sample', id: 'tbar' });
+  const [source, setSource] = useState<Source>({ kind: 'fixture', id: 'tbar' });
   const [part, setPart] = useState<PartSummary | null>(null);
   const [search, setSearch] = useState<SearchSummary | null>(null);
   const [ranking, setRanking] = useState<RankSummary | null>(null);
@@ -110,7 +114,7 @@ export default function DebugPage() {
     const id = ++run.current;
     void (async () => {
       try {
-        const p = await engine.loadSample('tbar');
+        const p = await engine.loadFixture('tbar');
         if (id !== run.current) return;
         setPart(p);
         await searchAndShow(id, 'balanced', DEFAULT_ANGLE);
@@ -158,7 +162,9 @@ export default function DebugPage() {
 
   async function openFile(file: File) {
     const bytes = await file.arrayBuffer();
-    await loadAndSearch({ kind: 'file', name: file.name }, () => engine.loadStl(bytes, file.name));
+    await loadAndSearch({ kind: 'file', name: file.name }, () =>
+      engine.loadFile(transfer(bytes, [bytes]), file.name),
+    );
   }
 
   const busy = status.kind === 'loading' || status.kind === 'searching';
@@ -171,7 +177,7 @@ export default function DebugPage() {
       <AppHeader wide>
         <a
           href="#"
-          className="hidden min-h-11 items-center rounded-md px-3 text-sm text-fg-muted hover:text-fg sm:inline-flex"
+          className="hidden min-h-11 items-center rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:text-fg sm:inline-flex"
         >
           {t('debug.back')}
         </a>
@@ -180,80 +186,65 @@ export default function DebugPage() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto grid w-full max-w-[1440px] flex-1 gap-4 px-4 pb-10 sm:px-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_360px]"
+        className="mx-auto grid w-full max-w-[1440px] flex-1 gap-4 px-4 pb-12 sm:px-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_360px]"
       >
         {/* Controls */}
         <section aria-labelledby="debug-title" className={`${panel} flex flex-col gap-6 p-5`}>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-              {t('debug.eyebrow')}
-            </p>
-            <h1 id="debug-title" className="mt-2 text-2xl font-semibold tracking-tight">
+            <p className="text-sm text-fg-subtle">{t('debug.eyebrow')}</p>
+            <h1
+              id="debug-title"
+              className="mt-1 text-2xl font-medium tracking-[-0.01em] text-balance"
+            >
               {t('debug.title')}
             </h1>
             <p className="mt-2 text-sm text-fg-muted text-pretty">{t('debug.intro')}</p>
           </div>
 
-          <Field label={t('debug.samples')}>
-            <div className="grid grid-cols-2 gap-2">
-              {SAMPLE_PARTS.map((s) => {
-                const on = source.kind === 'sample' && source.id === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-pressed={on}
-                    disabled={busy && !on}
-                    onClick={() =>
-                      void loadAndSearch({ kind: 'sample', id: s.id }, () =>
-                        engine.loadSample(s.id),
-                      )
-                    }
-                    className={`${chip} ${on ? chipOn : chipOff}`}
-                  >
-                    {t(`samples.${s.id}`)}
-                  </button>
-                );
-              })}
-              <label
-                className={`${chip} ${source.kind === 'file' ? chipOn : chipOff} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}
+          <Field label={t('debug.part')} htmlFor="part-select">
+            <div className="relative">
+              <select
+                id="part-select"
+                value={source.kind === 'fixture' ? source.id : ''}
+                onChange={(e) => {
+                  const id = e.target.value as FixtureId;
+                  void loadAndSearch({ kind: 'fixture', id }, () => engine.loadFixture(id));
+                }}
+                className="h-11 w-full cursor-pointer appearance-none rounded-md border border-border-strong bg-surface pr-9 pl-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2"
               >
-                <input
-                  type="file"
-                  accept=".stl,model/stl"
-                  className="sr-only"
-                  disabled={busy}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = '';
-                    if (file) void openFile(file);
-                  }}
-                />
-                {t('debug.openFile')}
-              </label>
+                {source.kind === 'file' && (
+                  <option value="" disabled>
+                    {source.name}
+                  </option>
+                )}
+                {FIXTURE_IDS.map((id) => (
+                  <option key={id} value={id}>
+                    {t(`fixtures.${id}`)}
+                  </option>
+                ))}
+              </select>
+              <Chevron />
             </div>
-            <p className="mt-2 text-xs text-fg-muted">{t('debug.fileHint')}</p>
+            <label
+              className={`${chip} ${chipOff} mt-2 w-full focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}
+            >
+              <input
+                type="file"
+                accept={MESH_FILE_ACCEPT}
+                className="sr-only"
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) void openFile(file);
+                }}
+              />
+              {t('debug.openFile')}
+            </label>
+            <p className="mt-2 text-xs text-fg-muted text-pretty">{t('debug.fileHint')}</p>
           </Field>
 
-          {part && (
-            <div className="rounded-md bg-surface-2 px-3 py-2.5 text-sm">
-              <p className="truncate font-medium" title={part.name}>
-                {source.kind === 'file' ? part.name : t(`samples.${source.id}`)}
-              </p>
-              <p className="tabular mt-1 font-mono text-xs text-fg-muted">
-                {t('debug.partInfo', {
-                  triangles: f.int(part.triangles),
-                  x: f.one(part.size[0]),
-                  y: f.one(part.size[1]),
-                  z: f.one(part.size[2]),
-                })}
-              </p>
-              {part.loads && <p className="mt-1 text-xs text-info">{t('debug.hasLoad')}</p>}
-              {part.invertedWinding && (
-                <p className="mt-1 text-xs text-warning">{t('debug.inverted')}</p>
-              )}
-            </div>
-          )}
+          {part && <PartCard part={part} proxyTriangles={search?.proxyTriangles} />}
 
           <Field label={t('debug.goal')}>
             <div role="group" aria-label={t('debug.goal')} className="flex flex-wrap gap-2">
@@ -289,15 +280,16 @@ export default function DebugPage() {
                 htmlFor="overhang-angle"
                 className="tabular w-10 text-right font-mono text-sm"
               >
-                {angle}°
+                {angle}
+                <span className="text-fg-subtle">°</span>
               </output>
             </div>
-            <p id="overhang-hint" className="mt-1 text-xs text-fg-muted">
+            <p id="overhang-hint" className="mt-1 text-xs text-fg-muted text-pretty">
               {t('debug.overhangHint')}
             </p>
           </Field>
 
-          <p role="status" aria-live="polite" className="min-h-5 text-sm text-fg-muted">
+          <p role="status" aria-live="polite" className="tabular min-h-5 text-sm text-fg-muted">
             {status.kind === 'loading' && t('debug.loading')}
             {status.kind === 'searching' &&
               (status.total > 0
@@ -339,16 +331,16 @@ export default function DebugPage() {
             </div>
             {current && baseline && (
               <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
-                <span className="rounded-md bg-bg/80 px-2.5 py-1.5 text-sm font-medium backdrop-blur">
+                <span className={`${overlay} text-sm font-medium`}>
                   {f.pose(describePose(current.down, baseline.down))}
                 </span>
                 <span className="flex flex-wrap gap-2">
-                  <span className="flex items-center gap-2 rounded-md bg-bg/80 px-2.5 py-1.5 text-xs text-fg-muted backdrop-blur">
-                    <span className="size-3 rounded-sm bg-overhang" aria-hidden="true" />
+                  <span className={`${overlay} flex items-center gap-2 text-xs text-fg-muted`}>
+                    <span className="size-2.5 rounded-sm bg-overhang" aria-hidden="true" />
                     {t('debug.overhangLegend')}
                   </span>
-                  <span className="flex items-center gap-2 rounded-md bg-bg/80 px-2.5 py-1.5 text-xs text-fg-muted backdrop-blur">
-                    <span className="size-3 rounded-sm bg-support" aria-hidden="true" />
+                  <span className={`${overlay} flex items-center gap-2 text-xs text-fg-muted`}>
+                    <span className="size-2.5 rounded-sm bg-support" aria-hidden="true" />
                     {t('debug.supportLegend')}
                   </span>
                 </span>
@@ -371,7 +363,7 @@ export default function DebugPage() {
 
           {search && ranking && (
             <div className={`${panel} p-5`}>
-              <h2 className="text-sm font-semibold">{t('debug.scoreMap')}</h2>
+              <h2 className="text-sm font-medium">{t('debug.scoreMap')}</h2>
               <div className="mt-3">
                 <ScoreMap
                   evaluations={search.evaluations}
@@ -392,7 +384,7 @@ export default function DebugPage() {
           className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1"
         >
           <div className={`${panel} p-5`}>
-            <h2 id="options-title" className="text-sm font-semibold">
+            <h2 id="options-title" className="text-sm font-medium">
               {t('debug.options', { goal: t(`goals.${goal}`) })}
             </h2>
             {!ranking && <p className="mt-3 text-sm text-fg-muted">{t('debug.empty')}</p>}
@@ -414,10 +406,10 @@ export default function DebugPage() {
                 type="button"
                 aria-pressed={selected === search.baselineIndex}
                 onClick={() => void select(search.baselineIndex)}
-                className={`mt-3 w-full rounded-lg border p-3 text-left transition-colors duration-150 ${
+                className={`mt-3 w-full rounded-md border p-3 text-left transition-colors duration-150 ${
                   selected === search.baselineIndex
-                    ? 'border-ring bg-surface-2'
-                    : 'border-border hover:bg-surface-2/60'
+                    ? 'border-accent bg-surface-2'
+                    : 'border-border hover:bg-surface-2'
                 }`}
               >
                 <span className="text-sm font-medium">{t('debug.baseline')}</span>
@@ -428,16 +420,20 @@ export default function DebugPage() {
 
           {current && ranking && (
             <div className={`${panel} p-5`}>
-              <h2 className="text-sm font-semibold">{t('debug.selected')}</h2>
-              <dl className="tabular mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm">
+              <h2 className="text-sm font-medium">{t('debug.selected')}</h2>
+              <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
                 {METRIC_KEYS.map((key) => (
                   <div key={key} className="contents">
                     <dt className="text-fg-muted">{t(`metrics.${key}`)}</dt>
-                    <dd className="text-right font-mono">{f.metric(key, current.metrics[key])}</dd>
+                    <dd className="text-right">
+                      <Readout {...f.metricParts(key, current.metrics[key])} />
+                    </dd>
                   </div>
                 ))}
                 <dt className="text-fg-muted">{t('debug.score')}</dt>
-                <dd className="text-right font-mono">{ranking.scores[selected].toFixed(3)}</dd>
+                <dd className="text-right">
+                  <Readout value={ranking.scores[selected].toFixed(3)} unit="" />
+                </dd>
                 <dt className="text-fg-muted">{t('debug.sources')}</dt>
                 <dd className="text-right">
                   {current.sources.map((s) => t(`sources.${s}`)).join(', ')}
@@ -448,6 +444,111 @@ export default function DebugPage() {
         </section>
       </main>
     </div>
+  );
+}
+
+/** What I know about the part, and what I had to fix on the way in. */
+function PartCard({ part, proxyTriangles }: { part: PartSummary; proxyTriangles?: number }) {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const r = part.repair;
+  const fixes = (
+    [
+      ['repairDuplicates', r.duplicatesRemoved],
+      ['repairCollapsed', r.collapsedRemoved],
+      ['repairFlipped', r.flipped],
+      ['repairHoles', r.holesFilled],
+    ] as const
+  ).filter(([, n]) => n > 0);
+  const tidied = fixes.length > 0 || part.invertedWinding;
+  const name = part.format === 'fixture' ? t(`fixtures.${part.name}`) : part.name;
+
+  return (
+    <div className="rounded-md border border-border bg-surface-2 p-3 text-sm">
+      <p className="truncate font-medium" title={name}>
+        {name}
+      </p>
+      <p className="tabular mt-1 font-mono text-xs text-fg-muted">
+        {part.format !== 'fixture' && (
+          <span className="text-fg-subtle">{part.format.toUpperCase()} · </span>
+        )}
+        {t('debug.partInfo', {
+          triangles: f.int(part.triangles),
+          x: f.one(part.size[0]),
+          y: f.one(part.size[1]),
+          z: f.one(part.size[2]),
+        })}
+      </p>
+
+      {tidied ? (
+        <div className="mt-3">
+          <p>{t('debug.repairTitle')}</p>
+          <ul className="tabular mt-1 flex flex-col gap-1 text-fg-muted">
+            {part.invertedWinding && <li>{t('debug.inverted')}</li>}
+            {fixes.map(([key, n]) => (
+              <li key={key}>{t(`debug.${key}`, { n: f.int(n) })}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        r.watertight && <p className="mt-3 text-fg-subtle">{t('debug.repairClean')}</p>
+      )}
+
+      <ul className="mt-3 flex flex-col gap-1.5 empty:hidden">
+        {!r.watertight && (
+          <Note tone="warning">{t('debug.openEdges', { n: f.int(r.openEdgesAfter) })}</Note>
+        )}
+        {part.objects > 1 ? (
+          <Note tone="info">{t('debug.objects', { n: f.int(part.objects) })}</Note>
+        ) : (
+          r.shells > 1 && <Note tone="info">{t('debug.shells', { n: f.int(r.shells) })}</Note>
+        )}
+        {part.loads && <Note tone="info">{t('debug.hasLoad')}</Note>}
+        {proxyTriangles !== undefined && (
+          <Note tone="info">{t('debug.proxy', { n: f.int(proxyTriangles) })}</Note>
+        )}
+      </ul>
+    </div>
+  );
+}
+
+/** A note with a small status dot: colour carries the kind, words carry the meaning. */
+function Note({ tone, children }: { tone: 'info' | 'warning'; children: ReactNode }) {
+  return (
+    <li className="flex gap-2 text-fg-muted">
+      <span
+        className={`mt-[7px] size-1.5 shrink-0 rounded-full ${tone === 'info' ? 'bg-info' : 'bg-warning'}`}
+        aria-hidden="true"
+      />
+      <span className="text-pretty">{children}</span>
+    </li>
+  );
+}
+
+/** The signature readout: the number in mono, the unit a step quieter. */
+function Readout({ value, unit }: { value: string; unit: string }) {
+  return (
+    <span className="tabular font-mono whitespace-nowrap text-fg">
+      {value}
+      {unit && <span className="text-fg-subtle">{` ${unit}`}</span>}
+    </span>
+  );
+}
+
+function Chevron() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-fg-muted"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m4 6 4 4 4-4" />
+    </svg>
   );
 }
 
@@ -478,11 +579,11 @@ function MetricRow({ keys, values }: { keys: MetricKey[]; values: Record<MetricK
   const { t } = useTranslation();
   const f = useFormat();
   return (
-    <span className="tabular mt-2 grid grid-cols-3 gap-2 text-xs">
+    <span className="mt-2 grid grid-cols-3 gap-2 text-xs">
       {keys.map((key) => (
-        <span key={key} className="flex flex-col">
+        <span key={key} className="flex flex-col gap-0.5">
           <span className="text-fg-muted">{t(`metrics.${key}`)}</span>
-          <span className="font-mono text-fg">{f.metric(key, values[key])}</span>
+          <Readout {...f.metricParts(key, values[key])} />
         </span>
       ))}
     </span>
@@ -509,25 +610,21 @@ function OptionCard({
     // Clicking anywhere on the card selects it too; keyboard users get the button.
     <div
       onClick={onSelect}
-      className={`cursor-pointer rounded-lg border p-3 transition-colors duration-150 ${
-        selected ? 'border-ring bg-surface-2' : 'border-border hover:bg-surface-2/60'
+      className={`cursor-pointer rounded-md border p-3 transition-colors duration-150 ${
+        selected ? 'border-accent bg-surface-2' : 'border-border hover:bg-surface-2'
       }`}
     >
       <button type="button" aria-pressed={selected} className="w-full rounded-sm text-left">
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-sm font-medium">
             {title}
-            {best && (
-              <span className="ml-2 rounded-sm bg-accent px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-on-accent">
-                {t('debug.best')}
-              </span>
-            )}
+            {best && <span className="ml-2 text-xs text-accent">{t('debug.best')}</span>}
           </span>
           <span className="text-xs text-fg-muted">{f.pose(option.pose)}</span>
         </span>
         <MetricRow keys={SUMMARY_METRICS} values={option.evaluation.metrics} />
       </button>
-      <ul className="mt-2.5 flex flex-col gap-1 text-sm">
+      <ul className="mt-3 flex flex-col gap-1.5 text-sm">
         {option.reasons.map((r) => {
           const cost = r.code === 'supportsTradeoff' || r.code === 'unstableBase';
           return (
@@ -549,7 +646,7 @@ function ReasonIcon({ cost }: { cost: boolean }) {
       className={`mt-0.5 size-4 shrink-0 ${cost ? 'text-warning' : 'text-success'}`}
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

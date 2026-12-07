@@ -2,98 +2,107 @@
  * Layerwise design tokens. Source of truth: docs/design-system.md.
  * Dark is the default theme; [data-theme='light'] overrides it.
  * Components never use raw hex values: they use the Tailwind names mapped in index.css.
+ *
+ * Direction (unslop pass, 2026-12-07): a workshop at night. Graphite surfaces with a hint of
+ * warmth, one "hot nozzle" orange for the action and the best result, and the colour saved for
+ * the part on the bed.
  */
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Surfaces */
-  --lw-bg: #0f172a;
-  --lw-viewport: #0b1120; /* 3D canvas background, a step deeper than the page */
-  --lw-surface: #1b2336;
-  --lw-surface-2: #272f42;
-  --lw-border: #334155; /* decorative dividers */
-  --lw-border-strong: #64748b; /* form fields and controls: >= 3:1 on bg */
+  /* Surfaces: one graphite ramp, a touch warm */
+  --lw-bg: #141312;
+  --lw-viewport: #0e0d0c; /* 3D canvas background, a step deeper than the page */
+  --lw-surface: #1b1a18;
+  --lw-surface-2: #252321; /* raised: inputs, active rows, selected cards */
+  --lw-border: rgb(237 235 231 / 0.08); /* hairlines */
+  --lw-border-strong: #6f6b65; /* form fields and controls: 3.5:1 on bg */
 
-  /* Text */
-  --lw-fg: #f8fafc; /* 17.1:1 on bg */
-  --lw-fg-muted: #94a3b8; /* 7.0:1 on bg, 5.2:1 on surface-2 */
+  /* Text: three roles */
+  --lw-fg: #edebe7; /* primary, 16:1 on bg */
+  --lw-fg-muted: #a8a49d; /* secondary, 7.5:1 on bg, 6.3:1 on surface-2 */
+  --lw-fg-subtle: #8f8b84; /* meta and captions only, 4.6:1 on surface-2 */
 
-  /* Brand: "hot nozzle" orange for the main action */
-  --lw-accent: #f97316; /* 6.4:1 on bg */
-  --lw-on-accent: #0f172a;
+  /* Brand: "hot nozzle" orange, for the main action and the best result */
+  --lw-accent: #f97316; /* 6.6:1 on bg */
+  --lw-on-accent: #141312;
 
-  /* Meaning */
-  --lw-success: #22c55e; /* improvements: "-38% supports" */
-  --lw-info: #22d3ee; /* load arrows, highlights */
-  --lw-warning: #f59e0b;
-  --lw-danger: #ef4444;
-  --lw-on-danger: #000000;
-  --lw-ring: #ffffff; /* focus ring: visible over the 3D canvas */
+  /* Meaning, toned to sit inside the ramp */
+  --lw-success: #4cc38a; /* what a pose gains */
+  --lw-info: #56b6c9; /* load direction */
+  --lw-warning: #e5a33b; /* what a pose costs */
+  --lw-danger: #f2666a;
+  --lw-on-danger: #141312;
+  --lw-ring: #edebe7; /* focus ring: visible over the 3D canvas */
 
-  /* Score heatmap (orientation sphere): low -> high */
-  --lw-heat-0: #1e3a8a;
-  --lw-heat-1: #0891b2;
-  --lw-heat-2: #22c55e;
-  --lw-heat-3: #facc15;
+  /* Score map: worse -> better, from the dark ramp up to the nozzle orange */
+  --lw-heat-0: #45403b;
+  --lw-heat-1: #5a4a3d;
+  --lw-heat-2: #8a5a37;
+  --lw-heat-3: #c2652a;
   --lw-heat-4: #f97316;
 
   /* 3D view: three.js reads these at runtime */
-  --lw-part: #cbd5e1; /* the part's plastic */
-  --lw-overhang: #f97316; /* faces that need support */
+  --lw-part: #d4d1cb; /* the part's plastic */
+  --lw-overhang: #e5484d; /* faces that need support: red, as in most slicers */
   --lw-support: #0e7490; /* support the engine measured, under the overhangs */
-  --lw-bed-cell: #1e293b; /* print-bed grid, 10 mm */
-  --lw-bed-section: #475569; /* print-bed grid, 50 mm */
+  --lw-bed-cell: #262422; /* print-bed grid, 10 mm */
+  --lw-bed-section: #4a4743; /* print-bed grid, 50 mm */
 
-  /* Light emission (glows, used sparingly) */
-  --lw-glow-accent: 0 0 0 1px rgb(249 115 22 / 0.35), 0 8px 32px -8px rgb(249 115 22 / 0.45);
-  --lw-shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.6);
-  --lw-grid-line: rgb(148 163 184 / 0.07); /* print-bed grid on the page background */
+  /* Depth on dark comes from surface steps and hairlines, not shadows */
+  --lw-shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  --lw-bg: #f8fafc;
-  --lw-viewport: #e2e8f0;
+  --lw-bg: #f7f6f3;
+  --lw-viewport: #e9e7e2;
   --lw-surface: #ffffff;
-  --lw-surface-2: #f1f5f9;
-  --lw-border: #e2e8f0;
-  --lw-border-strong: #64748b;
+  --lw-surface-2: #f0eeea;
+  --lw-border: rgb(27 26 23 / 0.1);
+  --lw-border-strong: #78736b; /* 4.4:1 on bg */
 
-  --lw-fg: #0f172a;
-  --lw-fg-muted: #475569; /* 7.2:1 on bg */
+  --lw-fg: #1b1a17;
+  --lw-fg-muted: #57534c; /* 7.1:1 on bg */
+  --lw-fg-subtle: #6c675f; /* 4.8:1 on surface-2 */
 
-  --lw-accent: #c2410c; /* 5.0:1 on bg */
-  --lw-on-accent: #ffffff; /* 5.2:1 on accent */
+  --lw-accent: #b93d0b; /* 5.2:1 on bg */
+  --lw-on-accent: #ffffff; /* 5.6:1 on accent */
 
-  --lw-success: #15803d;
-  --lw-info: #0e7490;
-  --lw-warning: #b45309;
-  --lw-danger: #b91c1c;
+  --lw-success: #137638;
+  --lw-info: #0d6e88;
+  --lw-warning: #a14a07;
+  --lw-danger: #c53030;
   --lw-on-danger: #ffffff;
-  --lw-ring: #0f172a;
+  --lw-ring: #1b1a17;
 
-  --lw-part: #94a3b8;
-  --lw-overhang: #c2410c;
-  --lw-support: #22d3ee;
-  --lw-bed-cell: #cbd5e1;
-  --lw-bed-section: #94a3b8;
+  --lw-heat-0: #cfcac2;
+  --lw-heat-1: #c9b09b;
+  --lw-heat-2: #d08a55;
+  --lw-heat-3: #d4621f;
+  --lw-heat-4: #b93d0b;
 
-  --lw-glow-accent: 0 0 0 1px rgb(194 65 12 / 0.3), 0 8px 24px -10px rgb(194 65 12 / 0.35);
-  --lw-shadow-panel: 0 1px 2px 0 rgb(15 23 42 / 0.06), 0 12px 32px -16px rgb(15 23 42 / 0.18);
-  --lw-grid-line: rgb(15 23 42 / 0.05);
+  --lw-part: #a8a49d;
+  --lw-overhang: #dc2626;
+  --lw-support: #0891b2;
+  --lw-bed-cell: #d6d3cd;
+  --lw-bed-section: #a8a49d;
+
+  --lw-shadow-panel: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 }
 
-/* Motion. GSAP reads these too (Phase 6). */
+/* Motion. GSAP reads these too (Phase 6). UI transitions use ease-out; the 3D part moves use
+   ease-in-out, like something being lifted and set down. */
 :root {
   --lw-dur-instant: 100ms; /* press feedback */
   --lw-dur-fast: 160ms; /* hover, toggles */
   --lw-dur-base: 260ms; /* panels, step changes */
   --lw-dur-slow: 480ms; /* model reveal, goal switch */
   --lw-dur-hero: 900ms; /* before -> after money shot */
-  --lw-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* enter: fast start, soft landing */
+  --lw-ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* enter: fast start, soft landing */
   --lw-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* camera and part moves */
   --lw-ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* exit: leaves faster than it enters */
 }

@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0F172A" />
+    <meta name="theme-color" content="#141312" />
     <meta
       name="description"
-      content="Tell it what the part is for. Layerwise finds the orientation, settings and cuts to get there, and tells you why."
+      content="Tell me what the part is for. I'll find the orientation, settings and cuts to get there, and tell you why."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Layerwise</title>
@@ -17,7 +17,7 @@
         var saved = localStorage.getItem('lw-theme');
         if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
         if (saved === 'light')
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F8FAFC');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F7F6F3');
       } catch (e) {}
     </script>
   </head>

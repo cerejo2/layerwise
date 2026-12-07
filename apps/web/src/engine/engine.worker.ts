@@ -4,23 +4,27 @@
  */
 import {
   analyse,
+  fixture,
+  loadMeshFile,
   mulMat3Vec,
   orient,
   overhangMask,
-  parseStl,
   placeOnBed,
   rank,
-  SAMPLE_PARTS,
+  repairMesh,
   supportPillars,
   type Analysis,
   type CandidateSource,
+  type FixtureId,
   type Goal,
   type Load,
+  type Mesh,
+  type MeshFormat,
   type Metrics,
   type OrientResult,
   type Placement,
   type RankedOption,
-  type SamplePartId,
+  type RepairReport,
   type Vec3,
 } from '@layerwise/core';
 import * as Comlink from 'comlink';
@@ -35,6 +39,12 @@ export interface PartSummary {
   invertedWinding: boolean;
   degenerateTriangles: number;
   loads: Load[] | undefined;
+  /** Where it came from: one of the fixture parts, or a file in one of these formats. */
+  format: MeshFormat | 'fixture';
+  /** Separate objects in the file (3MF build items). */
+  objects: number;
+  /** What repair did on the way in. */
+  repair: RepairReport;
   /** Winding-fixed triangle soup, for the 3D view. */
   positions: Float32Array;
 }
@@ -49,6 +59,8 @@ export interface SearchSummary {
   evaluations: EvaluationSummary[];
   baselineIndex: number;
   elapsedMs: number;
+  /** Set when the search ran on a simplified copy of a big mesh. */
+  proxyTriangles?: number;
 }
 
 export interface RankSummary {
@@ -70,10 +82,19 @@ export interface PoseView {
 let part: { analysis: Analysis; loads?: Load[] } | null = null;
 let result: OrientResult | null = null;
 
-function load(name: string, analysis: Analysis, loads?: Load[]): PartSummary {
-  part = { analysis, loads };
+/** Repairs, analyses and keeps the part for the next search. */
+function load(
+  name: string,
+  mesh: Mesh,
+  source: { format: MeshFormat | 'fixture'; objects: number; loads?: Load[] },
+): PartSummary {
+  const { mesh: fixed, report } = repairMesh(mesh);
+  const analysis = analyse(fixed);
+  part = { analysis, loads: source.loads };
   result = null;
   const positions = new Float32Array(analysis.positions);
+  // A part that was inside out as a whole reads better as one line than as "N triangles turned".
+  const insideOut = analysis.invertedWinding || report.flipped > report.trianglesOut / 2;
   return Comlink.transfer(
     {
       name,
@@ -82,13 +103,24 @@ function load(name: string, analysis: Analysis, loads?: Load[]): PartSummary {
       volume: analysis.volume,
       centerOfMass: analysis.centerOfMass,
       diagonal: analysis.diagonal,
-      invertedWinding: analysis.invertedWinding,
+      invertedWinding: insideOut,
       degenerateTriangles: analysis.degenerateTriangles,
-      loads,
+      loads: source.loads,
+      format: source.format,
+      objects: source.objects,
+      repair: insideOut ? { ...report, flipped: 0 } : report,
       positions,
     },
     [positions.buffer],
   );
+}
+
+/** Raw DEFLATE, for 3MF packages, with the browser's own decompressor. */
+async function inflateRaw(data: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([data.slice()])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
 function currentPart() {
@@ -99,14 +131,15 @@ function currentPart() {
 const PROGRESS_EVERY_MS = 50;
 
 const api = {
-  loadSample(id: SamplePartId): PartSummary {
-    const sample = SAMPLE_PARTS.find((p) => p.id === id);
-    if (!sample) throw new Error(`Unknown sample part: ${id}`);
-    return load(id, analyse(sample.build()), sample.loads);
+  loadFixture(id: FixtureId): PartSummary {
+    const f = fixture(id);
+    return load(id, f.build(), { format: 'fixture', objects: 1, loads: f.loads });
   },
 
-  loadStl(bytes: ArrayBuffer, name: string): PartSummary {
-    return load(name, analyse(parseStl(bytes)));
+  /** STL, OBJ or 3MF. */
+  async loadFile(bytes: ArrayBuffer, name: string): Promise<PartSummary> {
+    const { mesh, format, objects } = await loadMeshFile(name, bytes, inflateRaw);
+    return load(name, mesh, { format, objects });
   },
 
   search(
@@ -136,6 +169,7 @@ const api = {
       })),
       baselineIndex: result.baselineIndex,
       elapsedMs: result.elapsedMs,
+      proxyTriangles: result.proxy?.triangles,
     };
   },
 
