@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No "DOM": cutting runs in the engine worker, in tests and in Node scripts.
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}

@@ -282,20 +282,29 @@ describe('recommendSettings', () => {
       { tippingRisk: 10, contactArea: 0, flatTopArea: 0, footprintSpan: 160 },
     ];
     const options = SETTING_OPTIONS as Record<string, readonly string[]>;
+    const reasons = new Set<string>(SETTING_REASONS);
+    const warnings = new Set<string>(SETTING_WARNINGS);
+    // 15 000 combinations: collect what's wrong and assert once, or the asserts take the time.
+    const wrong: string[] = [];
     for (const goal of GOALS)
       for (const material of MATERIAL_IDS)
         for (const environment of [null, ...ENVIRONMENTS])
           for (const printer of printers)
             for (const shape of shapes) {
               const a = recommendSettings(input({ goal, material, environment, printer }, shape));
-              expect(a.settings).toHaveLength(SETTING_KEYS.length);
+              const at = `${goal}/${material}/${environment}/${printer.nozzleMm}`;
+              if (a.settings.length !== SETTING_KEYS.length) wrong.push(`${at}: count`);
               for (const s of a.settings) {
-                expect(SETTING_REASONS).toContain(s.reason.code);
-                if (typeof s.value === 'string') expect(options[s.key]).toContain(s.value);
-                else expect(Number.isFinite(s.value)).toBe(true);
+                if (!reasons.has(s.reason.code)) wrong.push(`${at}: ${s.reason.code}`);
+                const ok =
+                  typeof s.value === 'string'
+                    ? options[s.key].includes(s.value)
+                    : Number.isFinite(s.value);
+                if (!ok) wrong.push(`${at}: ${s.key}=${s.value}`);
               }
-              for (const w of a.warnings) expect(SETTING_WARNINGS).toContain(w.code);
+              for (const w of a.warnings) if (!warnings.has(w.code)) wrong.push(`${at}: ${w.code}`);
             }
+    expect(wrong).toEqual([]);
   });
 
   it('only uses params the app knows how to show', () => {

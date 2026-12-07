@@ -10,6 +10,7 @@ apps/web/        Vite + React app (and later the landing page)
   src/debug/     the engine's debug view (#debug)
 packages/core/   the engine: pure TypeScript, no DOM
 packages/materials/  the filament table, the printer profile, "choose for me", the settings rules
+packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes
 packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
 scripts/         Node scripts: benchmark, ai-live, the software view renderer
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
@@ -47,6 +48,7 @@ CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and bui
 - **Design gate:** before Phase 1b passes, design work means tokens and copy only. Skills per phase are in WORKFLOW §5.5; every UI phase ends with an `/unslop:unslop` check.
 - **Simulated is labelled simulated.** The benchmark opponent is a Tweaker-style auto-orient written here, not OrcaSlicer, and the 1b check is Tsai-Hill on paper. Never present those numbers as real runs or prints.
 - **Privacy:** user meshes never leave the browser unless the user picks a cloud AI provider. Even then only the seven rendered views and the geometry summary go, after the consent dialog.
+- **Manifold loads on demand.** `@layerwise/cut` imports `manifold-3d` only inside `loadManifold()`, so the WASM reaches the browser only when a part is cut. Where to cut is decided in core, in plain TypeScript.
 - **AI providers load on demand.** `@layerwise/ai`'s index must not import a provider or zod statically: the SDKs only reach the browser when the user picks that provider (`load.ts`).
 
 ## Versions and gotchas
