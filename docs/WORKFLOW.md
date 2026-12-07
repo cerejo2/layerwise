@@ -1,6 +1,6 @@
 # Layerwise: Build Workflow
 
-> Status: draft v0.2 · Owner: Rodrigo Cerejo (Cerejo) · Updated: 2026-12-06
+> Status: draft v0.2 · Owner: Rodrigo Cerejo (Cerejo) · Updated: 2026-12-07
 >
 > This is the working plan: what the product does, how the engine thinks, and the order we build it in.
 > The README is the public face. This file is the map.
@@ -379,6 +379,30 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 > ⚠️ Phase 1b is deliberately early. If the strength scoring is wrong, everything built on top of it is wrong too. One afternoon at NERD after Phase 1 is cheap insurance; the full validation stays in Phase 8.
 >
 > 🚦 It is also the **design gate**: before 1b, design means tokens only. The debug viewer in Phase 1 counts as engine work. It exists to see why the score picked an orientation, and Phase 6 polishes it into the search-swarm animation.
+
+### Progress (updated 2026-12-07)
+
+| Phase | State | What's left for "done when" |
+|-------|-------|------------------------------|
+| 0 | ✅ Built: monorepo, tokens, EN/PT, CI workflow | CI has never run (no GitHub remote yet); reference laptop not chosen |
+| 1 | 🟡 Engine v0 + debug viewer built and tested (46 tests) | The 20-part benchmark against OrcaSlicer; mesh repair beyond winding; 3MF/OBJ import; a 500k-triangle timing on the reference laptop |
+
+**Phase 1, what exists** (`packages/core`, `#debug` in the app):
+
+- STL in (binary + ASCII) and out. Analysis: volume, centre of mass, principal axes, flat faces, inside-out files fixed, zero-area triangles counted.
+- Candidates: upload pose, 6 axes, flat faces, principal axes, 160-point Fibonacci sphere, then a refinement ring (6° tilts) around each goal's top 3. About 180–210 poses per part.
+- Metrics per pose: support volume (column rasterisation, 96 columns across, pillars stop on the part below), overhang area, height, bed contact, stair-stepping, tipping risk, load across layers (long axis if no load is given), marks on cosmetic faces.
+- Scoring: min-max normalised per metric, goal weights (§2.3). Top 3 at least 20° apart, with mirror twins removed (same outcome on every metric = one option). Ties keep the upload pose.
+- Reasons as codes + numbers, translated in the app. Costs are always shown ("needs about 1.8 cm³ of support", "rests on an edge").
+- Speed in Node: a 96k-triangle sphere, 211 poses in about 1.3 s. Sample parts take 10–55 ms.
+- Debug viewer: engine in a Web Worker; part on the bed with overhangs in orange and the measured support pillars; pose switches lift, turn and land the part (instant with reduced motion); score map of every pose; top 3 with reasons; full metrics of any pose.
+
+**Known limits, on purpose for v0:**
+
+- Support is a straight-down pillar model, not a slicer's tree supports. It is meant to rank poses, not to predict grams; the Orca benchmark will show how far off it is.
+- No bridging rule yet: a flat ceiling between two walls counts as overhang, though slicers often bridge it.
+- With no stated load, "strength" assumes the load runs along the part's longest axis. Phase 2 (face picking + AI) replaces that guess.
+- A pose resting on an edge (no flat face on the bed) gets the maximum tipping risk and an "unstable" warning, not an automatic brim.
 
 ---
 

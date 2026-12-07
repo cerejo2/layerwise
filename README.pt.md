@@ -72,8 +72,8 @@ Catálogo de animações, página de entrada e limites de performance: [WORKFLOW
 
 ## Roadmap
 
-- [ ] Fase 0: fundações
-- [ ] Fase 1: motor de orientação v0 (+ teste real logo no início)
+- [x] Fase 0: fundações
+- [ ] Fase 1: motor de orientação v0 (+ teste real logo no início). *Motor e vista de depuração feitos; segue-se a comparação com o OrcaSlicer.*
 - [ ] Fase 2: perguntas do objetivo + reconhecimento com IA
 - [ ] Fase 3: materiais e definições
 - [ ] Fase 4: comparação e divisão
@@ -89,7 +89,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Desenvolvimento
 
-Precisa do Node 24+ e do pnpm 12. Para já corre a base da Fase 0: design tokens, PT/EN e o pacote do motor ainda vazio.
+Precisa do Node 24+ e do pnpm 12. Para já tens o motor de orientação e a vista de depuração: abre `http://localhost:5173/#debug`, escolhe uma peça de exemplo ou o teu STL e vê todas as posições que ele testou e porque escolheu as três melhores.
 
 ```bash
 pnpm install

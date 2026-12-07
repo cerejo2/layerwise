@@ -72,8 +72,8 @@ Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/W
 
 ## Roadmap
 
-- [ ] Phase 0: foundations
-- [ ] Phase 1: orientation engine v0 (+ early real-print checkpoint)
+- [x] Phase 0: foundations
+- [ ] Phase 1: orientation engine v0 (+ early real-print checkpoint). *Engine and debug view built; benchmark against OrcaSlicer next.*
 - [ ] Phase 2: objective questions + AI recognition
 - [ ] Phase 3: materials and settings
 - [ ] Phase 4: comparison and splitting
@@ -89,7 +89,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Development
 
-Needs Node 24+ and pnpm 12. Right now it runs the Phase 0 shell: design tokens, EN/PT and the empty engine package.
+Needs Node 24+ and pnpm 12. Right now you get the orientation engine and its debug view: open `http://localhost:5173/#debug`, pick a sample part or your own STL, and see every pose it tried and why it picked its top three.
 
 ```bash
 pnpm install
