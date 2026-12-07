@@ -6,7 +6,13 @@ import { summariseGeometry } from '@layerwise/ai/geometry';
 import type { GeometrySummary } from '@layerwise/ai';
 import {
   analyse,
+  describePose,
   faceRegions,
+  fitsBed,
+  halvesSupport,
+  neckCuts,
+  pieceRegions,
+  planBedSplit,
   fixture,
   loadMeshFile,
   maskFromRegions,
@@ -30,6 +36,9 @@ import {
   type Side,
   type FixtureId,
   type Goal,
+  type HalfSpace,
+  type PoseDescription,
+  type SplitPlan,
   type Load,
   type Mesh,
   type MeshFormat,
@@ -40,6 +49,7 @@ import {
   type RepairReport,
   type Vec3,
 } from '@layerwise/core';
+import { cutPart, loadManifold, maskFor, type CutResult } from '@layerwise/cut';
 import { goalWeights, type MaterialId } from '@layerwise/materials';
 import * as Comlink from 'comlink';
 
@@ -112,6 +122,53 @@ export interface PoseView {
   supportCell: number;
 }
 
+export interface SplitRequest {
+  /** The part doesn't fit the bed, or it takes a lot of support. */
+  reason: 'bed' | 'support';
+  goal: Goal;
+  material: MaterialId;
+  bed: Bed;
+  overhangAngleDeg: number;
+  /** The answers' forces: where each touches the part (its frame) and which way it pushes. */
+  loads: { point: Vec3; direction: Vec3 }[];
+  cosmeticRegions: number[];
+  /** Support of the whole part in the pose on the bed, mm³: what the pieces are compared with. */
+  wholeSupport: number;
+}
+
+export interface SplitPiece {
+  /** Triangle soup, part frame. */
+  positions: Float32Array;
+  /** 1 per triangle on a cut face or inside a dowel hole. */
+  cutFace: Uint8Array;
+  /** mm³ and mm², for the estimate. */
+  volume: number;
+  surfaceArea: number;
+  /** Where the exploded view moves it, mm, part frame. */
+  explode: Vec3;
+  /** Its best pose for the goal, as the search found it. */
+  down: Vec3;
+  metrics: Metrics;
+  pose: PoseDescription;
+  fits: boolean;
+}
+
+export interface SplitSummary {
+  reason: 'bed' | 'support';
+  pieces: SplitPiece[];
+  cuts: number;
+  /** Every dowel as the exploded view shows it: between its two pieces, along the cut's normal. */
+  dowels: { center: Vec3; axis: Vec3; diameter: number; length: number }[];
+  /** What to print besides the pieces: one entry per dowel size. */
+  prints: { diameter: number; length: number; count: number }[];
+  /** Cuts with no room for a dowel: those are glued. */
+  glueOnly: number;
+  /** The pieces' support together and the whole part's, mm³. */
+  support: number;
+  wholeSupport: number;
+  elapsedMs: number;
+}
+
 let part: {
   analysis: Analysis;
   loads?: Load[];
@@ -175,6 +232,130 @@ function currentRegions(): FaceRegions {
 }
 
 const PROGRESS_EVERY_MS = 50;
+
+/** Each side of a cut moves this far in the exploded view: a share of the part, at least 8 mm. */
+const EXPLODE_SHARE = 0.12;
+const EXPLODE_MIN = 8;
+
+const inside = (region: readonly HalfSpace[], p: Vec3): boolean =>
+  region.every((h) => {
+    const d = p[0] * h.normal[0] + p[1] * h.normal[1] + p[2] * h.normal[2];
+    return h.below ? d < h.offset : d > h.offset;
+  });
+
+/** The cut pieces of one plan, each searched with the same answers as the whole part. */
+interface SearchedPlan {
+  plan: SplitPlan;
+  cut: CutResult;
+  pieces: {
+    surfaceArea: number;
+    down: Vec3;
+    metrics: Metrics;
+    pose: PoseDescription;
+    fits: boolean;
+  }[];
+  support: number;
+}
+
+function searchPieces(
+  plan: SplitPlan,
+  cut: CutResult,
+  req: SplitRequest,
+  mask: Uint8Array | undefined,
+  step: () => void,
+): SearchedPlan {
+  const regions = pieceRegions(plan);
+  const weights = goalWeights(req.goal, req.material);
+  const pieces = cut.pieces.map((p) => {
+    const a = analyse({ positions: p.positions });
+    const own = mask ? maskFor(p, mask) : undefined;
+    const loads = req.loads
+      .filter((l) => inside(regions[p.region], l.point))
+      .map((l) => ({ direction: l.direction }));
+    const found = orient(a, {
+      overhangAngleDeg: req.overhangAngleDeg,
+      loads,
+      cosmeticMask: own?.some(Boolean) ? own : undefined,
+    });
+    const r = rank(found, req.goal, { weights, bed: req.bed, count: 1 });
+    const best = r.options[0]?.evaluation ?? found.evaluations[found.baselineIndex];
+    const baseline = found.evaluations[found.baselineIndex].down;
+    step();
+    return {
+      surfaceArea: a.surfaceArea,
+      down: best.down,
+      metrics: best.metrics,
+      pose: describePose(best.down, baseline),
+      fits: fitsBed(best.metrics, req.bed),
+    };
+  });
+  return { plan, cut, pieces, support: pieces.reduce((s, p) => s + p.metrics.supportVolume, 0) };
+}
+
+/** The summary the panel and the exploded view need, with the buffers ready to hand over. */
+function splitSummary(
+  chosen: SearchedPlan,
+  req: SplitRequest,
+  diagonal: number,
+  started: number,
+): SplitSummary {
+  const { plan, cut } = chosen;
+  const regions = pieceRegions(plan);
+  const gap = Math.max(EXPLODE_MIN, EXPLODE_SHARE * diagonal);
+  // Each piece moves away from every plane that bounds it, so cuts open up like a drawing.
+  const explodeOf = regions.map((region): Vec3 => {
+    const v = [0, 0, 0];
+    for (const h of region) {
+      const s = h.below ? -gap : gap;
+      for (let k = 0; k < 3; k++) v[k] += s * h.normal[k];
+    }
+    return [v[0], v[1], v[2]];
+  });
+  const dowels: SplitSummary['dowels'] = [];
+  for (const j of cut.joints) {
+    for (const c of j.dowels) {
+      const side = (s: number) => {
+        const p: Vec3 = [c[0] + s * j.normal[0], c[1] + s * j.normal[1], c[2] + s * j.normal[2]];
+        const r = regions.findIndex((region) => inside(region, p));
+        return r >= 0 ? explodeOf[r] : ([0, 0, 0] as Vec3);
+      };
+      const below = side(-0.5);
+      const above = side(0.5);
+      dowels.push({
+        center: [
+          c[0] + (below[0] + above[0]) / 2,
+          c[1] + (below[1] + above[1]) / 2,
+          c[2] + (below[2] + above[2]) / 2,
+        ],
+        axis: j.normal,
+        diameter: j.diameter,
+        length: j.length,
+      });
+    }
+  }
+  const pieces: SplitPiece[] = cut.pieces.map((p, i) => {
+    const cutFace = new Uint8Array(p.source.length);
+    for (let t = 0; t < cutFace.length; t++) cutFace[t] = p.source[t] < 0 ? 1 : 0;
+    return {
+      positions: p.positions,
+      cutFace,
+      volume: p.volume,
+      explode: explodeOf[p.region],
+      ...chosen.pieces[i],
+    };
+  });
+  return {
+    reason: plan.reason,
+    pieces,
+    cuts: plan.cuts.length,
+    dowels,
+    prints: cut.dowels.map(({ diameter, length, count }) => ({ diameter, length, count })),
+    glueOnly: cut.joints.filter((j) => j.dowels.length === 0).length,
+    support: chosen.support,
+    wholeSupport: req.wholeSupport,
+    elapsedMs: Date.now() - started,
+  };
+}
 
 const api = {
   loadFixture(id: FixtureId): PartSummary {
@@ -280,6 +461,57 @@ const api = {
       ratings.strength.buffer,
       ratings.looks.buffer,
     ]);
+  },
+
+  /**
+   * Cuts the part (WORKFLOW §2.9) and searches every piece with the same answers. For the bed,
+   * the plan from core; for support, the narrowings core finds, kept only when the pieces need
+   * half the support or less, the one that saves most. Null when there's no such split.
+   */
+  async split(
+    req: SplitRequest,
+    onProgress?: (done: number, total: number) => unknown,
+  ): Promise<SplitSummary | null> {
+    const started = Date.now();
+    const { analysis } = currentPart();
+    const mask =
+      req.cosmeticRegions.length > 0
+        ? maskFromRegions(currentRegions(), req.cosmeticRegions)
+        : undefined;
+    const planOpts = { loadPoints: req.loads.map((l) => l.point), cosmeticMask: mask };
+    let plans: SplitPlan[];
+    if (req.reason === 'bed') {
+      const plan = planBedSplit(analysis, { ...planOpts, bed: req.bed });
+      plans = plan && plan.cuts.length > 0 ? [plan] : [];
+    } else {
+      plans = neckCuts(analysis, planOpts, 3);
+    }
+    if (plans.length === 0) return null;
+
+    const wasm = await loadManifold();
+    const cuts = plans.map((plan) => ({ plan, cut: cutPart(wasm, analysis.positions, plan) }));
+    const total = cuts.reduce((s, c) => s + c.cut.pieces.length, 0);
+    let done = 0;
+    const step = () => void onProgress?.(++done, total);
+    void onProgress?.(0, total);
+    const searched = cuts.map(({ plan, cut }) => searchPieces(plan, cut, req, mask, step));
+
+    const usable =
+      req.reason === 'bed'
+        ? searched
+        : searched.filter((s) =>
+            halvesSupport(
+              req.wholeSupport,
+              s.pieces.map((p) => p.metrics.supportVolume),
+            ),
+          );
+    if (usable.length === 0) return null;
+    const chosen = usable.reduce((b, s) => (s.support < b.support ? s : b));
+    const summary = splitSummary(chosen, req, analysis.diagonal, started);
+    return Comlink.transfer(
+      summary,
+      summary.pieces.flatMap((p) => [p.positions.buffer, p.cutFace.buffer]),
+    );
   },
 
   pose(down: Vec3, overhangAngleDeg: number): PoseView {

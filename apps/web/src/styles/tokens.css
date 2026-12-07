@@ -48,6 +48,7 @@
   --lw-part: #d4d1cb; /* the part's plastic */
   --lw-overhang: #e5484d; /* faces that need support: red, as in most slicers */
   --lw-support: #0e7490; /* support the engine measured, under the overhangs */
+  --lw-cut: #a0704a; /* faces a split leaves, and the dowels that join them */
   --lw-bed-cell: #262422; /* print-bed grid, 10 mm */
   --lw-bed-section: #4a4743; /* print-bed grid, 50 mm */
 
@@ -88,6 +89,7 @@
   --lw-part: #a8a49d;
   --lw-overhang: #dc2626;
   --lw-support: #0891b2;
+  --lw-cut: #b9773f;
   --lw-bed-cell: #d6d3cd;
   --lw-bed-section: #a8a49d;
 

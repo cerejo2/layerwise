@@ -27,6 +27,8 @@ import { CompareCard } from './CompareCard';
 import { InsightCard } from './InsightCard';
 import { Questions } from './Questions';
 import { SettingsCard } from './SettingsCard';
+import { PiecesCard, SplitCard } from './SplitCard';
+import { SplitScene } from './SplitScene';
 import {
   backToQuestions,
   changeResultGoal,
@@ -54,6 +56,7 @@ export default function ToolPage() {
   }, []);
 
   const busy = s.partStatus.kind === 'loading' || s.searchStatus.kind === 'searching';
+  const showPieces = s.splitView && s.split.kind === 'done';
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -117,7 +120,7 @@ export default function ToolPage() {
           className="order-first flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:order-none lg:self-start"
         >
           <Viewport />
-          {s.step === 'result' && <CompareCard />}
+          {s.step === 'result' && (showPieces ? <PiecesCard /> : <CompareCard />)}
         </section>
 
         <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1">
@@ -125,7 +128,10 @@ export default function ToolPage() {
             <InsightCard />
           ) : (
             <>
+              {/* Too big for the bed: the split is the answer. To save support: an offer. */}
+              {s.ranking && !s.ranking.fits && <SplitCard />}
               <Results />
+              {s.ranking?.fits && <SplitCard />}
               <SettingsCard />
             </>
           )}
@@ -221,6 +227,7 @@ function Viewport() {
   const f = useFormat();
   const s = useTool();
   const showBed = s.step === 'result' && s.pose !== null;
+  const pieces = showBed && s.splitView && s.split.kind === 'done' ? s.split.split : null;
   const current = s.search ? s.search.evaluations[s.selected] : null;
   const baseline = s.search ? s.search.evaluations[s.search.baselineIndex] : null;
   const searching = s.searchStatus.kind === 'searching';
@@ -234,7 +241,13 @@ function Viewport() {
     >
       <div
         role="img"
-        aria-label={showBed ? t('tool.canvasResult') : t('tool.canvasAsk')}
+        aria-label={
+          pieces
+            ? t('split.canvas', { n: pieces.pieces.length })
+            : showBed
+              ? t('tool.canvasResult')
+              : t('tool.canvasAsk')
+        }
         className="absolute inset-0"
       >
         {s.part && (
@@ -243,7 +256,9 @@ function Viewport() {
             dpr={[1, 2]}
             camera={{ fov: 35, near: 0.5, far: 5000, position: [120, 90, 160] }}
           >
-            {showBed && s.pose ? (
+            {pieces ? (
+              <SplitScene split={pieces} />
+            ) : showBed && s.pose ? (
               <BedScene
                 positions={s.part.positions}
                 centerOfMass={s.part.centerOfMass}
@@ -282,7 +297,19 @@ function Viewport() {
         </div>
       )}
 
-      {showBed && current && baseline && (
+      {pieces && (
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
+          <span className={`${overlay} text-sm font-medium`}>
+            {t('split.view', { n: pieces.pieces.length })}
+          </span>
+          <span className={`${overlay} flex items-center gap-2 text-xs text-fg-muted`}>
+            <span className="size-2.5 rounded-sm bg-cut" aria-hidden="true" />
+            {pieces.dowels.length > 0 ? t('split.legendDowels') : t('split.legendCut')}
+          </span>
+        </div>
+      )}
+
+      {!pieces && showBed && current && baseline && (
         <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
           <span className={`${overlay} text-sm font-medium`}>
             {f.pose(describePose(current.down, baseline.down))}

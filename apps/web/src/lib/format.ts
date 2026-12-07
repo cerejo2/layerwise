@@ -51,6 +51,7 @@ export function useFormat() {
     return {
       int: (v: number) => n0.format(v),
       one: (v: number) => n1.format(v),
+      two: (v: number) => n2.format(v),
       metric,
       metricParts,
       pose,

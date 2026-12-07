@@ -18,8 +18,14 @@ export interface PosePlan {
   estimate: Estimate;
 }
 
+/** What is printed, when it isn't the whole part: one piece of a split. */
+export interface Body {
+  volume: number;
+  surfaceArea: number;
+}
+
 /** Null until there is a part to measure. */
-export function usePosePlanner(): ((metrics: Metrics) => PosePlan) | null {
+export function usePosePlanner(): ((metrics: Metrics, body?: Body) => PosePlan) | null {
   const goal = useTool((s) => s.goal);
   const material = useTool((s) => s.searchMaterial);
   const printer = useTool((s) => s.printer);
@@ -30,18 +36,19 @@ export function usePosePlanner(): ((metrics: Metrics) => PosePlan) | null {
 
   return useMemo(() => {
     if (partVolume === undefined || surfaceArea === undefined) return null;
-    return (metrics: Metrics) => {
+    return (metrics: Metrics, body?: Body) => {
+      const volume = body?.volume ?? partVolume;
       const advice = recommendSettings({
         goal,
         material,
         printer,
         environment,
         metrics,
-        partVolume,
+        partVolume: volume,
       });
       const estimate = estimatePrint({
-        volume: partVolume,
-        surfaceArea,
+        volume,
+        surfaceArea: body?.surfaceArea ?? surfaceArea,
         metrics,
         advice,
         material,

@@ -233,6 +233,9 @@ importers:
       '@layerwise/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@layerwise/cut':
+        specifier: workspace:*
+        version: link:../../packages/cut
       '@layerwise/materials':
         specifier: workspace:*
         version: link:../../packages/materials

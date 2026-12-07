@@ -501,5 +501,53 @@
       "strength": "Resistência",
       "looks": "Acabamento"
     }
+  },
+  "split": {
+    "bed": {
+      "working": "Não cabe na tua mesa: estou a ver onde a dividir",
+      "done": "Não cabe na tua mesa: divido-a em {{n}}",
+      "none": "Não cabe na tua mesa e não a consigo dividir em até 3 pedaços que caibam",
+      "noneNote": "Só corto onde a peça é estreita e longe das faces e forças que marcaste. Uma mesa maior resolve, ou marcar menos faces."
+    },
+    "support": {
+      "offer": "Esta posição leva muito suporte",
+      "offerNote": "São {{support}} de suporte, mais de um quarto da peça. Posso ver se cortada em duas precisa de metade ou menos.",
+      "try": "Ver se compensa dividir",
+      "working": "Estou a ver se compensa dividir",
+      "done": "Dividida em {{n}}, precisa de menos suporte",
+      "none": "Dividida não poupa metade do suporte: deixava-a inteira"
+    },
+    "progress": "A procurar a posição de cada pedaço: {{done}} de {{total}}",
+    "cutting": "A cortar…",
+    "error": "Não consegui cortar a peça",
+    "intro": "Cortei onde a peça é mais estreita e longe do que marcaste. Cada pedaço passou pela mesma procura, com as mesmas respostas.",
+    "gain": {
+      "pct": "{{pct}} de suporte",
+      "none": "sem suporte",
+      "added": "+{{amount}} de suporte",
+      "dowels_one": "+{{count}} cavilha",
+      "dowels_other": "+{{count}} cavilhas",
+      "glue": "só cola"
+    },
+    "dowels_one": "Imprime também {{count}} cavilha de {{d}} × {{l}} mm, deitada",
+    "dowels_other": "Imprime também {{count}} cavilhas de {{d}} × {{l}} mm, deitadas",
+    "glue_one": "{{count}} corte não tem espaço para cavilhas: cola-o",
+    "glue_other": "{{count}} cortes não têm espaço para cavilhas: cola-os",
+    "join": "Os furos deixam {{clearance}} mm de folga, por isso as cavilhas entram à mão e a cola segura-as",
+    "noFitPiece": "O pedaço {{n}} ainda não cabe na mesa na melhor posição dele",
+    "show": "Ver os pedaços",
+    "hide": "Ver a peça inteira",
+    "settingsFor": "Definições do pedaço {{n}}",
+    "piece": "Pedaço {{n}}",
+    "total": "Total",
+    "view": "{{n}} pedaços, afastados",
+    "canvas": "Os {{n}} pedaços da peça, afastados para se verem os cortes",
+    "legendCut": "Faces do corte",
+    "legendDowels": "Faces do corte e cavilhas",
+    "table": {
+      "title": "Pedaço a pedaço",
+      "intro": "Afastei os pedaços para veres os cortes. Cada coluna é um pedaço na melhor posição que encontrei para ele.",
+      "pose": "Posição"
+    }
   }
 }

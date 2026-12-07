@@ -9,6 +9,9 @@ export type {
   RegionsView,
   SearchOptions,
   SearchSummary,
+  SplitPiece,
+  SplitRequest,
+  SplitSummary,
 } from './engine.worker';
 
 let engine: Comlink.Remote<EngineApi> | null = null;

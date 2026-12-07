@@ -73,9 +73,10 @@ On `surface-2` every text role still reaches 4.5:1 (lowest: `fg-subtle`, 4.6 dar
 | `--lw-part` | `#D4D1CB` | `#A8A49D` | The part's plastic |
 | `--lw-overhang` | `#E5484D` | `#DC2626` | Faces that need support. Red, as in most slicers, so orange only ever means "action" or "best" |
 | `--lw-support` | `#0E7490` | `#0891B2` | Support the engine measured, drawn under the overhangs |
+| `--lw-cut` | `#A0704A` | `#B9773F` | Faces a split leaves and the dowels that join them: the inside of the plastic, a muted tan that is neither the accent nor a warning |
 | `--lw-bed-cell` / `--lw-bed-section` | `#262422` / `#4A4743` | `#D6D3CD` / `#A8A49D` | Print-bed grid, 10 mm / 50 mm |
 
-Overhang and support always come with a text legend in the view.
+Overhang, support and cut faces always come with a text legend in the view.
 
 ## Type
 

@@ -501,5 +501,53 @@
       "strength": "Strength",
       "looks": "Looks"
     }
+  },
+  "split": {
+    "bed": {
+      "working": "It doesn't fit your bed: I'm working out where to split it",
+      "done": "It doesn't fit your bed: I'll split it in {{n}}",
+      "none": "It doesn't fit your bed, and I can't split it in up to 3 pieces that do",
+      "noneNote": "I only cut where the part is narrow and away from the faces and forces you marked. A bigger bed solves it, or marking fewer faces."
+    },
+    "support": {
+      "offer": "This pose takes a lot of support",
+      "offerNote": "That's {{support}} of support, more than a quarter of the part. I can check whether cut in two it needs half or less.",
+      "try": "Check if splitting pays off",
+      "working": "Checking whether splitting pays off",
+      "done": "Split in {{n}}, it needs less support",
+      "none": "Split, it doesn't save half the support: I'd keep it whole"
+    },
+    "progress": "Finding each piece's pose: {{done}} of {{total}}",
+    "cutting": "Cutting…",
+    "error": "I couldn't cut the part",
+    "intro": "I cut where the part is narrowest and away from what you marked. Each piece went through the same search, with the same answers.",
+    "gain": {
+      "pct": "{{pct}} support",
+      "none": "no support",
+      "added": "+{{amount}} of support",
+      "dowels_one": "+{{count}} dowel",
+      "dowels_other": "+{{count}} dowels",
+      "glue": "glue only"
+    },
+    "dowels_one": "Also print {{count}} dowel, {{d}} × {{l}} mm, lying down",
+    "dowels_other": "Also print {{count}} dowels, {{d}} × {{l}} mm, lying down",
+    "glue_one": "{{count}} cut has no room for dowels: glue it",
+    "glue_other": "{{count}} cuts have no room for dowels: glue them",
+    "join": "The holes leave {{clearance}} mm of play, so the dowels go in by hand and glue holds them",
+    "noFitPiece": "Piece {{n}} still doesn't fit the bed in its best pose",
+    "show": "Show the pieces",
+    "hide": "Show the whole part",
+    "settingsFor": "Settings for piece {{n}}",
+    "piece": "Piece {{n}}",
+    "total": "Total",
+    "view": "{{n}} pieces, apart",
+    "canvas": "The part's {{n}} pieces, moved apart to show the cuts",
+    "legendCut": "Cut faces",
+    "legendDowels": "Cut faces and dowels",
+    "table": {
+      "title": "Piece by piece",
+      "intro": "I moved the pieces apart so you can see the cuts. Each column is a piece in the best pose I found for it.",
+      "pose": "Pose"
+    }
   }
 }

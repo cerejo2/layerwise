@@ -71,6 +71,8 @@ export interface Joint {
   diameter: number;
   /** Depth of each hole on each side, mm. */
   depth: number;
+  /** Each dowel's length, mm: a little short of the two holes. 0 when glue only. */
+  length: number;
   /** Dowel centres on the cut plane, part frame. */
   dowels: Vec3[];
 }
@@ -310,14 +312,30 @@ function placeDowels(
             holes.push({ piece, hole: cylinder(wasm, n, c, 2 * depth, r, true) });
         });
         return {
-          joint: { cut: index, normal: n, offset: cut.offset, diameter: d, depth, dowels: centres },
+          joint: {
+            cut: index,
+            normal: n,
+            offset: cut.offset,
+            diameter: d,
+            depth,
+            length: 2 * depth - 2 * END_GAP,
+            dowels: centres,
+          },
           holes,
         };
       }
     }
   }
   return {
-    joint: { cut: index, normal: n, offset: cut.offset, diameter: 0, depth: 0, dowels: [] },
+    joint: {
+      cut: index,
+      normal: n,
+      offset: cut.offset,
+      diameter: 0,
+      depth: 0,
+      length: 0,
+      dowels: [],
+    },
     holes: [],
   };
 }
@@ -428,7 +446,7 @@ export function cutPart(wasm: ManifoldWasm, positions: Float32Array, plan: Split
     const sizes = new Map<string, DowelPrint>();
     for (const j of joints) {
       if (j.dowels.length === 0) continue;
-      const length = 2 * j.depth - 2 * END_GAP;
+      const length = j.length;
       const key = `${j.diameter}x${length}`;
       const known = sizes.get(key);
       if (known) known.count += j.dowels.length;

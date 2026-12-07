@@ -7,68 +7,29 @@
 import {
   PRICE_MAX,
   blocks,
-  isMaterialId,
   parsePrice,
   type Estimate,
   type MaterialId,
-  type NoteParams,
-  type Setting,
+  type SettingsAdvice,
 } from '@layerwise/materials';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Readout, panel } from '../components/ui';
 import { useEstimateFormat, usePosePlanner } from './estimates';
 import { useMaterialText } from './materialText';
+import { useSettingFormat } from './settingsText';
 import { setPrice, useTool } from './store';
 
 export function SettingsCard() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const text = useMaterialText();
   const material = useTool((s) => s.searchMaterial);
   const metrics = useTool((s) => s.search?.evaluations[s.selected]?.metrics);
   const planner = usePosePlanner();
   const plan = useMemo(() => (planner && metrics ? planner(metrics) : null), [planner, metrics]);
+  const fmt = useSettingFormat();
   const advice = plan?.advice;
   const estimate = plan?.estimate;
-
-  const lang = i18n.resolvedLanguage ?? 'en';
-  const fmt = useMemo(() => {
-    const num = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
-    const layer = new Intl.NumberFormat(lang, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-
-    /** A number as a readout (value and a quieter unit), or a word. */
-    const value = (s: Setting): { value: string; unit: string } | string => {
-      const v = s.value;
-      if (typeof v === 'string') return t(`print.option.${s.key}.${v}`);
-      switch (s.key) {
-        case 'layerHeight':
-          return { value: layer.format(v), unit: 'mm' };
-        case 'infill':
-        case 'fan':
-          return { value: num.format(v), unit: '%' };
-        case 'nozzleTemp':
-        case 'bedTemp':
-          return { value: num.format(v), unit: '°C' };
-        case 'brim':
-          return v === 0 ? t('print.option.brim.off') : { value: num.format(v), unit: 'mm' };
-        default:
-          return { value: num.format(v), unit: '' };
-      }
-    };
-
-    const note = (key: string, params: NoteParams = {}): string => {
-      const shown: Record<string, string> = {};
-      for (const [k, v] of Object.entries(params)) {
-        shown[k] =
-          typeof v === 'number' ? num.format(v) : isMaterialId(v) ? text.name(v) : String(v);
-      }
-      return t(key, shown);
-    };
-    return { value, note };
-  }, [lang, t, text]);
 
   if (!advice) return null;
   const issues = [...advice.issues].sort((a, b) => +blocks(b) - +blocks(a));
@@ -83,19 +44,7 @@ export function SettingsCard() {
 
       {estimate && <EstimateBlock estimate={estimate} material={material} />}
 
-      <dl className="mt-3 divide-y divide-border border-y border-border">
-        {advice.settings.map((s) => (
-          <div key={s.key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-3">
-            <dt className="text-sm">{t(`print.key.${s.key}`)}</dt>
-            <dd className="text-right text-sm">
-              <SettingValue shown={fmt.value(s)} />
-            </dd>
-            <dd className="col-span-2 mt-1 text-xs text-fg-muted text-pretty">
-              {fmt.note(`print.reason.${s.reason.code}`, s.reason.params)}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <SettingsList advice={advice} />
 
       {hasNotes && (
         <div className="mt-4">
@@ -117,6 +66,27 @@ export function SettingsCard() {
 
       <p className="mt-4 text-xs text-fg-subtle text-pretty">{t('print.safety')}</p>
     </section>
+  );
+}
+
+/** Each setting, its value and why. */
+export function SettingsList({ advice }: { advice: SettingsAdvice }) {
+  const { t } = useTranslation();
+  const fmt = useSettingFormat();
+  return (
+    <dl className="mt-3 divide-y divide-border border-y border-border">
+      {advice.settings.map((s) => (
+        <div key={s.key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-3">
+          <dt className="text-sm">{t(`print.key.${s.key}`)}</dt>
+          <dd className="text-right text-sm">
+            <SettingValue shown={fmt.value(s)} />
+          </dd>
+          <dd className="col-span-2 mt-1 text-xs text-fg-muted text-pretty">
+            {fmt.note(`print.reason.${s.reason.code}`, s.reason.params)}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

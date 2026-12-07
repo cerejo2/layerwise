@@ -22,6 +22,7 @@
   --color-ring: var(--lw-ring);
   --color-overhang: var(--lw-overhang);
   --color-support: var(--lw-support);
+  --color-cut: var(--lw-cut);
 
   --shadow-panel: var(--lw-shadow-panel);
 

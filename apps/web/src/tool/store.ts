@@ -35,6 +35,7 @@ import {
   type RankSummary,
   type RegionsView,
   type SearchSummary,
+  type SplitSummary,
 } from '../engine/client';
 import { captureViews } from './capture';
 
@@ -88,6 +89,16 @@ export type SearchStatus =
   | { kind: 'searching'; done: number; total: number }
   | { kind: 'error'; message: string };
 
+export type SplitReason = 'bed' | 'support';
+
+export type SplitStatus =
+  | { kind: 'idle' }
+  | { kind: 'working'; reason: SplitReason; done: number; total: number }
+  | { kind: 'done'; split: SplitSummary }
+  /** No split does it: three pieces don't fit, or none halves the support. */
+  | { kind: 'none'; reason: SplitReason }
+  | { kind: 'error'; reason: SplitReason; message: string };
+
 interface Answers {
   goal: Goal;
   goalFromAI: boolean;
@@ -135,6 +146,9 @@ export interface ToolState extends Answers {
   selected: number;
   pose: PoseView | null;
   searchStatus: SearchStatus;
+  split: SplitStatus;
+  /** The 3D view shows the pieces apart instead of the whole part on the bed. */
+  splitView: boolean;
 }
 
 const initial: ToolState = {
@@ -156,6 +170,8 @@ const initial: ToolState = {
   selected: 0,
   pose: null,
   searchStatus: { kind: 'idle' },
+  split: { kind: 'idle' },
+  splitView: false,
 };
 
 export const useTool = create<ToolState>()(() => initial);
@@ -164,9 +180,17 @@ const get = useTool.getState;
 
 /** Each async flow takes a ticket; an answer for an old ticket is dropped. */
 let ticket = 0;
+/** The split has its own: picking another option while it runs must not drop it. */
+let splitTicket = 0;
 let aiAbort: AbortController | null = null;
 
 const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
+
+/** Drops any split, finished or running. */
+function noSplit(): Pick<ToolState, 'split' | 'splitView'> {
+  splitTicket++;
+  return { split: { kind: 'idle' }, splitView: false };
+}
 
 // --- The part --------------------------------------------------------------------------------
 
@@ -185,6 +209,7 @@ async function loadPart(source: Source, load: () => Promise<PartSummary>): Promi
     ranking: null,
     pose: null,
     searchStatus: { kind: 'idle' },
+    ...noSplit(),
   });
   try {
     const part = await load();
@@ -405,7 +430,12 @@ export async function runSearch(): Promise<void> {
   if (!s.part) return;
   const id = ++ticket;
   aiAbort?.abort();
-  set({ searchStatus: { kind: 'searching', done: 0, total: 0 }, pickMode: null, hovered: null });
+  set({
+    searchStatus: { kind: 'searching', done: 0, total: 0 },
+    pickMode: null,
+    hovered: null,
+    ...noSplit(),
+  });
   const engine = getEngine();
   const material = usedMaterial(s);
   const angle = overhangDegFor(material);
@@ -413,7 +443,9 @@ export async function runSearch(): Promise<void> {
     const search = await engine.search(
       angle,
       progress((done: number, total: number) => {
-        if (id === ticket) set({ searchStatus: { kind: 'searching', done, total } });
+        // Progress comes on its own port and can land after the answer: never after it.
+        if (id === ticket && get().searchStatus.kind === 'searching')
+          set({ searchStatus: { kind: 'searching', done, total } });
       }),
       { loads: s.loads.map((l) => ({ direction: l.direction })), cosmeticRegions: s.cosmetic },
     );
@@ -432,14 +464,17 @@ export async function runSearch(): Promise<void> {
       step: 'result',
       searchStatus: { kind: 'idle' },
     });
+    // Too big for the bed in every pose: the split is the answer, so it starts on its own.
+    if (!ranking.fits) void runSplit('bed');
   } catch (err) {
     if (id === ticket) set({ searchStatus: { kind: 'error', message: (err as Error).message } });
   }
 }
 
 export async function changeResultGoal(goal: Goal): Promise<void> {
-  const { search, searchMaterial } = get();
-  set({ goal, goalFromAI: false });
+  const { search, searchMaterial, splitView } = get();
+  // The pieces' poses were picked for the old goal.
+  set({ goal, goalFromAI: false, ...noSplit() });
   if (!search) return;
   const id = ++ticket;
   const engine = getEngine();
@@ -449,6 +484,7 @@ export async function changeResultGoal(goal: Goal): Promise<void> {
   const pose = await engine.pose(search.evaluations[best].down, overhangDegFor(searchMaterial));
   if (id !== ticket) return;
   set({ ranking, selected: best, pose });
+  if (!ranking.fits) void runSplit('bed', splitView);
 }
 
 export async function selectOption(index: number): Promise<void> {
@@ -464,3 +500,45 @@ export async function selectOption(index: number): Promise<void> {
 }
 
 export const backToQuestions = () => set({ step: 'ask' });
+
+// --- Split -------------------------------------------------------------------------------------
+
+/**
+ * Cuts the part and searches each piece with the same answers (WORKFLOW §2.9): on its own when
+ * the part doesn't fit the bed, on request when it takes a lot of support.
+ */
+export async function runSplit(reason: SplitReason, show = true): Promise<void> {
+  const s = get();
+  if (!s.search) return;
+  const id = ++splitTicket;
+  set({ split: { kind: 'working', reason, done: 0, total: 0 } });
+  try {
+    const split = await getEngine().split(
+      {
+        reason,
+        goal: s.goal,
+        material: s.searchMaterial,
+        bed: s.printer.bed,
+        overhangAngleDeg: overhangDegFor(s.searchMaterial),
+        loads: s.loads.map((l) => ({ point: l.point, direction: l.direction })),
+        cosmeticRegions: s.cosmetic,
+        wholeSupport: s.search.evaluations[s.selected].metrics.supportVolume,
+      },
+      progress((done: number, total: number) => {
+        if (id === splitTicket && get().split.kind === 'working')
+          set({ split: { kind: 'working', reason, done, total } });
+      }),
+    );
+    if (id !== splitTicket) return;
+    set(
+      split
+        ? { split: { kind: 'done', split }, splitView: show }
+        : { split: { kind: 'none', reason } },
+    );
+  } catch (err) {
+    if (id === splitTicket)
+      set({ split: { kind: 'error', reason, message: (err as Error).message } });
+  }
+}
+
+export const setSplitView = (splitView: boolean) => set({ splitView });
