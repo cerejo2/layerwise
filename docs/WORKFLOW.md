@@ -397,7 +397,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 |-------|-------|------------------------------|
 | 0 | ✅ Built: monorepo, tokens, EN/PT, CI. Public at [cerejo2/layerwise](https://github.com/cerejo2/layerwise) since 2026-12-07, CI green | Reference laptop not chosen |
 | 1 | 🟡 Engine v0, repair, STL/OBJ/3MF, 20 test parts and the debug viewer built and tested (101 tests). Benchmark and 1b **simulated** (below) | Run the 20 parts through real OrcaSlicer; the 1b prints at NERD; the 500k-triangle timing on the reference laptop |
-| 2 | 🟡 Questions screen (`#ask`), face picking, Claude/Gemini/Ollama adapters, built and tested (152 tests). Done-when check passes with **simulated** answers (below) | `pnpm ai:live`: the same check against the real model, written to `docs/validation-ai.md` |
+| 2 | 🟡 Questions screen (`#ask`), face picking, Claude/Gemini/Ollama adapters, built and tested (153 tests). Done-when check passes with **simulated** answers (below) | A check against a live model. Not planned: it costs API credits, and the project doesn't spend any. `pnpm ai:live` stays for anyone who runs it with their own key |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
 
@@ -431,7 +431,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 **Phase 2, the done-when check:**
 
 - [packages/ai/src/doneWhen.test.ts](../packages/ai/src/doneWhen.test.ts) runs every step after the model for real (a reply in the Messages API's shape, reading it, placing the load, searching with it) on the shelf bracket, the hook and the phone stand. The answers are **simulated**: written by hand in the model's format ([simulated.ts](../packages/ai/src/simulated.ts)). It shows the pipeline turns a right answer into the right force on the right face, and that a wrong direction or an unsure answer fails.
-- `pnpm ai:live` asks the real Claude the same question and writes `docs/validation-ai.md`, labelled live, with the model and date. It is billed to whoever runs it, so CI never runs it. It has not been run yet. Node has no GPU, so its views come from a small software renderer (`scripts/render-views.ts`) with the app's framing and colours.
+- `pnpm ai:live` asks the real Claude the same question and writes `docs/validation-ai.md`, labelled live, with the model and date. It is billed to whoever runs it, so CI never runs it, and neither does the project: there is no live result. Node has no GPU, so its views come from a small software renderer (`scripts/render-views.ts`) with the app's framing and colours.
 
 **Known limits, on purpose for v0:**
 

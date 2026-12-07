@@ -29,7 +29,7 @@ pnpm build          # typecheck + production build
 pnpm bench          # simulated benchmark + 1b check → docs/benchmark.md, docs/validation-simulated.md
                     # (--stl <dir> also writes the 20 test parts as STL)
 pnpm ai:live        # live Phase 2 check against Claude → docs/validation-ai.md
-                    # billed to the caller: only run it when the owner says so
+                    # spends API credits: never run it, and never call a paid AI API from here
 ```
 
 CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and build. Keep it green.

@@ -75,7 +75,7 @@ Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/W
 
 - [x] Phase 0: foundations
 - [ ] Phase 1: orientation engine v0 (+ early real-print checkpoint). *Engine, mesh repair, STL/OBJ/3MF and the debug view are built. The 20-part benchmark and the strength check are simulated for now ([benchmark](docs/benchmark.md), [strength](docs/validation-simulated.md)); real OrcaSlicer runs and real prints come next.*
-- [ ] Phase 2: objective questions + AI recognition. *The questions screen is built: click a face to put a force on it, mark the faces that show, or let Claude, Gemini or Ollama fill the answers in for you to check. The recognition check passes with simulated answers ([test](packages/ai/src/doneWhen.test.ts)); the run against a live model is still to do.*
+- [ ] Phase 2: objective questions + AI recognition. *The questions screen is built: click a face to put a force on it, mark the faces that show, or let Claude, Gemini or Ollama fill the answers in for you to check. The recognition check passes with simulated answers ([test](packages/ai/src/doneWhen.test.ts)). It hasn't been run against a live model, because that costs API credits.*
 - [ ] Phase 3: materials and settings
 - [ ] Phase 4: comparison and splitting
 - [ ] Phase 5: export
