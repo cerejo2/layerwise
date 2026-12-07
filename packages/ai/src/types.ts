@@ -106,6 +106,24 @@ export interface RecogniseResult {
 export const PROVIDER_IDS = ['none', 'claude', 'gemini', 'ollama'] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
+export const CLAUDE_MODELS = {
+  /** Recognition, first try. */
+  fast: 'claude-haiku-5-5',
+  /** Hard parts: asked when the fast model is unsure (WORKFLOW §3.2). */
+  best: 'claude-opus-5-5',
+} as const;
+
+/** auto: the fast model, then the bigger one when unsure. fast / best: that model only. */
+export const CLAUDE_MODES = ['auto', 'fast', 'best'] as const;
+export type ClaudeMode = (typeof CLAUDE_MODES)[number];
+
+/** What the settings screen stores. The key never leaves the browser except to its provider. */
+export type ProviderConfig =
+  | { id: 'none' }
+  | { id: 'claude'; apiKey: string; mode: ClaudeMode }
+  | { id: 'gemini'; apiKey: string; model: string }
+  | { id: 'ollama'; baseUrl: string; model: string };
+
 /** One interface, so adding a provider is one file (WORKFLOW §3.2). */
 export interface AIProvider {
   readonly id: ProviderId;

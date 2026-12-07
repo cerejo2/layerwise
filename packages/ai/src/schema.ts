@@ -42,8 +42,15 @@ export const WireInsight = z.object({
 export type WireInsight = z.infer<typeof WireInsight>;
 
 /** The same contract as JSON Schema, for providers that take one (Gemini, Ollama). */
-export const wireInsightJsonSchema = (): Record<string, unknown> =>
-  z.toJSONSchema(WireInsight, { target: 'draft-7' }) as Record<string, unknown>;
+export function wireInsightJsonSchema(): Record<string, unknown> {
+  const schema = { ...z.toJSONSchema(WireInsight, { target: 'draft-7' }) } as Record<
+    string,
+    unknown
+  >;
+  // Gemini refuses keys outside its subset, and $schema is one of them.
+  delete schema.$schema;
+  return schema;
+}
 
 const MAX_OBJECT = 120;
 const MAX_TEXT = 200;

@@ -4,5 +4,7 @@ packages:
 
 # esbuild (pulled in by tsx) ships its binary as an optional dependency; its install script
 # only double-checks it, so it is not allowed to run.
+# protobufjs (pulled in by @google/genai) only checks dependents' version schemes after install.
 allowBuilds:
   esbuild: false
+  protobufjs: false
