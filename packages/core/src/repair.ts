@@ -121,7 +121,8 @@ export function repairMesh(input: Mesh, options: RepairOptions = {}): RepairResu
 
 // ---------------------------------------------------------------------------------------------
 
-function weld(
+/** Merges vertex copies closer than `tolerance` (default 1e-5 of the diagonal) into one. */
+export function weld(
   src: Float32Array,
   T: number,
   tolerance: number | undefined,
@@ -203,7 +204,7 @@ function sameWinding(tris: number[], k: number, a: number, b: number): boolean {
   return (p === a && q === b) || (q === a && r === b) || (r === a && p === b);
 }
 
-const edgeKey = (a: number, b: number): number =>
+export const edgeKey = (a: number, b: number): number =>
   // Vertex counts stay far below 2^26, so this is exact in a double.
   a < b ? a * 67108864 + b : b * 67108864 + a;
 

@@ -110,6 +110,26 @@ export {
 } from './geometry';
 export { FIXTURES, FIXTURE_IDS, fixture, type Fixture, type FixtureId } from './fixtures';
 export { repairMesh, type RepairOptions, type RepairReport, type RepairResult } from './repair';
+export {
+  CREASE_DEG,
+  DRIFT_DEG,
+  faceRegions,
+  maskFromRegions,
+  regionsFacing,
+  triangleNeighbours,
+  type FaceRegions,
+  type Region,
+} from './regions';
+export {
+  SNAP_DEG,
+  closestPointOnTriangle,
+  loadFromPick,
+  loadTargets,
+  placeLoad,
+  snapDirection,
+  type LoadHint,
+  type PlacedLoad,
+} from './snap';
 export { parseObj, writeObj } from './obj';
 export {
   crc32,
