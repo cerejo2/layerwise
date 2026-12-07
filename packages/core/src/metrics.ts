@@ -44,7 +44,7 @@ export interface Metrics {
    * down, counts as the worst: the part's whole diagonal.
    */
   footprintSpan: number;
-  /** mm² of flat surface facing straight up (within ~1°): where ironing helps. Not ranked. */
+  /** mm² of flat surface facing straight up (within 0.5°): where ironing helps. Not ranked. */
   flatTopArea: number;
 }
 

@@ -76,7 +76,7 @@ Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/W
 - [x] Phase 0: foundations
 - [ ] Phase 1: orientation engine v0 (+ early real-print checkpoint). *Engine, mesh repair, STL/OBJ/3MF and the debug view are built. The 20-part benchmark and the strength check are simulated for now ([benchmark](docs/benchmark.md), [strength](docs/validation-simulated.md)); real OrcaSlicer runs and real prints come next.*
 - [ ] Phase 2: objective questions + AI recognition. *The questions screen is built: click a face to put a force on it, mark the faces that show, or let Claude, Gemini or Ollama fill the answers in for you to check. The recognition check passes with simulated answers ([test](packages/ai/src/doneWhen.test.ts)). It hasn't been run against a live model, because that costs API credits.*
-- [ ] Phase 3: materials and settings
+- [x] Phase 3: materials and settings. *Ten filaments, "choose for me" from your goal, where the part lives and your printer, and the slicer settings to start from, each with its reason in English and Portuguese. The filament changes the search too: its overhang limit, warping, and TPU's dislike of supports. The values come from datasheets; the real prints in Phase 8 check them.*
 - [ ] Phase 4: comparison and splitting
 - [ ] Phase 5: export
 - [ ] Phase 6: interface, motion, showroom and landing page
@@ -90,7 +90,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Development
 
-Needs Node 24+ and pnpm 12. Right now you get two screens. `http://localhost:5173/#ask` is the questions screen: open a test part or your own STL, OBJ or 3MF, tell it what the part is for (or connect an AI), and get the top three orientations. `#debug` is the engine's debug view: what it repaired, every pose it tried and why it picked its top three.
+Needs Node 24+ and pnpm 12. Right now you get two screens. `http://localhost:5173/#ask` is the questions screen: open a test part or your own STL, OBJ or 3MF, tell it what the part is for (or connect an AI), and get the top three orientations with the settings to print them. `#debug` is the engine's debug view: what it repaired, every pose it tried and why it picked its top three.
 
 ```bash
 pnpm install

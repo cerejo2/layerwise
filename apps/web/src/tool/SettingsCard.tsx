@@ -12,7 +12,7 @@ import {
 } from '@layerwise/materials';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { panel } from '../components/ui';
+import { Readout, panel } from '../components/ui';
 import { useMaterialText } from './materialText';
 import { useTool } from './store';
 
@@ -41,24 +41,24 @@ export function SettingsCard() {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
-    const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 0 });
 
-    const value = (s: Setting): string => {
+    /** A number as a readout (value and a quieter unit), or a word. */
+    const value = (s: Setting): { value: string; unit: string } | string => {
       const v = s.value;
       if (typeof v === 'string') return t(`print.option.${s.key}.${v}`);
       switch (s.key) {
         case 'layerHeight':
-          return `${layer.format(v)} mm`;
+          return { value: layer.format(v), unit: 'mm' };
         case 'infill':
         case 'fan':
-          return pct.format(v / 100);
+          return { value: num.format(v), unit: '%' };
         case 'nozzleTemp':
         case 'bedTemp':
-          return `${num.format(v)} °C`;
+          return { value: num.format(v), unit: '°C' };
         case 'brim':
-          return v === 0 ? t('print.option.brim.off') : `${num.format(v)} mm`;
+          return v === 0 ? t('print.option.brim.off') : { value: num.format(v), unit: 'mm' };
         default:
-          return num.format(v);
+          return { value: num.format(v), unit: '' };
       }
     };
 
@@ -88,7 +88,9 @@ export function SettingsCard() {
         {advice.settings.map((s) => (
           <div key={s.key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-3">
             <dt className="text-sm">{t(`print.key.${s.key}`)}</dt>
-            <dd className="tabular text-right text-sm font-medium">{fmt.value(s)}</dd>
+            <dd className="text-right text-sm">
+              <SettingValue shown={fmt.value(s)} />
+            </dd>
             <dd className="col-span-2 mt-1 text-xs text-fg-muted text-pretty">
               {fmt.note(`print.reason.${s.reason.code}`, s.reason.params)}
             </dd>
@@ -117,4 +119,8 @@ export function SettingsCard() {
       <p className="mt-4 text-xs text-fg-subtle text-pretty">{t('print.safety')}</p>
     </section>
   );
+}
+
+function SettingValue({ shown }: { shown: { value: string; unit: string } | string }) {
+  return typeof shown === 'string' ? shown : <Readout {...shown} />;
 }

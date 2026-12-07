@@ -75,8 +75,8 @@ Catálogo de animações, página de entrada e limites de performance: [WORKFLOW
 
 - [x] Fase 0: fundações
 - [ ] Fase 1: motor de orientação v0 (+ teste real logo no início). *Motor, reparação de malhas, STL/OBJ/3MF e vista de depuração feitos. A comparação das 20 peças e o teste de resistência estão, para já, simulados ([comparação](docs/benchmark.md), [resistência](docs/validation-simulated.md), em inglês); seguem-se o OrcaSlicer a sério e impressões reais.*
-- [ ] Fase 2: perguntas do objetivo + reconhecimento com IA
-- [ ] Fase 3: materiais e definições
+- [ ] Fase 2: perguntas do objetivo + reconhecimento com IA. *O ecrã das perguntas está feito: clica numa face para lhe pôr uma força, marca as faces que se veem, ou deixa o Claude, o Gemini ou o Ollama preencher as respostas para tu confirmares. O teste de reconhecimento passa com respostas simuladas ([teste](packages/ai/src/doneWhen.test.ts)). Não foi corrido contra um modelo a sério, porque isso gasta créditos de API.*
+- [x] Fase 3: materiais e definições. *Dez filamentos, o «escolhe por mim» a partir do objetivo, do sítio onde a peça vai ficar e da tua impressora, e as definições de slicer para começar, cada uma com o motivo em português e inglês. O filamento também muda a procura: o limite de saliência, o empeno e o TPU a fugir dos suportes. Os valores vêm das fichas técnicas; as impressões reais da fase 8 confirmam-nos.*
 - [ ] Fase 4: comparação e divisão
 - [ ] Fase 5: exportação
 - [ ] Fase 6: interface, animações, montra e landing page
@@ -90,7 +90,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Desenvolvimento
 
-Precisa do Node 24+ e do pnpm 12. Para já tens o motor de orientação e a vista de depuração: abre `http://localhost:5173/#debug`, escolhe uma das 20 peças de teste ou o teu STL, OBJ ou 3MF e vê o que foi reparado, todas as posições testadas e porque ficaram as três melhores.
+Precisa do Node 24+ e do pnpm 12. Para já tens dois ecrãs. `http://localhost:5173/#ask` é o ecrã das perguntas: abre uma peça de teste ou o teu STL, OBJ ou 3MF, diz para que serve a peça (ou liga uma IA) e recebe as três melhores orientações, com as definições para as imprimir. `#debug` é a vista de depuração do motor: o que foi reparado, todas as posições testadas e porque ficaram as três melhores.
 
 ```bash
 pnpm install
