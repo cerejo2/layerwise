@@ -40,11 +40,17 @@ const MAX_TOKENS = 16000;
 const { type: FORMAT_TYPE, schema: FORMAT_SCHEMA } = betaZodOutputFormat(WireInsight);
 const OUTPUT_FORMAT = { type: FORMAT_TYPE, schema: FORMAT_SCHEMA };
 
-function toAIError(e: unknown): AIError {
+/** Exported for the tests. */
+export function toAIError(e: unknown): AIError {
   if (e instanceof AIError) return e;
   const detail = e instanceof Error ? e.message : String(e);
   if (e instanceof Anthropic.APIUserAbortError) return new AIError('aborted', detail, { cause: e });
-  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
+  // CredentialsError: no key passed and no `ant auth login` profile found, before any request.
+  if (
+    e instanceof Anthropic.CredentialsError ||
+    e instanceof Anthropic.AuthenticationError ||
+    e instanceof Anthropic.PermissionDeniedError
+  ) {
     return new AIError('auth', detail, { cause: e });
   }
   if (e instanceof Anthropic.RateLimitError) return new AIError('rate_limit', detail, { cause: e });

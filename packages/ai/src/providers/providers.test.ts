@@ -4,7 +4,8 @@ import { AIError } from '../errors';
 import { summariseGeometry } from '../geometry';
 import { SIMULATED_ANSWERS, SIMULATED_UNSURE } from '../simulated';
 import type { RecogniseInput } from '../types';
-import { createClaudeProvider } from './claude';
+import Anthropic from '@anthropic-ai/sdk';
+import { createClaudeProvider, toAIError } from './claude';
 import { createGeminiProvider } from './gemini';
 import { createOllamaProvider, listOllamaModels } from './ollama';
 
@@ -146,6 +147,12 @@ describe('Claude', () => {
     }) as typeof globalThis.fetch;
     const p = createClaudeProvider({ apiKey: 'k', mode: 'fast', fetch, maxRetries: 0 });
     await expect(p.recognise(input)).rejects.toMatchObject({ code: 'network' });
+  });
+
+  it('calls missing credentials an auth problem, not a network one', () => {
+    // What the SDK throws when there is no key and no `ant auth login` profile.
+    const e = toAIError(new Anthropic.CredentialsError('Could not resolve authentication method.'));
+    expect(e).toMatchObject({ name: 'AIError', code: 'auth' });
   });
 });
 
