@@ -522,9 +522,9 @@
     "error": "Não consegui cortar a peça",
     "intro": "Cortei onde a peça é mais estreita e longe do que marcaste. Cada pedaço passou pela mesma procura, com as mesmas respostas.",
     "gain": {
-      "pct": "{{pct}} de suporte",
+      "pct": "{{pct}} de suporte face à peça inteira",
       "none": "sem suporte",
-      "added": "+{{amount}} de suporte",
+      "added": "+{{amount}} de suporte face à peça inteira",
       "dowels_one": "+{{count}} cavilha",
       "dowels_other": "+{{count}} cavilhas",
       "glue": "só cola"

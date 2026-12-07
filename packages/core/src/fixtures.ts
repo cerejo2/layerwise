@@ -18,6 +18,7 @@ import {
   regularPolygon,
   revolve,
   rotationX,
+  rotationY,
   roundedRect,
   slot,
   transformMesh,
@@ -332,4 +333,82 @@ export function fixture(id: FixtureId): Fixture {
   const f = FIXTURES.find((x) => x.id === id);
   if (!f) throw new Error(`Unknown fixture: ${id}`);
   return f;
+}
+
+/**
+ * Three parts too big for most beds, for the split check (WORKFLOW §6, Phase 4). Kept apart from
+ * the 20 benchmark parts: they test where and how to cut, not which way up.
+ */
+export const LARGE_PART_IDS = ['rail', 'tube', 'square'] as const;
+
+export type LargePartId = (typeof LARGE_PART_IDS)[number];
+
+export interface LargePart {
+  id: LargePartId;
+  build: () => Mesh;
+  note: string;
+}
+
+/** A tube 90 mm across, 5 mm wall, 330 mm tall, with a ring of vertices every 15 mm. */
+function tube(): Mesh {
+  const outside: Pt[] = [];
+  const inside: Pt[] = [];
+  for (let z = 0; z <= 330; z += 15) {
+    outside.push([45, z]);
+    inside.unshift([40, z]);
+  }
+  return revolve([...outside, ...inside], 48);
+}
+
+export const LARGE_PARTS: LargePart[] = [
+  {
+    id: 'rail',
+    build: () =>
+      transformMesh(
+        extrudeZ(
+          [
+            [0, 0],
+            [30, 0],
+            [30, 15],
+            [25, 15],
+            [25, 4],
+            [5, 4],
+            [5, 15],
+            [0, 15],
+          ],
+          [],
+          400,
+        ),
+        rotationY(90),
+      ),
+    note: 'U channel 30 × 15, 400 mm long, 4 mm floor and 5 mm sides. Longer than any of the beds.',
+  },
+  {
+    id: 'tube',
+    build: tube,
+    note: 'Tube Ø90 with a 5 mm wall, 330 mm tall. Taller than the beds; the wall is too thin for dowels.',
+  },
+  {
+    id: 'square',
+    build: () =>
+      extrudeZ(
+        [
+          [0, 0],
+          [300, 0],
+          [300, 40],
+          [40, 40],
+          [40, 300],
+          [0, 300],
+        ],
+        [],
+        10,
+      ),
+    note: "Carpenter's square: two 300 mm arms, 40 wide, 10 thick. Too wide flat, too tall standing.",
+  },
+];
+
+export function largePart(id: LargePartId): LargePart {
+  const p = LARGE_PARTS.find((x) => x.id === id);
+  if (!p) throw new Error(`Unknown large part: ${id}`);
+  return p;
 }

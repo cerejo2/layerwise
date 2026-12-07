@@ -77,7 +77,7 @@ Catálogo de animações, página de entrada e limites de performance: [WORKFLOW
 - [ ] Fase 1: motor de orientação v0 (+ teste real logo no início). *Motor, reparação de malhas, STL/OBJ/3MF e vista de depuração feitos. A comparação das 20 peças e o teste de resistência estão, para já, simulados ([comparação](docs/benchmark.md), [resistência](docs/validation-simulated.md), em inglês); seguem-se o OrcaSlicer a sério e impressões reais.*
 - [ ] Fase 2: perguntas do objetivo + reconhecimento com IA. *O ecrã das perguntas está feito: clica numa face para lhe pôr uma força, marca as faces que se veem, ou deixa o Claude, o Gemini ou o Ollama preencher as respostas para tu confirmares. O teste de reconhecimento passa com respostas simuladas ([teste](packages/ai/src/doneWhen.test.ts)). Não foi corrido contra um modelo a sério, porque isso gasta créditos de API.*
 - [x] Fase 3: materiais e definições. *Dez filamentos, o «escolhe por mim» a partir do objetivo, do sítio onde a peça vai ficar e da tua impressora, e as definições de slicer para começar, cada uma com o motivo em português e inglês. O filamento também muda a procura: o limite de saliência, o empeno e o TPU a fugir dos suportes. Os valores vêm das fichas técnicas; as impressões reais da fase 8 confirmam-nos.*
-- [ ] Fase 4: comparação e divisão
+- [x] Fase 4: comparação e divisão. *As três opções e a posição como a carregaste lado a lado, com tempo, filamento e custo em intervalos ao teu preço por kg. Uma peça maior do que a mesa é cortada onde é mais estreita, longe das faces e forças que marcaste, em 2 ou 3 pedaços unidos por cavilhas (ou cola, onde a parede é fina demais); cada pedaço tem a sua posição, definições e estimativa, e a vista 3D mostra-os afastados. O teste passa em três peças grandes e três mesas ([teste da divisão](docs/split-check.md), em inglês): são as minhas medidas, não um slicer. As caudas de andorinha ficam para depois.*
 - [ ] Fase 5: exportação
 - [ ] Fase 6: interface, animações, montra e landing page
 - [ ] Fase 7: modo para serviços de impressão (com a página de entrada em 3D)
@@ -90,7 +90,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Desenvolvimento
 
-Precisa do Node 24+ e do pnpm 12. Para já tens dois ecrãs. `http://localhost:5173/#ask` é o ecrã das perguntas: abre uma peça de teste ou o teu STL, OBJ ou 3MF, diz para que serve a peça (ou liga uma IA) e recebe as três melhores orientações, com as definições para as imprimir. `#debug` é a vista de depuração do motor: o que foi reparado, todas as posições testadas e porque ficaram as três melhores.
+Precisa do Node 24+ e do pnpm 12. Para já tens dois ecrãs. `http://localhost:5173/#ask` é o ecrã das perguntas: abre uma peça de teste ou o teu STL, OBJ ou 3MF, diz para que serve a peça (ou liga uma IA) e recebe as três melhores orientações, com as definições para as imprimir. Se a peça não couber na tua mesa, mostra onde a cortar e como juntar os pedaços. `#debug` é a vista de depuração do motor: o que foi reparado, todas as posições testadas e porque ficaram as três melhores.
 
 ```bash
 pnpm install
@@ -99,7 +99,8 @@ pnpm test         # Vitest (motor + app)
 pnpm lint         # ESLint
 pnpm typecheck    # TypeScript
 pnpm build        # build de produção
-pnpm bench        # comparação simulada → docs/benchmark.md, docs/validation-simulated.md
+pnpm bench        # comparação simulada e teste da divisão → docs/benchmark.md,
+                  # docs/validation-simulated.md, docs/split-check.md
 ```
 
 Os testes de fluxo (Playwright, `pnpm e2e`) chegam com o primeiro fluxo a sério, na Fase 2. As notas para quem contribui e para assistentes de IA estão no [CLAUDE.md](CLAUDE.md); os design tokens em [docs/design-system.md](docs/design-system.md).

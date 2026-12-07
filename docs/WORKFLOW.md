@@ -410,6 +410,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | 1 | 🟡 Engine v0, repair, STL/OBJ/3MF, 20 test parts and the debug viewer built and tested (101 tests). Benchmark and 1b **simulated** (below) | Run the 20 parts through real OrcaSlicer; the 1b prints at NERD; the 500k-triangle timing on the reference laptop |
 | 2 | 🟡 Questions screen (`#ask`), face picking, Claude/Gemini/Ollama adapters, built and tested (153 tests). Done-when check passes with **simulated** answers (below) | A check against a live model. Not planned: it costs API credits, and the project doesn't spend any. `pnpm ai:live` stays for anyone who runs it with their own key |
 | 3 | ✅ Filament table, printer profile, "choose for me", the filament in the search, and recommended settings with a reason each (205 tests). Done-when passes on the 20 parts (below) | Nothing for "done when". The values are datasheet starting points; the Phase 8 prints check them |
+| 4 | ✅ Bed size, estimates as ranges, the side-by-side comparison, where to cut (core), the cut and dowels (Manifold, `packages/cut`), each piece searched, the split card and the exploded view (257 tests). Done-when passes on 3 large parts × 3 beds, on my measures (below) | Nothing for "done when" as defined: "printable" means it passes the split check, not a slicer. Slicing and printing the pieces is owed; dovetails come later |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
 
@@ -458,6 +459,23 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 - [packages/materials/src/doneWhen.test.ts](../packages/materials/src/doneWhen.test.ts) runs the 20 parts through the real search with each filament's limit, takes the pose each goal picks, and asks for settings under every place and 16 printer set-ups: 80 000 combinations. Every one gets all thirteen settings, each with a reason, inside the filament's ranges and the nozzle's limits, and between them they reach every reason the rules have.
 - [apps/web/src/i18n/locales.test.ts](../apps/web/src/i18n/locales.test.ts) checks that every reason and warning has words in English and Portuguese, with exactly the parameters the rules send.
 
+**Phase 4, what exists** (`packages/core/src/split.ts`, `packages/cut`, the results in `#ask`):
+
+- Your bed size, kept with the printer. Poses that don't fit aren't offered while any does; the check allows any angle on the bed (Carver's condition) and 3 mm of margin.
+- Time, filament and cost for every pose, always as a range (§2.8), from the recommended settings, at a price per kg you can change and that is kept.
+- Side by side: the three options and the pose as loaded, with time, filament, cost, support, height, and strength and looks from 0 to 100 against every pose tested. A column is a choice.
+- Where to cut (core, plain TypeScript): cross-sections along the principal axes and the bed's axes; the cut goes where the part is narrowest, never across a marked face and at least 10 mm from a force. Two pieces when two do it, three when they don't. Every piece must fit lying steady: on its cut face or a flat face, never tilted on a corner or stood on a thin edge (at most 3 times taller than its base is wide).
+- When to cut: the part fits in no pose (automatic), or the pose on the bed needs support over a quarter of the part's volume (an offer). For support, a cut through a narrowing is kept only if the pieces need half the support or less.
+- The cut (Manifold, WASM, 543 KB, loaded only when a part is cut): each piece closed, with dowel holes 0.15 mm wider than the dowel and at least 2 mm of wall around and below, a pair where there is room, one where not, glue only where none fits. The dowels are printed apart, lying on a small flat.
+- Each piece goes through the same search with the same answers: the marked faces and the forces follow the triangles they were on.
+- The split card: why, the gain line («−62% de suporte face à peça inteira, +2 cavilhas»), the dowels to print, each piece's settings, and a table of the pieces with their total. The 3D view shows the pieces apart along their cuts, with the cut faces and dowels in their own colour. It is a still: the animation is Phase 6's.
+
+**Phase 4, the done-when check:**
+
+- [packages/cut/src/check.ts](../packages/cut/src/check.ts) cuts three large parts that are not among the 20 (a 400 mm rail, a 330 mm tube, a 300 × 300 carpenter's square) for beds of 180, 220 and 256 mm, and measures every piece without reusing the cutting code: 2 or 3 pieces, closed, fitting and steady in the pose the search picks, every hole as planned with its wall intact, and the volume conserved minus the holes. Result: 9 of 9 ([docs/split-check.md](split-check.md)). A test runs the same check in CI.
+- `pnpm bench --stl <dir>` writes the pieces as STL, each in the pose the search picked and turned to fit the bed, with the dowels lying on their flat, ready to slice by hand.
+- "Printable" means it passes these measures. No slicer has seen the pieces yet, and none has been printed.
+
 **Known limits, on purpose for v0:**
 
 - Support is a straight-down pillar model, not a slicer's tree supports. It is meant to rank poses, not to predict grams; the real Orca benchmark will show how far off it is.
@@ -470,6 +488,11 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 - A pose resting on an edge (no flat face on the bed) gets the maximum tipping risk and an "unstable" warning; the settings then add an 8 mm brim and slow it down. The ranking can still pick such a pose for looks (the pulley does), so it is shown, not hidden.
 - The settings are rules over datasheet ranges, not a slicer profile: nothing per brand, no retraction, flow or speeds in mm/s. They are where to start, and the card says to check the spool.
 - Normal or tree supports follow the goal, not the shape of the overhang.
+- A dowel hole lying sideways counts as overhang in the support measure, though a slicer usually bridges a 5 mm hole; a split can show a little more support for it.
+- Joints are dowels or glue. Dovetails, and pins printed onto one piece, come later.
+- At most three pieces: a part that needs four says so instead.
+- The split for support only tries cuts through narrowings; a part without one is never split to save support.
+- The pieces' total leaves the dowels out (a few grams).
 
 ---
 

@@ -78,6 +78,12 @@ const BALANCE = 0.05;
 const NECK = 0.5;
 /** mm a cut keeps from a face marked as visible. */
 const MARK_CLEARANCE = 0.5;
+/**
+ * A piece lies steady when it is at most this many times taller than its shadow is wide: a
+ * plate stood on its edge to squeeze onto the bed would wobble (settings.ts slows "tall" parts
+ * down from the same figure).
+ */
+const STEADY = 3;
 
 const AXES: Vec3[] = [
   [1, 0, 0],
@@ -110,8 +116,8 @@ interface Context {
 /**
  * Ways a piece can lie: on its own cut face (tried first, when it's square to the part), on one
  * of the part's flat faces, or along the bed's axes as loaded (round parts have no flat face). A piece
- * that only fits standing on a corner, tilted through the printer, doesn't count: nobody
- * wants to print it like that. The principal axes are left out on purpose: in an L they run
+ * that only fits standing on a corner, tilted through the printer, or stood tall on a thin
+ * edge (STEADY), doesn't count: nobody wants to print it like that. The principal axes are left out on purpose: in an L they run
  * corner to corner.
  */
 function lyingDowns(a: Analysis): Vec3[] {
@@ -252,6 +258,7 @@ function fitsSomeWay(pts: Float64Array, bed: Bed, downs: readonly Vec3[]): boole
     if (hi - lo > bed.z + 1e-6) continue;
     const [e1, e2] = perpendicularBasis([-d[0], -d[1], -d[2]]);
     const [bedLong, bedShort] = shadowRectangle(pts, e1, e2);
+    if (hi - lo > STEADY * bedShort) continue;
     if (fitsBed({ bedLong, bedShort, buildHeight: hi - lo }, bed)) return true;
   }
   return false;

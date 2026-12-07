@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Bed } from './bed';
-import { extrudeZ, revolve, rotationY, transformMesh, type Pt } from './geometry';
+import { largePart } from './fixtures';
+import { extrudeZ, rotationY, transformMesh } from './geometry';
 import { dot, type Vec3 } from './math';
 import { analyse, type Analysis } from './mesh';
 import {
@@ -17,54 +18,10 @@ const BED_180: Bed = { x: 180, y: 180, z: 180 };
 const BED_220: Bed = { x: 220, y: 220, z: 250 };
 const BED_256: Bed = { x: 256, y: 256, z: 256 };
 
-/** A 30 × 15 mm channel, 400 mm long along x. */
-const rail = analyse(
-  transformMesh(
-    extrudeZ(
-      [
-        [0, 0],
-        [30, 0],
-        [30, 15],
-        [25, 15],
-        [25, 4],
-        [5, 4],
-        [5, 15],
-        [0, 15],
-      ],
-      [],
-      400,
-    ),
-    rotationY(90),
-  ),
-);
-
-/** A tube 90 mm across, 5 mm wall, 330 mm tall along z, its wall split every 15 mm. */
-function tube(): Analysis {
-  const up: Pt[] = [];
-  const down: Pt[] = [];
-  for (let z = 0; z <= 330; z += 15) {
-    up.push([45, z]);
-    down.unshift([40, z]);
-  }
-  return analyse(revolve([...up, ...down], 48));
-}
-const pipe = tube();
-
-/** A carpenter's square: two 300 mm arms, 40 mm wide, 10 mm thick. */
-const square = analyse(
-  extrudeZ(
-    [
-      [0, 0],
-      [300, 0],
-      [300, 40],
-      [40, 40],
-      [40, 300],
-      [0, 300],
-    ],
-    [],
-    10,
-  ),
-);
+// The split check's parts (fixtures.ts): too long, too tall, too wide.
+const rail = analyse(largePart('rail').build());
+const pipe = analyse(largePart('tube').build());
+const square = analyse(largePart('square').build());
 
 /** Two 40 mm blocks joined by an 8 mm bar: one obvious neck. */
 const dumbbell = analyse(
@@ -138,6 +95,7 @@ describe('planBedSplit', () => {
   });
 
   it('takes a square apart in two on a big bed and three on smaller ones', () => {
+    // Every piece lies on its big face: none stands on its 10 mm edge to squeeze in.
     const big = planBedSplit(square, { bed: BED_256 })!;
     expect(big.cuts).toHaveLength(1);
     expectAllFit(square, big, BED_256);
@@ -146,6 +104,25 @@ describe('planBedSplit', () => {
       expect(plan.cuts).toHaveLength(2);
       expectAllFit(square, plan, bed);
     }
+  });
+
+  it('never counts standing a thin piece on its edge as fitting', () => {
+    // 240 × 120 × 6: too big lying flat; on its long edge it squeezes in at a slant, 120 tall.
+    const plate = analyse(
+      extrudeZ(
+        [
+          [0, 0],
+          [240, 0],
+          [240, 120],
+          [0, 120],
+        ],
+        [],
+        6,
+      ),
+    );
+    const plan = planBedSplit(plate, { bed: BED_220 })!;
+    expect(plan.cuts).toHaveLength(1);
+    expectAllFit(plate, plan, BED_220);
   });
 
   it('never cuts through a face marked as visible', () => {

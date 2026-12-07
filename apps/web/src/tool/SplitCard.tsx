@@ -158,7 +158,7 @@ export function SplitCard() {
                   {t('split.settingsFor', { n: i + 1 })}
                   <svg
                     viewBox="0 0 16 16"
-                    className="size-4 shrink-0 text-fg-muted transition-transform duration-150 group-open:rotate-180"
+                    className="size-4 shrink-0 text-fg-muted group-open:rotate-180"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="1.5"

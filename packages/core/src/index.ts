@@ -125,7 +125,18 @@ export {
   triangulatePolygon,
   type Pt,
 } from './geometry';
-export { FIXTURES, FIXTURE_IDS, fixture, type Fixture, type FixtureId } from './fixtures';
+export {
+  FIXTURES,
+  FIXTURE_IDS,
+  LARGE_PARTS,
+  LARGE_PART_IDS,
+  fixture,
+  largePart,
+  type Fixture,
+  type FixtureId,
+  type LargePart,
+  type LargePartId,
+} from './fixtures';
 export { repairMesh, type RepairOptions, type RepairReport, type RepairResult } from './repair';
 export {
   CREASE_DEG,

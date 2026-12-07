@@ -522,9 +522,9 @@
     "error": "I couldn't cut the part",
     "intro": "I cut where the part is narrowest and away from what you marked. Each piece went through the same search, with the same answers.",
     "gain": {
-      "pct": "{{pct}} support",
+      "pct": "{{pct}} support against the whole part",
       "none": "no support",
-      "added": "+{{amount}} of support",
+      "added": "+{{amount}} of support against the whole part",
       "dowels_one": "+{{count}} dowel",
       "dowels_other": "+{{count}} dowels",
       "glue": "glue only"

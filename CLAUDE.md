@@ -10,7 +10,7 @@ apps/web/        Vite + React app (and later the landing page)
   src/debug/     the engine's debug view (#debug)
 packages/core/   the engine: pure TypeScript, no DOM
 packages/materials/  the filament table, the printer profile, "choose for me", the settings rules
-packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes
+packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes, the split check
 packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
 scripts/         Node scripts: benchmark, ai-live, the software view renderer
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
@@ -28,8 +28,9 @@ pnpm typecheck      # tsc --noEmit, every package
 pnpm lint           # ESLint (flat config at the root)
 pnpm format         # Prettier (Markdown is excluded on purpose)
 pnpm build          # typecheck + production build
-pnpm bench          # simulated benchmark + 1b check → docs/benchmark.md, docs/validation-simulated.md
-                    # (--stl <dir> also writes the 20 test parts as STL)
+pnpm bench          # simulated benchmark + 1b check + split check → docs/benchmark.md,
+                    # docs/validation-simulated.md, docs/split-check.md
+                    # (--stl <dir> also writes the 20 test parts and the split pieces as STL)
 pnpm ai:live        # live Phase 2 check against Claude → docs/validation-ai.md
                     # spends API credits: never run it, and never call a paid AI API from here
 ```
