@@ -13,6 +13,9 @@ coverage/
 !.env.example
 *.local
 
+# Fixture STLs written by `pnpm bench --stl` (regenerate any time)
+fixtures-stl/
+
 # Test output (Playwright, later)
 playwright-report/
 test-results/

@@ -26,7 +26,7 @@ export default defineConfig(
   },
   {
     // Config files run in Node.
-    files: ['*.{js,ts}', 'apps/*/*.{js,ts}', 'packages/*/*.{js,ts}'],
+    files: ['*.{js,ts}', 'apps/*/*.{js,ts}', 'packages/*/*.{js,ts}', 'scripts/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
 );

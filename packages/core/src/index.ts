@@ -69,6 +69,7 @@ export {
   scoreAll,
   sameOutcome,
   placeOnBed,
+  DEFAULT_PROXY_TRIANGLES,
   type Evaluation,
   type OrientOptions,
   type OrientResult,
@@ -77,3 +78,76 @@ export {
   type RankOptions,
   type RankResult,
 } from './orient';
+export {
+  arc,
+  circle,
+  extrudeZ,
+  flipVertical,
+  mergeMeshes,
+  openBox,
+  rect,
+  regularPolygon,
+  revolve,
+  rotationX,
+  rotationY,
+  rotationZ,
+  roundedRect,
+  signedArea2,
+  slot,
+  transformMesh,
+  triangulatePolygon,
+  type Pt,
+} from './geometry';
+export { FIXTURES, FIXTURE_IDS, fixture, type Fixture, type FixtureId } from './fixtures';
+export { repairMesh, type RepairOptions, type RepairReport, type RepairResult } from './repair';
+export { parseObj, writeObj } from './obj';
+export {
+  crc32,
+  isZip,
+  listZip,
+  readZipEntry,
+  writeZipStored,
+  type InflateRaw,
+  type ZipEntry,
+} from './zip';
+export { parse3mf, write3mf, type ThreeMfResult } from './threemf';
+export {
+  loadMeshFile,
+  MESH_FILE_ACCEPT,
+  MESH_FORMATS,
+  type LoadedMesh,
+  type MeshFormat,
+} from './formats';
+export { decodeUtf8, encodeUtf8 } from './text';
+export { simplifyByClustering, type SimplifyResult } from './simplify';
+export { estimateSupportBySlicing, type SliceEstimate, type SliceOptions } from './slicer';
+export {
+  referenceTerms,
+  slicerAutoOrient,
+  unprintability,
+  type ReferenceOptions,
+  type ReferenceResult,
+  type ReferenceTerms,
+} from './autoorient';
+export {
+  PLA,
+  SCATTER,
+  SPECIMENS,
+  STRENGTH_CASES,
+  runStrengthCase,
+  runStrengthCheck,
+  tsaiHill,
+  type Material,
+  type PoseTrial,
+  type StrengthResult,
+} from './strength';
+export {
+  BENCHMARK_TARGET,
+  benchmarkPart,
+  runBenchmark,
+  type BenchmarkOptions,
+  type BenchmarkPick,
+  type BenchmarkResult,
+  type BenchmarkRow,
+  type Verdict,
+} from './benchmark';

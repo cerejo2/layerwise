@@ -12,12 +12,18 @@ import { angleDeg, mulMat3Vec, rotationToBed, type Mat3, type Vec3 } from './mat
 import { analyse, type Analysis, type Mesh } from './mesh';
 import { createScratch, evaluate, type EvaluateOptions, type Metrics } from './metrics';
 import { scoreMetrics } from './objectives';
+import { simplifyByClustering } from './simplify';
 
 export interface OrientOptions extends EvaluateOptions {
   sphereSamples?: number;
   /** Second pass with small tilts around the best poses. Default true. */
   refine?: boolean;
   onProgress?: (done: number, total: number) => void;
+  /**
+   * Bigger meshes are searched on a simplified copy with about this many triangles (the full
+   * mesh is kept for everything shown). Default 120 000. Not used with a cosmetic mask.
+   */
+  proxyTriangles?: number;
 }
 
 export interface Evaluation {
@@ -33,7 +39,11 @@ export interface OrientResult {
   baselineIndex: number;
   settings: EvaluateOptions;
   elapsedMs: number;
+  /** Set when the search ran on a simplified copy. */
+  proxy?: { triangles: number };
 }
+
+export const DEFAULT_PROXY_TRIANGLES = 120_000;
 
 const REFINE_SEEDS_PER_GOAL = 3;
 const REFINE_TILT_DEG = 6;
@@ -54,6 +64,12 @@ export function orient(input: Mesh | Analysis, opts: OrientOptions = {}): Orient
   };
   const refine = opts.refine ?? true;
   const candidates = generateCandidates(analysis, opts.sphereSamples);
+  // Huge meshes: score poses on a lighter copy. Candidates still come from the full mesh.
+  const proxyLimit = opts.proxyTriangles ?? DEFAULT_PROXY_TRIANGLES;
+  const scored =
+    analysis.triangles > proxyLimit && !opts.cosmeticMask
+      ? analyse(simplifyByClustering({ positions: analysis.positions }, proxyLimit).mesh)
+      : analysis;
   const maxRefined = refine ? GOALS.length * REFINE_SEEDS_PER_GOAL * REFINE_RING : 0;
   let total = candidates.length + maxRefined;
   const scratch = createScratch();
@@ -63,7 +79,7 @@ export function orient(input: Mesh | Analysis, opts: OrientOptions = {}): Orient
     evaluations.push({
       down: c.down,
       sources: c.sources,
-      metrics: evaluate(analysis, c.down, settings, scratch),
+      metrics: evaluate(scored, c.down, settings, scratch),
     });
     opts.onProgress?.(evaluations.length, total);
   }
@@ -90,13 +106,20 @@ export function orient(input: Mesh | Analysis, opts: OrientOptions = {}): Orient
       evaluations.push({
         down: d,
         sources: ['refined'],
-        metrics: evaluate(analysis, d, settings, scratch),
+        metrics: evaluate(scored, d, settings, scratch),
       });
       opts.onProgress?.(evaluations.length, total);
     }
   }
 
-  return { analysis, evaluations, baselineIndex: 0, settings, elapsedMs: Date.now() - started };
+  return {
+    analysis,
+    evaluations,
+    baselineIndex: 0,
+    settings,
+    elapsedMs: Date.now() - started,
+    ...(scored !== analysis ? { proxy: { triangles: scored.triangles } } : {}),
+  };
 }
 
 /** Scores every evaluated pose for a goal (lower is better). */
