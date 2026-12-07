@@ -18,7 +18,11 @@ import {
 } from '../types';
 
 export interface ClaudeOptions {
-  apiKey: string;
+  /**
+   * The user's key. Left out (Node scripts only), the SDK finds credentials itself:
+   * `ant auth login` or ANTHROPIC_API_KEY.
+   */
+  apiKey?: string;
   mode?: ClaudeMode;
   /** Tests pass a fake; the browser uses its own. */
   fetch?: typeof fetch;
@@ -58,7 +62,7 @@ function toAIError(e: unknown): AIError {
 
 export function createClaudeProvider(opts: ClaudeOptions): AIProvider {
   const client = new Anthropic({
-    apiKey: opts.apiKey,
+    ...(opts.apiKey ? { apiKey: opts.apiKey } : {}),
     // Sends anthropic-dangerous-direct-browser-access: the user's own key, in the user's own
     // browser, is the whole point of bring-your-own-key.
     dangerouslyAllowBrowser: true,
