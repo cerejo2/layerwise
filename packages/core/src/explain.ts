@@ -6,6 +6,7 @@ import type { Goal } from './goals';
 import { angleDeg, type Vec3 } from './math';
 import type { Analysis } from './mesh';
 import { MAX_TIPPING, type EvaluateOptions, type Metrics } from './metrics';
+import type { Weights } from './objectives';
 
 export const POSE_KINDS = ['same', 'upsideDown', 'onSide', 'tilted'] as const;
 export type PoseKind = (typeof POSE_KINDS)[number];
@@ -37,6 +38,7 @@ export const REASON_CODES = [
   'supportsRemoved',
   'supportsReduced',
   'supportsTradeoff',
+  'shorterFirstLayer',
   'heightReduced',
   'layersAlongLoad',
   'layersAlongLength',
@@ -63,6 +65,7 @@ const PRIORITY: Record<Goal, ReasonCode[]> = {
     'layersAlongLength',
     'supportsRemoved',
     'supportsReduced',
+    'shorterFirstLayer',
     'steadier',
     'moreBedContact',
     'largestFlatFaceOnBed',
@@ -74,6 +77,7 @@ const PRIORITY: Record<Goal, ReasonCode[]> = {
     'fewerSupportMarks',
     'supportsRemoved',
     'supportsReduced',
+    'shorterFirstLayer',
     'smootherSlopes',
     'largestFlatFaceOnBed',
     'steadier',
@@ -86,6 +90,7 @@ const PRIORITY: Record<Goal, ReasonCode[]> = {
     'heightReduced',
     'supportsRemoved',
     'supportsReduced',
+    'shorterFirstLayer',
     'steadier',
     'largestFlatFaceOnBed',
     'moreBedContact',
@@ -97,6 +102,7 @@ const PRIORITY: Record<Goal, ReasonCode[]> = {
   material: [
     'supportsRemoved',
     'supportsReduced',
+    'shorterFirstLayer',
     'largestFlatFaceOnBed',
     'moreBedContact',
     'steadier',
@@ -109,6 +115,7 @@ const PRIORITY: Record<Goal, ReasonCode[]> = {
   balanced: [
     'supportsRemoved',
     'supportsReduced',
+    'shorterFirstLayer',
     'heightReduced',
     'layersAlongLoad',
     'layersAlongLength',
@@ -134,6 +141,8 @@ export interface ExplainInput {
   baseline: Metrics;
   /** Is this the top pick (vs. an alternative)? */
   isBest: boolean;
+  /** The weights the ranking used, when the material changed them. */
+  weights?: Weights;
 }
 
 /** Up to three reasons, in the order that matters for the goal. Costs are never hidden. */
@@ -203,6 +212,15 @@ export function explain(x: ExplainInput): Reason[] {
   }
 
   if (b.tippingRisk >= 2 && m.tippingRisk < 0.7 * b.tippingRisk) add('steadier');
+
+  // Only worth saying when the filament warps, which is when its weights count it.
+  if (
+    (x.weights?.footprintSpan ?? 0) > 0 &&
+    m.footprintSpan > 0 &&
+    m.footprintSpan < 0.85 * b.footprintSpan
+  ) {
+    add('shorterFirstLayer', { pct: lessBy(b.footprintSpan, m.footprintSpan) });
+  }
 
   // Costs are always shown, even if that leaves room for fewer gains.
   const costs: Reason[] = [];

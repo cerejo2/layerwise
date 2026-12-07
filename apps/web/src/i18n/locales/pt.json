@@ -90,7 +90,9 @@
     "looks": "Faces visíveis: {{n}}",
     "environment": "Onde vai viver: {{env}}",
     "material": "Material: {{material}}",
-    "back": "Mudar as respostas"
+    "back": "Mudar as respostas",
+    "materialAuto": "Material: {{material}}, escolhido por mim",
+    "overhang": "O {{material}} precisa de suporte a partir de {{deg}}° da vertical"
   },
   "tool": {
     "title": "Diz-me para que serve a peça",
@@ -129,7 +131,6 @@
       "done": "Feito",
       "environment": "Onde vai viver?",
       "material": "Material",
-      "laterNote": "Onde vai viver e o material ainda não mudam a orientação. Guardo-os para as definições de impressão.",
       "printer": "A tua impressora",
       "printerHint": "Guardo-a neste browser para a próxima vez"
     },
@@ -287,7 +288,8 @@
     "stairStep": "Degraus",
     "tippingRisk": "Risco de tombar",
     "loadAcrossLayers": "Carga entre camadas",
-    "cosmeticExposure": "Marcas em faces visíveis"
+    "cosmeticExposure": "Marcas em faces visíveis",
+    "footprintSpan": "Comprimento da 1.ª camada"
   },
   "sources": {
     "original": "posição original",
@@ -313,7 +315,8 @@
     "steadier": "Mais baixa e mais larga, por isso abana e tomba menos",
     "unstableBase": "Assenta numa aresta ou num ponto: põe-lhe um brim ou suportes para não se mexer",
     "bestTradeoff": "O melhor equilíbrio que encontrei para este objetivo",
-    "similarScore": "Outra forma de a imprimir, se as de cima não te servirem"
+    "similarScore": "Outra forma de a imprimir, se as de cima não te servirem",
+    "shorterFirstLayer": "A primeira camada fica {{pct}}% mais curta, por isso os cantos levantam menos"
   },
   "printer": {
     "nozzle": "Bico",

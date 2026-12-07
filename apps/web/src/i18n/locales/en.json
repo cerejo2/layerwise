@@ -90,7 +90,9 @@
     "looks": "Visible faces: {{n}}",
     "environment": "Where it lives: {{env}}",
     "material": "Material: {{material}}",
-    "back": "Change the answers"
+    "back": "Change the answers",
+    "materialAuto": "Material: {{material}}, my pick",
+    "overhang": "{{material}} needs support past {{deg}}° from vertical"
   },
   "tool": {
     "title": "Tell me what the part is for",
@@ -129,7 +131,6 @@
       "done": "Done",
       "environment": "Where will it live?",
       "material": "Material",
-      "laterNote": "Where it lives and the material don't change the orientation yet. I keep them for the print settings.",
       "printer": "Your printer",
       "printerHint": "I keep it in this browser for next time"
     },
@@ -287,7 +288,8 @@
     "stairStep": "Stair-stepping",
     "tippingRisk": "Tipping risk",
     "loadAcrossLayers": "Load across layers",
-    "cosmeticExposure": "Marks on visible faces"
+    "cosmeticExposure": "Marks on visible faces",
+    "footprintSpan": "First layer length"
   },
   "sources": {
     "original": "upload pose",
@@ -313,7 +315,8 @@
     "steadier": "Lower and wider, so it's less likely to wobble or tip over",
     "unstableBase": "Rests on an edge or a point: give it a brim or supports so it stays put",
     "bestTradeoff": "The best balance I found for this goal",
-    "similarScore": "Another way to print it, if the picks above don't suit you"
+    "similarScore": "Another way to print it, if the picks above don't suit you",
+    "shorterFirstLayer": "A first layer {{pct}}% shorter, so the corners lift less"
   },
   "printer": {
     "nozzle": "Nozzle",

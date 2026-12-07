@@ -27,6 +27,14 @@ describe('evaluate: boxes', () => {
     expect(onSide.contactArea).toBeCloseTo(600);
   });
 
+  it('footprint span is the diagonal of the first layer, for warping', () => {
+    // On its 10 × 20 end: hypot(10, 20). On its side (20 × 30): hypot(20, 30).
+    expect(evaluate(a, UPRIGHT).footprintSpan).toBeCloseTo(Math.hypot(10, 20), 6);
+    expect(evaluate(a, [-1, 0, 0]).footprintSpan).toBeCloseTo(Math.hypot(20, 30), 6);
+    // Balanced on an edge, nothing flat holds it down: the worst, the part's whole diagonal.
+    expect(evaluate(a, [Math.SQRT1_2, 0, -Math.SQRT1_2]).footprintSpan).toBeCloseTo(a.diagonal);
+  });
+
   it('a tall thin part standing up is a tipping risk', () => {
     const rod = analyse(box(10, 10, 80));
     const standing = evaluate(rod, UPRIGHT);

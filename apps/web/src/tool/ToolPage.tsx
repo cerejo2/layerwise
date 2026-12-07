@@ -10,6 +10,7 @@ import {
   describePose,
   type FixtureId,
 } from '@layerwise/core';
+import { overhangDegFor } from '@layerwise/materials';
 import { Canvas } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -333,12 +334,17 @@ function UsedAnswers() {
             <li>{t('results.environment', { env: t(`tool.env.${s.environment}`) })}</li>
           )}
           <li>
-            {t('results.material', {
-              material: s.material === 'auto' ? t('tool.material.auto') : s.material,
+            {t(s.material === 'auto' ? 'results.materialAuto' : 'results.material', {
+              material: t(`materials.names.${s.searchMaterial}`),
             })}
           </li>
         </ul>
-        <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.q.laterNote')}</p>
+        <p className="mt-2 text-xs text-fg-muted text-pretty">
+          {t('results.overhang', {
+            material: t(`materials.names.${s.searchMaterial}`),
+            deg: overhangDegFor(s.searchMaterial),
+          })}
+        </p>
       </div>
       <button type="button" onClick={backToQuestions} className={`${quiet} self-start`}>
         {t('results.back')}

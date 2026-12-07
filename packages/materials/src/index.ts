@@ -35,3 +35,4 @@ export {
   type MaterialChoice,
   type MaterialOption,
 } from './choose';
+export { goalWeights, overhangDegFor } from './weights';

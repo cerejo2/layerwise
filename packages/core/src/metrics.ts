@@ -38,6 +38,12 @@ export interface Metrics {
   loadAcrossLayers: number;
   /** mm² of cosmetic surface that would sit on supports. */
   cosmeticExposure: number;
+  /**
+   * mm: diagonal of the first layer's bounding box. Long first layers lift at the corners in
+   * warping filaments (ABS, ASA, nylon, PC). Resting on an edge, with nothing flat holding it
+   * down, counts as the worst: the part's whole diagonal.
+   */
+  footprintSpan: number;
 }
 
 export const DEFAULT_OVERHANG_DEG = 45;
@@ -468,11 +474,23 @@ export function evaluate(
   let contactArea = 0;
   let stairStep = 0;
   let cosmeticExposure = 0;
+  const proj = scratch.proj;
+  let fu0 = Infinity;
+  let fu1 = -Infinity;
+  let fv0 = Infinity;
+  let fv1 = -Infinity;
   for (let t = 0; t < T; t++) {
     const k = scratch.kind[t];
     const area = a.areas[t];
-    if (k === Kind.Contact) contactArea += area;
-    else if (k === Kind.NeedsSupport) {
+    if (k === Kind.Contact) {
+      contactArea += area;
+      for (let i = t * 9; i < t * 9 + 9; i += 3) {
+        if (proj[i] < fu0) fu0 = proj[i];
+        if (proj[i] > fu1) fu1 = proj[i];
+        if (proj[i + 1] < fv0) fv0 = proj[i + 1];
+        if (proj[i + 1] > fv1) fv1 = proj[i + 1];
+      }
+    } else if (k === Kind.NeedsSupport) {
       overhangArea += area;
       if (cosmetic && cosmetic[t]) cosmeticExposure += area;
     } else if (k === Kind.Up) {
@@ -492,6 +510,7 @@ export function evaluate(
     tippingRisk: tippingRisk(a, p, scratch),
     loadAcrossLayers: loadAcrossLayers(a, p.up, opts.loads),
     cosmeticExposure,
+    footprintSpan: fu1 >= fu0 ? Math.hypot(fu1 - fu0, fv1 - fv0) : a.diagonal,
   };
 }
 

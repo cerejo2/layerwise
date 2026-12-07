@@ -18,6 +18,7 @@ import { isGoal, type FixtureId, type Goal, type Vec3 } from '@layerwise/core';
 import {
   DEFAULT_PRINTER,
   chooseMaterial,
+  overhangDegFor,
   parsePrinter,
   type MaterialChoice,
   type Printer,
@@ -35,8 +36,6 @@ import {
   type SearchSummary,
 } from '../engine/client';
 import { captureViews } from './capture';
-
-export const OVERHANG_DEG = 45;
 
 const PRINTER_KEY = 'layerwise.printer';
 
@@ -117,6 +116,8 @@ export interface ToolState extends Answers {
   /** Kept across parts and visits (localStorage). */
   printer: Printer;
   search: SearchSummary | null;
+  /** The material the last search ran with (its overhang limit and weights). */
+  searchMaterial: MaterialId;
   ranking: RankSummary | null;
   selected: number;
   pose: PoseView | null;
@@ -136,6 +137,7 @@ const initial: ToolState = {
   settings: loadAISettings(),
   printer: loadPrinter(),
   search: null,
+  searchMaterial: 'PLA',
   ranking: null,
   selected: 0,
   pose: null,
@@ -381,46 +383,59 @@ export async function runSearch(): Promise<void> {
   aiAbort?.abort();
   set({ searchStatus: { kind: 'searching', done: 0, total: 0 }, pickMode: null, hovered: null });
   const engine = getEngine();
+  const material = usedMaterial(s);
+  const angle = overhangDegFor(material);
   try {
     const search = await engine.search(
-      OVERHANG_DEG,
+      angle,
       progress((done: number, total: number) => {
         if (id === ticket) set({ searchStatus: { kind: 'searching', done, total } });
       }),
       { loads: s.loads.map((l) => ({ direction: l.direction })), cosmeticRegions: s.cosmetic },
     );
     if (id !== ticket) return;
-    const ranking = await engine.rank(s.goal);
+    const ranking = await engine.rank(s.goal, material);
     if (id !== ticket) return;
     const best = ranking.options[0]?.index ?? search.baselineIndex;
-    const pose = await engine.pose(search.evaluations[best].down, OVERHANG_DEG);
+    const pose = await engine.pose(search.evaluations[best].down, angle);
     if (id !== ticket) return;
-    set({ search, ranking, selected: best, pose, step: 'result', searchStatus: { kind: 'idle' } });
+    set({
+      search,
+      searchMaterial: material,
+      ranking,
+      selected: best,
+      pose,
+      step: 'result',
+      searchStatus: { kind: 'idle' },
+    });
   } catch (err) {
     if (id === ticket) set({ searchStatus: { kind: 'error', message: (err as Error).message } });
   }
 }
 
 export async function changeResultGoal(goal: Goal): Promise<void> {
-  const { search } = get();
+  const { search, searchMaterial } = get();
   set({ goal, goalFromAI: false });
   if (!search) return;
   const id = ++ticket;
   const engine = getEngine();
-  const ranking = await engine.rank(goal);
+  const ranking = await engine.rank(goal, searchMaterial);
   if (id !== ticket) return;
   const best = ranking.options[0]?.index ?? search.baselineIndex;
-  const pose = await engine.pose(search.evaluations[best].down, OVERHANG_DEG);
+  const pose = await engine.pose(search.evaluations[best].down, overhangDegFor(searchMaterial));
   if (id !== ticket) return;
   set({ ranking, selected: best, pose });
 }
 
 export async function selectOption(index: number): Promise<void> {
-  const { search } = get();
+  const { search, searchMaterial } = get();
   if (!search) return;
   set({ selected: index });
   const id = ++ticket;
-  const pose = await getEngine().pose(search.evaluations[index].down, OVERHANG_DEG);
+  const pose = await getEngine().pose(
+    search.evaluations[index].down,
+    overhangDegFor(searchMaterial),
+  );
   if (id === ticket) set({ pose });
 }
 

@@ -14,6 +14,7 @@ const base: Metrics = {
   tippingRisk: 1,
   loadAcrossLayers: 0.5,
   cosmeticExposure: 0,
+  footprintSpan: 28.3,
 };
 const input = (metrics: Partial<Metrics>, extra: Partial<ExplainInput> = {}): ExplainInput => ({
   goal: 'balanced',
@@ -53,5 +54,12 @@ describe('explain', () => {
   it('keeps the same pose as "already best"', () => {
     expect(codes(input({}, { down: [0, 0, -1] }))).toEqual(['alreadyBest']);
     expect(codes(input({}, { down: [0, 0, -1], isBest: false }))).toEqual(['asUploaded']);
+  });
+
+  it('names a shorter first layer only when the material warps (its weights count it)', () => {
+    const shorter = { footprintSpan: 14 };
+    expect(codes(input(shorter))).not.toContain('shorterFirstLayer');
+    const r = explain(input(shorter, { weights: { footprintSpan: 0.15, supportVolume: 0.85 } }));
+    expect(r).toContainEqual({ code: 'shorterFirstLayer', params: { pct: 51 } });
   });
 });

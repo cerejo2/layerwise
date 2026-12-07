@@ -11,7 +11,7 @@ import { GOALS, type Goal } from './goals';
 import { angleDeg, mulMat3Vec, rotationToBed, type Mat3, type Vec3 } from './math';
 import { analyse, type Analysis, type Mesh } from './mesh';
 import { createScratch, evaluate, type EvaluateOptions, type Metrics } from './metrics';
-import { scoreMetrics } from './objectives';
+import { scoreMetrics, type Weights } from './objectives';
 import { simplifyByClustering } from './simplify';
 
 export interface OrientOptions extends EvaluateOptions {
@@ -123,10 +123,11 @@ export function orient(input: Mesh | Analysis, opts: OrientOptions = {}): Orient
 }
 
 /** Scores every evaluated pose for a goal (lower is better). */
-export function scoreAll(result: OrientResult, goal: Goal): Float64Array {
+export function scoreAll(result: OrientResult, goal: Goal, weights?: Weights): Float64Array {
   return scoreMetrics(
     result.evaluations.map((e) => e.metrics),
     goal,
+    weights,
   );
 }
 
@@ -148,6 +149,8 @@ export interface RankOptions {
   count?: number;
   /** Options closer than this are the same idea twice. Default 20°. */
   minSeparationDeg?: number;
+  /** The goal's weights adjusted for the material (packages/materials). Default: the goal's. */
+  weights?: Weights;
 }
 
 /** Scores within this are a tie; ties go to the pose closest to the upload pose. */
@@ -169,7 +172,8 @@ export function sameOutcome(p: Metrics, q: Metrics, diagonal: number): boolean {
     close(p.stairStep, q.stairStep, 1e-4 * L * L) &&
     close(p.tippingRisk, q.tippingRisk, 0.02) &&
     close(p.loadAcrossLayers, q.loadAcrossLayers, 0.02) &&
-    close(p.cosmeticExposure, q.cosmeticExposure, 1e-4 * L * L)
+    close(p.cosmeticExposure, q.cosmeticExposure, 1e-4 * L * L) &&
+    close(p.footprintSpan, q.footprintSpan, 1e-3 * L)
   );
 }
 
@@ -177,7 +181,7 @@ export function rank(result: OrientResult, goal: Goal, opts: RankOptions = {}): 
   const count = opts.count ?? 3;
   const minSep = opts.minSeparationDeg ?? 20;
   const evals = result.evaluations;
-  const scores = scoreAll(result, goal);
+  const scores = scoreAll(result, goal, opts.weights);
   const base = evals[result.baselineIndex];
   const fromBase = evals.map((e) => angleDeg(e.down, base.down));
   const chosen: number[] = [];
@@ -217,6 +221,7 @@ export function rank(result: OrientResult, goal: Goal, opts: RankOptions = {}): 
         baselineDown: base.down,
         baseline: base.metrics,
         isBest: k === 0,
+        weights: opts.weights,
       }),
     };
   });

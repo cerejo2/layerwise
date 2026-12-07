@@ -224,7 +224,6 @@ export function Questions() {
           <Chevron />
         </div>
         {s.material === 'auto' ? <ChoiceNote /> : <PrinterIssues material={s.material} />}
-        <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.q.laterNote')}</p>
       </Question>
 
       <PrinterQuestion />

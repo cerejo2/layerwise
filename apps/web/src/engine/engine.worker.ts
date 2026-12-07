@@ -37,6 +37,7 @@ import {
   type RepairReport,
   type Vec3,
 } from '@layerwise/core';
+import { goalWeights, type MaterialId } from '@layerwise/materials';
 import * as Comlink from 'comlink';
 
 export interface PartSummary {
@@ -249,9 +250,10 @@ const api = {
     };
   },
 
-  rank(goal: Goal): RankSummary {
+  /** Ranks the last search for a goal; with a material, by that material's weights. */
+  rank(goal: Goal, material?: MaterialId): RankSummary {
     if (!result) throw new Error('Search first.');
-    const r = rank(result, goal);
+    const r = rank(result, goal, material ? { weights: goalWeights(goal, material) } : {});
     return Comlink.transfer({ goal, scores: r.scores, options: r.options }, [r.scores.buffer]);
   },
 

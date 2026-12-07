@@ -11,6 +11,7 @@ export const METRIC_KEYS = [
   'tippingRisk',
   'loadAcrossLayers',
   'cosmeticExposure',
+  'footprintSpan',
 ] as const satisfies readonly (keyof Metrics)[];
 
 export type MetricKey = (typeof METRIC_KEYS)[number];

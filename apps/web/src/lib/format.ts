@@ -25,6 +25,7 @@ export function useFormat() {
         case 'cosmeticExposure':
           return { value: n1.format(v / 100), unit: 'cm²' };
         case 'buildHeight':
+        case 'footprintSpan':
           return { value: n1.format(v), unit: 'mm' };
         case 'tippingRisk':
           return { value: n2.format(v), unit: '' };
