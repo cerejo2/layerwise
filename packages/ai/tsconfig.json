@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No "DOM": providers run in the page, in workers and in Node scripts. WebWorker gives
+    // fetch, Blob and AbortSignal without document or window.
+    "lib": ["ES2023", "WebWorker"],
+    "types": []
+  },
+  "include": ["src"]
+}

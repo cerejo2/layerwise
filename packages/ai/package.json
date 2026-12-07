@@ -1,0 +1,26 @@
+{
+  "name": "@layerwise/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Layerwise AI layer: the PartInsight contract, the prompt and the provider adapters (bring your own key).",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@layerwise/core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

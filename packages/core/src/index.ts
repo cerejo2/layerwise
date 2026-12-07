@@ -6,6 +6,16 @@
 export { GOALS, isGoal, type Goal } from './goals';
 export * from './math';
 export { analyse, triangleCount, type Analysis, type FlatFace, type Mesh } from './mesh';
+export {
+  SIDES,
+  SIDE_DIRECTIONS,
+  VIEW_NAMES,
+  isSide,
+  viewBasis,
+  type Side,
+  type ViewBasis,
+  type ViewName,
+} from './sides';
 export { parseStl, writeStlBinary } from './stl';
 export {
   box,
