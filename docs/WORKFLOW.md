@@ -387,7 +387,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 
 | Phase | State | What's left for "done when" |
 |-------|-------|------------------------------|
-| 0 | ✅ Built: monorepo, tokens, EN/PT, CI workflow | CI has never run (no GitHub remote yet); reference laptop not chosen |
+| 0 | ✅ Built: monorepo, tokens, EN/PT, CI. Public at [cerejo2/layerwise](https://github.com/cerejo2/layerwise) since 2026-12-07, CI green | Reference laptop not chosen |
 | 1 | 🟡 Engine v0, repair, STL/OBJ/3MF, 20 test parts and the debug viewer built and tested (101 tests). Benchmark and 1b **simulated** (below) | Run the 20 parts through real OrcaSlicer; the 1b prints at NERD; the 500k-triangle timing on the reference laptop |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
