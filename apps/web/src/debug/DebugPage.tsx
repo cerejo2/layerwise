@@ -6,10 +6,8 @@ import {
   describePose,
   type FixtureId,
   type Goal,
-  type MetricKey,
-  type RankedOption,
 } from '@layerwise/core';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppHeader, SkipLink } from '../components/AppHeader';
 import {
@@ -21,7 +19,10 @@ import {
   type RankSummary,
   type SearchSummary,
 } from '../engine/client';
-import { useFormat } from './format';
+import { SUMMARY_METRICS, useFormat } from '../lib/format';
+import { MetricRow, OptionCard } from '../components/OptionCard';
+import { PartCard } from '../components/PartCard';
+import { Chevron, Field, Readout, chip, chipOff, chipOn, overlay, panel } from '../components/ui';
 import { PartView } from './PartView';
 import { ScoreMap } from './ScoreMap';
 
@@ -37,16 +38,6 @@ type Source = { kind: 'fixture'; id: FixtureId } | { kind: 'file'; name: string 
 const ANGLE_MIN = 30;
 const ANGLE_MAX = 70;
 const DEFAULT_ANGLE = 45;
-const SUMMARY_METRICS: MetricKey[] = ['supportVolume', 'buildHeight', 'contactArea'];
-
-// Depth comes from surface steps and hairlines, not shadows or blur (design-system.md).
-const panel = 'rounded-lg border border-border bg-surface';
-const chip =
-  'inline-flex min-h-11 items-center justify-center rounded-md border px-3 text-sm font-medium ' +
-  'transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
-const chipOn = 'border-accent bg-accent text-on-accent';
-const chipOff = 'border-border-strong text-fg hover:bg-surface-2';
-const overlay = 'rounded-md border border-border bg-surface px-3 py-1.5';
 
 /**
  * Phase 1 debug view (WORKFLOW §6): runs the real engine on the 20 test parts or your own file
@@ -392,7 +383,7 @@ export default function DebugPage() {
               {ranking?.options.map((o, k) => (
                 <li key={o.index}>
                   <OptionCard
-                    title={t('debug.option', { n: k + 1 })}
+                    title={t('results.option', { n: k + 1 })}
                     best={k === 0}
                     option={o}
                     selected={selected === o.index}
@@ -444,214 +435,5 @@ export default function DebugPage() {
         </section>
       </main>
     </div>
-  );
-}
-
-/** What I know about the part, and what I had to fix on the way in. */
-function PartCard({ part, proxyTriangles }: { part: PartSummary; proxyTriangles?: number }) {
-  const { t } = useTranslation();
-  const f = useFormat();
-  const r = part.repair;
-  const fixes = (
-    [
-      ['repairDuplicates', r.duplicatesRemoved],
-      ['repairCollapsed', r.collapsedRemoved],
-      ['repairFlipped', r.flipped],
-      ['repairHoles', r.holesFilled],
-    ] as const
-  ).filter(([, n]) => n > 0);
-  const tidied = fixes.length > 0 || part.invertedWinding;
-  const name = part.format === 'fixture' ? t(`fixtures.${part.name}`) : part.name;
-
-  return (
-    <div className="rounded-md border border-border bg-surface-2 p-3 text-sm">
-      <p className="truncate font-medium" title={name}>
-        {name}
-      </p>
-      <p className="tabular mt-1 font-mono text-xs text-fg-muted">
-        {part.format !== 'fixture' && (
-          <span className="text-fg-subtle">{part.format.toUpperCase()} · </span>
-        )}
-        {t('debug.partInfo', {
-          triangles: f.int(part.triangles),
-          x: f.one(part.size[0]),
-          y: f.one(part.size[1]),
-          z: f.one(part.size[2]),
-        })}
-      </p>
-
-      {tidied ? (
-        <div className="mt-3">
-          <p>{t('debug.repairTitle')}</p>
-          <ul className="tabular mt-1 flex flex-col gap-1 text-fg-muted">
-            {part.invertedWinding && <li>{t('debug.inverted')}</li>}
-            {fixes.map(([key, n]) => (
-              <li key={key}>{t(`debug.${key}`, { n: f.int(n) })}</li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        r.watertight && <p className="mt-3 text-fg-subtle">{t('debug.repairClean')}</p>
-      )}
-
-      <ul className="mt-3 flex flex-col gap-1.5 empty:hidden">
-        {!r.watertight && (
-          <Note tone="warning">{t('debug.openEdges', { n: f.int(r.openEdgesAfter) })}</Note>
-        )}
-        {part.objects > 1 ? (
-          <Note tone="info">{t('debug.objects', { n: f.int(part.objects) })}</Note>
-        ) : (
-          r.shells > 1 && <Note tone="info">{t('debug.shells', { n: f.int(r.shells) })}</Note>
-        )}
-        {part.loads && <Note tone="info">{t('debug.hasLoad')}</Note>}
-        {proxyTriangles !== undefined && (
-          <Note tone="info">{t('debug.proxy', { n: f.int(proxyTriangles) })}</Note>
-        )}
-      </ul>
-    </div>
-  );
-}
-
-/** A note with a small status dot: colour carries the kind, words carry the meaning. */
-function Note({ tone, children }: { tone: 'info' | 'warning'; children: ReactNode }) {
-  return (
-    <li className="flex gap-2 text-fg-muted">
-      <span
-        className={`mt-[7px] size-1.5 shrink-0 rounded-full ${tone === 'info' ? 'bg-info' : 'bg-warning'}`}
-        aria-hidden="true"
-      />
-      <span className="text-pretty">{children}</span>
-    </li>
-  );
-}
-
-/** The signature readout: the number in mono, the unit a step quieter. */
-function Readout({ value, unit }: { value: string; unit: string }) {
-  return (
-    <span className="tabular font-mono whitespace-nowrap text-fg">
-      {value}
-      {unit && <span className="text-fg-subtle">{` ${unit}`}</span>}
-    </span>
-  );
-}
-
-function Chevron() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-fg-muted"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m4 6 4 4 4-4" />
-    </svg>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  children,
-}: {
-  label: string;
-  htmlFor?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      {htmlFor ? (
-        <label htmlFor={htmlFor} className="mb-2 block text-sm font-medium">
-          {label}
-        </label>
-      ) : (
-        <p className="mb-2 text-sm font-medium">{label}</p>
-      )}
-      {children}
-    </div>
-  );
-}
-
-function MetricRow({ keys, values }: { keys: MetricKey[]; values: Record<MetricKey, number> }) {
-  const { t } = useTranslation();
-  const f = useFormat();
-  return (
-    <span className="mt-2 grid grid-cols-3 gap-2 text-xs">
-      {keys.map((key) => (
-        <span key={key} className="flex flex-col gap-0.5">
-          <span className="text-fg-muted">{t(`metrics.${key}`)}</span>
-          <Readout {...f.metricParts(key, values[key])} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
-function OptionCard({
-  title,
-  best,
-  option,
-  selected,
-  onSelect,
-}: {
-  title: string;
-  best: boolean;
-  option: RankedOption;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  const { t } = useTranslation();
-  const f = useFormat();
-  return (
-    // The button holds the summary; the reasons sit beside it (lists can't live in a button).
-    // Clicking anywhere on the card selects it too; keyboard users get the button.
-    <div
-      onClick={onSelect}
-      className={`cursor-pointer rounded-md border p-3 transition-colors duration-150 ${
-        selected ? 'border-accent bg-surface-2' : 'border-border hover:bg-surface-2'
-      }`}
-    >
-      <button type="button" aria-pressed={selected} className="w-full rounded-sm text-left">
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="text-sm font-medium">
-            {title}
-            {best && <span className="ml-2 text-xs text-accent">{t('debug.best')}</span>}
-          </span>
-          <span className="text-xs text-fg-muted">{f.pose(option.pose)}</span>
-        </span>
-        <MetricRow keys={SUMMARY_METRICS} values={option.evaluation.metrics} />
-      </button>
-      <ul className="mt-3 flex flex-col gap-1.5 text-sm">
-        {option.reasons.map((r) => {
-          const cost = r.code === 'supportsTradeoff' || r.code === 'unstableBase';
-          return (
-            <li key={r.code} className="flex gap-2">
-              <ReasonIcon cost={cost} />
-              <span className="text-pretty">{f.reason(r)}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-function ReasonIcon({ cost }: { cost: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      className={`mt-0.5 size-4 shrink-0 ${cost ? 'text-warning' : 'text-success'}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {cost ? <path d="M8 3.5v5.5M8 12.5v.01" /> : <path d="m3.5 8.5 3 3 6-7" />}
-    </svg>
   );
 }

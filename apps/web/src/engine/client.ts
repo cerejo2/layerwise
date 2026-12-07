@@ -6,6 +6,8 @@ export type {
   PartSummary,
   PoseView,
   RankSummary,
+  RegionsView,
+  SearchOptions,
   SearchSummary,
 } from './engine.worker';
 

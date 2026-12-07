@@ -55,11 +55,8 @@ export function snapDirection(d: Vec3, targets: readonly Vec3[], maxDeg = SNAP_D
 
 const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
 
-/** Snap targets for a load on a region: straight into the face, or along an axis. */
-export const loadTargets = (fr: FaceRegions, region: number): Vec3[] => [
-  neg(fr.regions[region].normal),
-  ...AXES,
-];
+/** Snap targets for a load on a face with this outward normal: straight in, or an axis. */
+export const loadTargets = (faceNormal: Vec3): Vec3[] => [neg(faceNormal), ...AXES];
 
 function vertex(P: Float32Array, t: number, k: number): Vec3 {
   const o = t * 9 + k * 3;
@@ -180,7 +177,12 @@ export function placeLoad(a: Analysis, fr: FaceRegions, hint: LoadHint): PlacedL
   }
   if (triangle < 0) return null;
   const region = fr.regionOf[triangle];
-  return { region, triangle, point, direction: snapDirection(d, loadTargets(fr, region)) };
+  return {
+    region,
+    triangle,
+    point,
+    direction: snapDirection(d, loadTargets(fr.regions[region].normal)),
+  };
 }
 
 /** A load from a click on the model: straight into the face that was clicked. */

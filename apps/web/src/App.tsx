@@ -3,8 +3,9 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppHeader, SkipLink } from './components/AppHeader';
 
-// three.js and the engine worker only load when the debug view is opened.
+// three.js, the engine worker and the AI providers only load when a 3D screen is opened.
 const DebugPage = lazy(() => import('./debug/DebugPage'));
+const ToolPage = lazy(() => import('./tool/ToolPage'));
 
 function useHash(): string {
   const [hash, setHash] = useState(() => window.location.hash);
@@ -18,10 +19,10 @@ function useHash(): string {
 
 export function App() {
   const hash = useHash();
-  if (hash === '#debug') {
+  if (hash === '#debug' || hash === '#ask') {
     return (
       <Suspense fallback={<PageLoading />}>
-        <DebugPage />
+        {hash === '#debug' ? <DebugPage /> : <ToolPage />}
       </Suspense>
     );
   }
@@ -32,14 +33,14 @@ function PageLoading() {
   const { t } = useTranslation();
   return (
     <p role="status" className="grid min-h-dvh place-items-center text-sm text-fg-muted">
-      {t('debug.loading')}
+      {t('tool.loading')}
     </p>
   );
 }
 
 /**
- * Phase 0 shell: proves tokens, i18n and the core package are wired.
- * Real screens (Showroom, Ask, Compare, Export) come after the 1b design gate.
+ * The landing shell. The questions screen (#ask) is live; Showroom, Compare and Export come in
+ * later phases, and the designed landing page after them.
  */
 function Home() {
   const { t } = useTranslation();
@@ -70,12 +71,20 @@ function Home() {
             {t('home.dropTitle')}
           </h2>
           <p className="mt-2 max-w-md text-sm text-fg-muted text-pretty">{t('home.dropHint')}</p>
-          <a
-            href="#debug"
-            className="mt-6 inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90"
-          >
-            {t('home.tryEngine')}
-          </a>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            <a
+              href="#ask"
+              className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90"
+            >
+              {t('home.start')}
+            </a>
+            <a
+              href="#debug"
+              className="inline-flex min-h-11 items-center rounded-md px-4 text-sm text-fg-muted transition-colors duration-150 ease-out hover:text-fg"
+            >
+              {t('home.tryEngine')}
+            </a>
+          </div>
         </section>
 
         <section aria-labelledby="goals-title" className="mt-10">

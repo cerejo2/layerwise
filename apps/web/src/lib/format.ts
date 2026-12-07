@@ -2,6 +2,9 @@ import type { MetricKey, PoseDescription, Reason } from '@layerwise/core';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+/** The three figures each option card shows. */
+export const SUMMARY_METRICS: MetricKey[] = ['supportVolume', 'buildHeight', 'contactArea'];
+
 /** Numbers, metrics, poses and reasons in the reader's language. */
 export function useFormat() {
   const { t, i18n } = useTranslation();

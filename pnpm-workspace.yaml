@@ -8,3 +8,8 @@ packages:
 allowBuilds:
   esbuild: false
   protobufjs: false
+
+# One copy of three-mesh-bvh: drei asks for 0.8 (for its <Bvh> helper, unused here) and the
+# questions screen uses 0.10. Two copies would ship twice and clash on BufferGeometry's types.
+overrides:
+  three-mesh-bvh: ^0.10.0

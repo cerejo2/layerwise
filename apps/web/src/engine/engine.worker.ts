@@ -2,10 +2,16 @@
  * The engine runs here, off the main thread, so the page stays responsive while hundreds of
  * orientations are evaluated. The mesh never leaves the browser.
  */
+import { summariseGeometry } from '@layerwise/ai/geometry';
+import type { GeometrySummary } from '@layerwise/ai';
 import {
   analyse,
+  faceRegions,
   fixture,
   loadMeshFile,
+  maskFromRegions,
+  placeLoad,
+  regionsFacing,
   mulMat3Vec,
   orient,
   overhangMask,
@@ -15,6 +21,10 @@ import {
   supportPillars,
   type Analysis,
   type CandidateSource,
+  type FaceRegions,
+  type LoadHint,
+  type PlacedLoad,
+  type Side,
   type FixtureId,
   type Goal,
   type Load,
@@ -63,6 +73,19 @@ export interface SearchSummary {
   proxyTriangles?: number;
 }
 
+/** Faces the user can click: one id per triangle, and what each face is. */
+export interface RegionsView {
+  regionOf: Int32Array;
+  regions: { normal: Vec3; area: number; centroid: Vec3; flat: boolean }[];
+}
+
+export interface SearchOptions {
+  /** Replaces the part's own loads (the fixtures carry some); [] means none given. */
+  loads?: Load[];
+  /** Faces that must look good. */
+  cosmeticRegions?: number[];
+}
+
 export interface RankSummary {
   goal: Goal;
   scores: Float64Array;
@@ -79,7 +102,12 @@ export interface PoseView {
   supportCell: number;
 }
 
-let part: { analysis: Analysis; loads?: Load[] } | null = null;
+let part: {
+  analysis: Analysis;
+  loads?: Load[];
+  report: RepairReport;
+  regions?: FaceRegions;
+} | null = null;
 let result: OrientResult | null = null;
 
 /** Repairs, analyses and keeps the part for the next search. */
@@ -90,7 +118,7 @@ function load(
 ): PartSummary {
   const { mesh: fixed, report } = repairMesh(mesh);
   const analysis = analyse(fixed);
-  part = { analysis, loads: source.loads };
+  part = { analysis, loads: source.loads, report };
   result = null;
   const positions = new Float32Array(analysis.positions);
   // A part that was inside out as a whole reads better as one line than as "N triangles turned".
@@ -128,6 +156,13 @@ function currentPart() {
   return part;
 }
 
+/** Computed on first use: the debug view never needs them. */
+function currentRegions(): FaceRegions {
+  const p = currentPart();
+  p.regions ??= faceRegions(p.analysis);
+  return p.regions;
+}
+
 const PROGRESS_EVERY_MS = 50;
 
 const api = {
@@ -142,15 +177,56 @@ const api = {
     return load(name, mesh, { format, objects });
   },
 
+  regions(): RegionsView {
+    const fr = currentRegions();
+    const regionOf = new Int32Array(fr.regionOf);
+    return Comlink.transfer(
+      {
+        regionOf,
+        regions: fr.regions.map(({ normal, area, centroid, flat }) => ({
+          normal,
+          area,
+          centroid,
+          flat,
+        })),
+      },
+      [regionOf.buffer],
+    );
+  },
+
+  /** The numbers sent to an AI with the views. */
+  geometry(): GeometrySummary {
+    const { analysis, report } = currentPart();
+    return summariseGeometry(analysis, { shells: report.shells, closed: report.watertight });
+  },
+
+  /** Puts the AI's suggested loads on real faces. */
+  placeHints(hints: LoadHint[]): (PlacedLoad | null)[] {
+    const fr = currentRegions();
+    return hints.map((h) => placeLoad(currentPart().analysis, fr, h));
+  },
+
+  /** Faces looking towards the given sides ("the front must look good"). */
+  facing(sides: Side[]): number[] {
+    return regionsFacing(currentPart().analysis, currentRegions(), sides);
+  },
+
   search(
     overhangAngleDeg: number,
     onProgress?: (done: number, total: number) => unknown,
+    options: SearchOptions = {},
   ): SearchSummary {
-    const { analysis, loads } = currentPart();
+    const { analysis } = currentPart();
+    const loads = options.loads ?? currentPart().loads;
+    const cosmeticMask =
+      options.cosmeticRegions && options.cosmeticRegions.length > 0
+        ? maskFromRegions(currentRegions(), options.cosmeticRegions)
+        : undefined;
     let last = 0;
     result = orient(analysis, {
       overhangAngleDeg,
       loads,
+      cosmeticMask,
       onProgress: onProgress
         ? (done, total) => {
             const now = Date.now();

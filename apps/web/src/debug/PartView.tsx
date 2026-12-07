@@ -15,7 +15,7 @@ const TOKENS = [
   '--lw-dur-base',
 ] as const;
 
-interface PartViewProps {
+export interface PartViewProps {
   positions: Float32Array;
   centerOfMass: Vec3;
   diagonal: number;
@@ -38,12 +38,13 @@ export function PartView(props: PartViewProps) {
       dpr={[1, 2]}
       camera={{ fov: 35, near: 0.5, far: 5000, position: [120, 90, 160] }}
     >
-      <Scene {...props} />
+      <BedScene {...props} />
     </Canvas>
   );
 }
 
-function Scene({
+/** The bed scene on its own, for pages that own the canvas (one WebGL context per page). */
+export function BedScene({
   positions,
   centerOfMass,
   diagonal,

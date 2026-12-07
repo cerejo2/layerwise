@@ -1,0 +1,395 @@
+/**
+ * Phase 2: "Tell me what the part is for" (WORKFLOW §4). Open a part, answer what you know (or
+ * let an AI pre-fill it), and the engine searches with those answers. One canvas, one WebGL
+ * context: it shows the questions scene, then the bed with the chosen pose.
+ */
+import {
+  FIXTURE_IDS,
+  GOALS,
+  MESH_FILE_ACCEPT,
+  describePose,
+  type FixtureId,
+} from '@layerwise/core';
+import { Canvas } from '@react-three/fiber';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AppHeader, SkipLink } from '../components/AppHeader';
+import { MetricRow, OptionCard } from '../components/OptionCard';
+import { PartCard } from '../components/PartCard';
+import { Chevron, Field, chip, chipOff, chipOn, overlay, panel } from '../components/ui';
+import { BedScene } from '../debug/PartView';
+import { SUMMARY_METRICS, useFormat } from '../lib/format';
+import { AskScene } from './AskScene';
+import { InsightCard } from './InsightCard';
+import { Questions } from './Questions';
+import {
+  backToQuestions,
+  changeResultGoal,
+  loadFile,
+  loadFixture,
+  runSearch,
+  selectOption,
+  useTool,
+} from './store';
+
+const FIRST_PART: FixtureId = 'shelfBracket';
+
+const primary =
+  'inline-flex min-h-11 w-full items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50';
+const quiet =
+  'min-h-11 rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg';
+
+export default function ToolPage() {
+  const { t } = useTranslation();
+  const s = useTool();
+
+  // First visit: a sample part, so there is something to answer about.
+  useEffect(() => {
+    if (useTool.getState().partStatus.kind === 'empty') void loadFixture(FIRST_PART);
+  }, []);
+
+  const busy = s.partStatus.kind === 'loading' || s.searchStatus.kind === 'searching';
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <SkipLink />
+      <AppHeader wide>
+        <a
+          href="#debug"
+          className="hidden min-h-11 items-center rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:text-fg sm:inline-flex"
+        >
+          {t('tool.howIChoose')}
+        </a>
+      </AppHeader>
+
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto grid w-full max-w-[1440px] flex-1 gap-4 px-4 pb-12 sm:px-6 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_360px]"
+      >
+        <section aria-labelledby="tool-title" className={`${panel} flex flex-col gap-6 p-5`}>
+          <div>
+            <h1 id="tool-title" className="text-2xl font-medium tracking-[-0.01em] text-balance">
+              {t('tool.title')}
+            </h1>
+            <p className="mt-2 text-sm text-fg-muted text-pretty">
+              {s.step === 'ask' ? t('tool.intro') : t('tool.resultIntro')}
+            </p>
+          </div>
+
+          <PartPicker disabled={busy} />
+          {s.part && (
+            <PartCard
+              part={s.part}
+              proxyTriangles={s.search?.proxyTriangles}
+              showFixtureLoad={false}
+            />
+          )}
+
+          {s.step === 'ask' && s.part && (
+            <>
+              <Questions />
+              <div className="flex flex-col gap-2 border-t border-border pt-5">
+                <button
+                  type="button"
+                  disabled={busy || s.partStatus.kind !== 'ready'}
+                  onClick={() => void runSearch()}
+                  className={primary}
+                >
+                  {t('tool.search')}
+                </button>
+                <SearchStatus />
+              </div>
+            </>
+          )}
+
+          {s.step === 'result' && <UsedAnswers />}
+        </section>
+
+        <section
+          aria-label={t('tool.viewLabel')}
+          className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start"
+        >
+          <Viewport />
+        </section>
+
+        <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1">
+          {s.step === 'ask' ? <InsightCard /> : <Results />}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function PartPicker({ disabled }: { disabled: boolean }) {
+  const { t } = useTranslation();
+  const source = useTool((s) => s.source);
+  return (
+    <Field label={t('tool.part')} htmlFor="part-select">
+      <div className="relative">
+        <select
+          id="part-select"
+          value={source?.kind === 'fixture' ? source.id : ''}
+          disabled={disabled}
+          onChange={(e) => void loadFixture(e.target.value as FixtureId)}
+          className="h-11 w-full cursor-pointer appearance-none rounded-md border border-border-strong bg-surface pr-9 pl-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {source?.kind === 'file' && (
+            <option value="" disabled>
+              {source.name}
+            </option>
+          )}
+          {FIXTURE_IDS.map((id) => (
+            <option key={id} value={id}>
+              {t(`fixtures.${id}`)}
+            </option>
+          ))}
+        </select>
+        <Chevron />
+      </div>
+      <label
+        className={`${chip} ${chipOff} mt-2 w-full focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}
+      >
+        <input
+          type="file"
+          accept={MESH_FILE_ACCEPT}
+          className="sr-only"
+          disabled={disabled}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) void loadFile(file);
+          }}
+        />
+        {t('tool.openFile')}
+      </label>
+      <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.fileHint')}</p>
+    </Field>
+  );
+}
+
+function SearchStatus() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const partStatus = useTool((s) => s.partStatus);
+  const searchStatus = useTool((s) => s.searchStatus);
+  const regions = useTool((s) => s.regions);
+  return (
+    <p role="status" aria-live="polite" className="tabular min-h-5 text-sm text-fg-muted">
+      {partStatus.kind === 'loading' && t('tool.loading')}
+      {partStatus.kind === 'ready' && !regions && t('tool.facesLoading')}
+      {searchStatus.kind === 'searching' &&
+        (searchStatus.total > 0
+          ? t('tool.searching', {
+              done: f.int(searchStatus.done),
+              total: f.int(searchStatus.total),
+            })
+          : t('tool.loading'))}
+      {partStatus.kind === 'error' && (
+        <span className="flex flex-col gap-1 text-danger">
+          {t('tool.loadError')}
+          <span className="font-mono text-xs text-fg-muted">{partStatus.message}</span>
+        </span>
+      )}
+      {searchStatus.kind === 'error' && (
+        <span className="flex flex-col gap-1 text-danger">
+          {t('tool.searchError')}
+          <span className="font-mono text-xs text-fg-muted">{searchStatus.message}</span>
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** The single canvas: questions scene while asking, the bed once there is a result. */
+function Viewport() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const s = useTool();
+  const showBed = s.step === 'result' && s.pose !== null;
+  const current = s.search ? s.search.evaluations[s.selected] : null;
+  const baseline = s.search ? s.search.evaluations[s.search.baselineIndex] : null;
+  const searching = s.searchStatus.kind === 'searching';
+
+  return (
+    <div
+      className={`${panel} relative h-[min(72vh,680px)] min-h-[380px] overflow-hidden bg-viewport`}
+    >
+      <div
+        role="img"
+        aria-label={showBed ? t('tool.canvasResult') : t('tool.canvasAsk')}
+        className="absolute inset-0"
+      >
+        {s.part && (
+          <Canvas
+            frameloop="demand"
+            dpr={[1, 2]}
+            camera={{ fov: 35, near: 0.5, far: 5000, position: [120, 90, 160] }}
+          >
+            {showBed && s.pose ? (
+              <BedScene
+                positions={s.part.positions}
+                centerOfMass={s.part.centerOfMass}
+                diagonal={s.part.diagonal}
+                placement={s.pose.placement}
+                overhang={s.pose.overhang}
+                supports={s.pose.supports}
+                supportCell={s.pose.supportCell}
+              />
+            ) : (
+              <AskScene part={s.part} regions={s.regions} />
+            )}
+          </Canvas>
+        )}
+      </div>
+
+      {!showBed && s.pickMode && (
+        <p className={`${overlay} pointer-events-none absolute top-3 left-3 text-sm font-medium`}>
+          {s.pickMode === 'load' ? t('tool.modeLoad') : t('tool.modeLooks')}
+        </p>
+      )}
+      {!showBed && (s.loads.length > 0 || s.cosmetic.length > 0) && (
+        <div className="pointer-events-none absolute right-3 bottom-3 flex flex-wrap gap-2">
+          {s.loads.length > 0 && (
+            <span className={`${overlay} flex items-center gap-2 text-xs text-fg-muted`}>
+              <span className="size-2.5 rounded-sm bg-info" aria-hidden="true" />
+              {t('tool.legendLoad')}
+            </span>
+          )}
+          {s.cosmetic.length > 0 && (
+            <span className={`${overlay} flex items-center gap-2 text-xs text-fg-muted`}>
+              <span className="size-2.5 rounded-sm bg-accent" aria-hidden="true" />
+              {t('tool.legendLooks')}
+            </span>
+          )}
+        </div>
+      )}
+
+      {showBed && current && baseline && (
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">
+          <span className={`${overlay} text-sm font-medium`}>
+            {f.pose(describePose(current.down, baseline.down))}
+          </span>
+          <span className="flex flex-wrap gap-2">
+            <span className={`${overlay} flex items-center gap-2 text-xs text-fg-muted`}>
+              <span className="size-2.5 rounded-sm bg-overhang" aria-hidden="true" />
+              {t('results.overhangLegend')}
+            </span>
+            <span className={`${overlay} flex items-center gap-2 text-xs text-fg-muted`}>
+              <span className="size-2.5 rounded-sm bg-support" aria-hidden="true" />
+              {t('results.supportLegend')}
+            </span>
+          </span>
+        </div>
+      )}
+
+      {searching && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden bg-surface-2">
+          <div
+            className="h-full bg-accent transition-[width] duration-150"
+            style={{
+              width:
+                s.searchStatus.kind === 'searching' && s.searchStatus.total > 0
+                  ? `${(100 * s.searchStatus.done) / s.searchStatus.total}%`
+                  : '8%',
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The answers the search ran with, and the way back to change them. */
+function UsedAnswers() {
+  const { t } = useTranslation();
+  const s = useTool();
+  return (
+    <div className="flex flex-col gap-5">
+      <Field label={t('tool.q.goal')}>
+        <div role="group" aria-label={t('tool.q.goal')} className="flex flex-wrap gap-2">
+          {GOALS.map((g) => (
+            <button
+              key={g}
+              type="button"
+              aria-pressed={s.goal === g}
+              onClick={() => void changeResultGoal(g)}
+              className={`${chip} ${s.goal === g ? chipOn : chipOff}`}
+            >
+              {t(`goals.${g}`)}
+            </button>
+          ))}
+        </div>
+      </Field>
+      <div>
+        <p className="text-sm font-medium">{t('results.used')}</p>
+        <ul className="mt-2 flex flex-col gap-1 text-sm text-fg-muted">
+          <li>
+            {s.loads.length > 0 ? t('results.loads', { n: s.loads.length }) : t('results.noLoads')}
+          </li>
+          <li>{t('results.looks', { n: s.cosmetic.length })}</li>
+          {s.environment && (
+            <li>{t('results.environment', { env: t(`tool.env.${s.environment}`) })}</li>
+          )}
+          <li>
+            {t('results.material', {
+              material: s.material === 'auto' ? t('tool.material.auto') : s.material,
+            })}
+          </li>
+        </ul>
+        <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.q.laterNote')}</p>
+      </div>
+      <button type="button" onClick={backToQuestions} className={`${quiet} self-start`}>
+        {t('results.back')}
+      </button>
+    </div>
+  );
+}
+
+function Results() {
+  const { t } = useTranslation();
+  const f = useFormat();
+  const s = useTool();
+  const { search, ranking } = s;
+  if (!search || !ranking) return null;
+  const baseline = search.evaluations[search.baselineIndex];
+  return (
+    <section aria-labelledby="options-title" className={`${panel} p-5`}>
+      <h2 id="options-title" className="text-sm font-medium">
+        {t('results.title', { goal: t(`goals.${s.goal}`) })}
+      </h2>
+      <p className="tabular mt-1 text-xs text-fg-muted">
+        {t('results.searched', {
+          n: f.int(search.evaluations.length),
+          ms: f.int(search.elapsedMs),
+        })}
+      </p>
+      <ol className="mt-3 flex flex-col gap-3">
+        {ranking.options.map((o, k) => (
+          <li key={o.index}>
+            <OptionCard
+              title={t('results.option', { n: k + 1 })}
+              best={k === 0}
+              option={o}
+              selected={s.selected === o.index}
+              onSelect={() => void selectOption(o.index)}
+            />
+          </li>
+        ))}
+      </ol>
+      <button
+        type="button"
+        aria-pressed={s.selected === search.baselineIndex}
+        onClick={() => void selectOption(search.baselineIndex)}
+        className={`mt-3 w-full rounded-md border p-3 text-left transition-colors duration-150 ${
+          s.selected === search.baselineIndex
+            ? 'border-accent bg-surface-2'
+            : 'border-border hover:bg-surface-2'
+        }`}
+      >
+        <span className="text-sm font-medium">{t('results.baseline')}</span>
+        <MetricRow keys={SUMMARY_METRICS} values={baseline.metrics} />
+      </button>
+    </section>
+  );
+}
