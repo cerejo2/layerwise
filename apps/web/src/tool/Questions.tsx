@@ -1,10 +1,20 @@
 /**
  * The questions on "Tell me what the part is for" (WORKFLOW §4): goal, forces, visible faces,
- * where it lives, material. Every answer can come from the user or the AI; the AI's are marked
+ * where it lives, material, and the printer. Every answer can come from the user or the AI; the AI's are marked
  * until the user touches them.
  */
-import { ENVIRONMENTS, MATERIAL_IDS, MAX_LOADS, type MaterialId } from '@layerwise/ai';
+import { MAX_LOADS } from '@layerwise/ai';
 import { GOALS, type Vec3 } from '@layerwise/core';
+import {
+  ENVIRONMENTS,
+  MATERIAL_IDS,
+  MATERIALS,
+  NOZZLE_SIZES,
+  blocks,
+  printerIssues,
+  type MaterialId,
+  type NozzleMm,
+} from '@layerwise/materials';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chevron, chip, chipOff, chipOn } from '../components/ui';
@@ -18,6 +28,7 @@ import {
   setLoadDirection,
   setMaterial,
   setPickMode,
+  setPrinter,
   useTool,
 } from './store';
 
@@ -195,20 +206,112 @@ export function Questions() {
             id="material"
             value={s.material}
             onChange={(e) => setMaterial(e.target.value as MaterialId | 'auto')}
-            className="h-11 w-full cursor-pointer appearance-none rounded-md border border-border-strong bg-surface pr-9 pl-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2"
+            className={select}
           >
             <option value="auto">{t('tool.material.auto')}</option>
-            {MATERIAL_IDS.map((m) => (
-              <option key={m} value={m}>
-                {m}
+            {(['plain', 'fibre'] as const).map((group) => (
+              <optgroup key={group} label={t(`materials.groups.${group}`)}>
+                {MATERIAL_IDS.filter((m) => MATERIALS[m].stiff === (group === 'fibre')).map((m) => (
+                  <option key={m} value={m}>
+                    {t(`materials.names.${m}`)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <Chevron />
+        </div>
+        {s.material !== 'auto' && <PrinterIssues material={s.material} />}
+        <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.q.laterNote')}</p>
+      </Question>
+
+      <PrinterQuestion />
+    </div>
+  );
+}
+
+const select =
+  'h-11 w-full cursor-pointer appearance-none rounded-md border border-border-strong bg-surface pr-9 pl-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2';
+
+/** What stands between the user's printer and this material, worst first. */
+function PrinterIssues({ material }: { material: MaterialId }) {
+  const { t } = useTranslation();
+  const printer = useTool((s) => s.printer);
+  const issues = printerIssues(material, printer).sort((a, b) => +blocks(b) - +blocks(a));
+  if (issues.length === 0) return null;
+  const name = t(`materials.names.${material}`);
+  return (
+    <ul className="mt-2 flex flex-col gap-1 text-xs text-pretty">
+      {issues.map((issue) => (
+        <li key={issue} className={blocks(issue) ? 'text-warning' : 'text-fg-muted'}>
+          {t(`printer.issue.${issue}`, { material: name })}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PrinterQuestion() {
+  const { t, i18n } = useTranslation();
+  const printer = useTool((s) => s.printer);
+  const mm = new Intl.NumberFormat(i18n.resolvedLanguage, { minimumFractionDigits: 1 });
+  return (
+    <Question label={t('tool.q.printer')} fromAI={false} hint={t('tool.q.printerHint')}>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="nozzle" className="text-xs text-fg-muted">
+          {t('printer.nozzle')}
+        </label>
+        <div className="relative w-32">
+          <select
+            id="nozzle"
+            value={printer.nozzleMm}
+            onChange={(e) => setPrinter({ nozzleMm: Number(e.target.value) as NozzleMm })}
+            className={`${select} tabular`}
+          >
+            {NOZZLE_SIZES.map((n) => (
+              <option key={n} value={n}>
+                {mm.format(n)} mm
               </option>
             ))}
           </select>
           <Chevron />
         </div>
-        <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.q.laterNote')}</p>
-      </Question>
-    </div>
+      </div>
+      <div className="mt-2 flex flex-col">
+        <Check
+          checked={printer.enclosure}
+          onChange={(enclosure) => setPrinter({ enclosure })}
+          label={t('printer.enclosure')}
+        />
+        <Check
+          checked={printer.hardenedNozzle}
+          onChange={(hardenedNozzle) => setPrinter({ hardenedNozzle })}
+          label={t('printer.hardened')}
+        />
+      </div>
+    </Question>
+  );
+}
+
+function Check({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-pretty">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-4 shrink-0 cursor-pointer accent-accent"
+      />
+      {label}
+    </label>
   );
 }
 

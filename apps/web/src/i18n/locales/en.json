@@ -129,7 +129,9 @@
       "done": "Done",
       "environment": "Where will it live?",
       "material": "Material",
-      "laterNote": "Where it lives and the material don't change the orientation yet. I keep them for the print settings."
+      "laterNote": "Where it lives and the material don't change the orientation yet. I keep them for the print settings.",
+      "printer": "Your printer",
+      "printerHint": "I keep it in this browser for next time"
     },
     "load": {
       "title": "Force {{n}}",
@@ -312,5 +314,34 @@
     "unstableBase": "Rests on an edge or a point: give it a brim or supports so it stays put",
     "bestTradeoff": "The best balance I found for this goal",
     "similarScore": "Another way to print it, if the picks above don't suit you"
+  },
+  "printer": {
+    "nozzle": "Nozzle",
+    "enclosure": "Enclosed: a box or a hood keeps the warm air in",
+    "hardened": "Hardened nozzle (steel), for carbon fibre",
+    "issue": {
+      "needsEnclosure": "{{material}} warps without an enclosure, and yours has none",
+      "enclosureHelps": "An enclosure helps {{material}} stay flat on the bed",
+      "needsHardenedNozzle": "Carbon fibre wears out a brass nozzle: this needs a hardened one",
+      "nozzleTooSmall": "The fibres clog a 0.2 mm nozzle: use 0.4 mm or larger"
+    }
+  },
+  "materials": {
+    "groups": {
+      "plain": "Plain",
+      "fibre": "With carbon fibre"
+    },
+    "names": {
+      "PLA": "PLA",
+      "PETG": "PETG",
+      "ASA": "ASA",
+      "ABS": "ABS",
+      "TPU": "TPU",
+      "PA": "PA (nylon)",
+      "PC": "PC (polycarbonate)",
+      "PLA-CF": "PLA-CF",
+      "PETG-CF": "PETG-CF",
+      "PA-CF": "PA-CF (nylon)"
+    }
   }
 }

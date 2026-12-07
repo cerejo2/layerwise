@@ -15,3 +15,14 @@ export {
   type UvResistance,
   type WarpLevel,
 } from './materials';
+export {
+  DEFAULT_PRINTER,
+  NOZZLE_SIZES,
+  PRINTER_ISSUES,
+  blocks,
+  parsePrinter,
+  printerIssues,
+  type NozzleMm,
+  type Printer,
+  type PrinterIssue,
+} from './printer';

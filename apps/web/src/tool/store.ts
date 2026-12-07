@@ -15,6 +15,7 @@ import {
   type RecogniseResult,
 } from '@layerwise/ai';
 import { isGoal, type FixtureId, type Goal, type Vec3 } from '@layerwise/core';
+import { DEFAULT_PRINTER, parsePrinter, type Printer } from '@layerwise/materials';
 import { create } from 'zustand';
 import { loadAISettings, providerConfig, saveAISettings, type AISettings } from '../ai/settings';
 import {
@@ -30,6 +31,16 @@ import {
 import { captureViews } from './capture';
 
 export const OVERHANG_DEG = 45;
+
+const PRINTER_KEY = 'layerwise.printer';
+
+function loadPrinter(): Printer {
+  try {
+    return parsePrinter(JSON.parse(localStorage.getItem(PRINTER_KEY) ?? 'null'));
+  } catch {
+    return DEFAULT_PRINTER;
+  }
+}
 
 export type Step = 'ask' | 'result';
 /** What a click on the part does right now. */
@@ -97,6 +108,8 @@ export interface ToolState extends Answers {
   hovered: number | null;
   ai: AIStatus;
   settings: AISettings;
+  /** Kept across parts and visits (localStorage). */
+  printer: Printer;
   search: SearchSummary | null;
   ranking: RankSummary | null;
   selected: number;
@@ -115,6 +128,7 @@ const initial: ToolState = {
   hovered: null,
   ai: { kind: 'idle' },
   settings: loadAISettings(),
+  printer: loadPrinter(),
   search: null,
   ranking: null,
   selected: 0,
@@ -226,6 +240,16 @@ export function toggleCosmetic(region: number): void {
 }
 
 export const clearCosmetic = () => set({ cosmetic: [], cosmeticFromAI: false });
+
+export function setPrinter(patch: Partial<Printer>): void {
+  const printer = { ...get().printer, ...patch };
+  try {
+    localStorage.setItem(PRINTER_KEY, JSON.stringify(printer));
+  } catch {
+    // Private mode or storage full: it still works for this visit.
+  }
+  set({ printer });
+}
 
 // --- AI ----------------------------------------------------------------------------------------
 

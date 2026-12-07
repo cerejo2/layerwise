@@ -6,6 +6,7 @@ import {
   POSE_KINDS,
   REASON_CODES,
 } from '@layerwise/core';
+import { MATERIAL_IDS, PRINTER_ISSUES } from '@layerwise/materials';
 import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import pt from './locales/pt.json';
@@ -45,6 +46,8 @@ describe('locales', () => {
       ['metrics', METRIC_KEYS],
       ['sources', CANDIDATE_SOURCES],
       ['fixtures', FIXTURE_IDS],
+      ['materials.names', MATERIAL_IDS],
+      ['printer.issue', PRINTER_ISSUES],
     ];
     const all = new Set(keys(en));
     for (const [group, codes] of groups) {

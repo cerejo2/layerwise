@@ -129,7 +129,9 @@
       "done": "Feito",
       "environment": "Onde vai viver?",
       "material": "Material",
-      "laterNote": "Onde vai viver e o material ainda não mudam a orientação. Guardo-os para as definições de impressão."
+      "laterNote": "Onde vai viver e o material ainda não mudam a orientação. Guardo-os para as definições de impressão.",
+      "printer": "A tua impressora",
+      "printerHint": "Guardo-a neste browser para a próxima vez"
     },
     "load": {
       "title": "Força {{n}}",
@@ -312,5 +314,34 @@
     "unstableBase": "Assenta numa aresta ou num ponto: põe-lhe um brim ou suportes para não se mexer",
     "bestTradeoff": "O melhor equilíbrio que encontrei para este objetivo",
     "similarScore": "Outra forma de a imprimir, se as de cima não te servirem"
+  },
+  "printer": {
+    "nozzle": "Bico",
+    "enclosure": "Fechada: uma caixa ou tampa guarda o ar quente",
+    "hardened": "Bico endurecido (aço), para fibra de carbono",
+    "issue": {
+      "needsEnclosure": "O {{material}} empena sem uma impressora fechada, e a tua não é",
+      "enclosureHelps": "Uma impressora fechada ajuda o {{material}} a ficar colado à mesa",
+      "needsHardenedNozzle": "A fibra de carbono gasta um bico de latão: este precisa de um bico endurecido",
+      "nozzleTooSmall": "As fibras entopem um bico de 0,2 mm: usa 0,4 mm ou mais"
+    }
+  },
+  "materials": {
+    "groups": {
+      "plain": "Sem fibra",
+      "fibre": "Com fibra de carbono"
+    },
+    "names": {
+      "PLA": "PLA",
+      "PETG": "PETG",
+      "ASA": "ASA",
+      "ABS": "ABS",
+      "TPU": "TPU",
+      "PA": "PA (nylon)",
+      "PC": "PC (policarbonato)",
+      "PLA-CF": "PLA-CF",
+      "PETG-CF": "PETG-CF",
+      "PA-CF": "PA-CF (nylon)"
+    }
   }
 }
