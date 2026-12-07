@@ -15,12 +15,13 @@ import {
   type MaterialId,
   type NozzleMm,
 } from '@layerwise/materials';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chevron, chip, chipOff, chipOn } from '../components/ui';
 import {
   clearCosmetic,
   flipLoad,
+  materialChoice,
   removeLoad,
   selectLoad,
   setEnvironment,
@@ -31,6 +32,7 @@ import {
   setPrinter,
   useTool,
 } from './store';
+import { useMaterialText } from './materialText';
 
 /** Preset directions for the keyboard (and for anyone who'd rather pick than drag). */
 const DIRECTIONS: [string, Vec3][] = [
@@ -221,7 +223,7 @@ export function Questions() {
           </select>
           <Chevron />
         </div>
-        {s.material !== 'auto' && <PrinterIssues material={s.material} />}
+        {s.material === 'auto' ? <ChoiceNote /> : <PrinterIssues material={s.material} />}
         <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.q.laterNote')}</p>
       </Question>
 
@@ -235,19 +237,69 @@ const select =
 
 /** What stands between the user's printer and this material, worst first. */
 function PrinterIssues({ material }: { material: MaterialId }) {
-  const { t } = useTranslation();
+  const text = useMaterialText();
   const printer = useTool((s) => s.printer);
   const issues = printerIssues(material, printer).sort((a, b) => +blocks(b) - +blocks(a));
   if (issues.length === 0) return null;
-  const name = t(`materials.names.${material}`);
   return (
     <ul className="mt-2 flex flex-col gap-1 text-xs text-pretty">
       {issues.map((issue) => (
         <li key={issue} className={blocks(issue) ? 'text-warning' : 'text-fg-muted'}>
-          {t(`printer.issue.${issue}`, { material: name })}
+          {text.issue(issue, material)}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** "Choose for me", live: what I'd use with the answers so far, why, and what else works. */
+function ChoiceNote() {
+  const { t } = useTranslation();
+  const text = useMaterialText();
+  const goal = useTool((s) => s.goal);
+  const environment = useTool((s) => s.environment);
+  const printer = useTool((s) => s.printer);
+  const choice = useMemo(
+    () => materialChoice({ goal, environment, printer }),
+    [goal, environment, printer],
+  );
+  return (
+    <div className="mt-3 rounded-md border border-border p-3">
+      <p className="text-sm font-medium">
+        {t('choice.title', { material: text.name(choice.pick) })}
+      </p>
+      <ul className="mt-1 flex flex-col gap-1 text-xs text-fg-muted text-pretty">
+        {choice.reasons.map((r) => (
+          <li key={r.code}>{text.reason(r)}</li>
+        ))}
+        {choice.issues.map((i) => (
+          <li key={i}>{text.issue(i, choice.pick)}</li>
+        ))}
+      </ul>
+      {choice.alternatives.length > 0 && (
+        <>
+          <p className="mt-3 text-xs text-fg-subtle">{t('choice.also')}</p>
+          <ul className="mt-1 flex flex-col gap-1">
+            {choice.alternatives.map((a) => (
+              <li key={a.id} className="flex flex-wrap items-baseline gap-x-2">
+                <button
+                  type="button"
+                  onClick={() => setMaterial(a.id)}
+                  className="min-h-11 rounded-sm text-sm text-accent underline-offset-4 hover:underline"
+                >
+                  {t('choice.use', { material: text.name(a.id) })}
+                </button>
+                <span className="text-xs text-fg-muted text-pretty">
+                  {a.reasons.length > 0
+                    ? text.reason(a.reasons[0])
+                    : a.issues[0] && text.issue(a.issues[0], a.id)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   );
 }
 

@@ -26,3 +26,12 @@ export {
   type Printer,
   type PrinterIssue,
 } from './printer';
+export {
+  CHOICE_REASONS,
+  chooseMaterial,
+  type ChoiceReason,
+  type ChoiceReasonCode,
+  type ChooseInput,
+  type MaterialChoice,
+  type MaterialOption,
+} from './choose';

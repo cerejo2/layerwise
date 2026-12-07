@@ -343,5 +343,22 @@
       "PETG-CF": "PETG-CF",
       "PA-CF": "PA-CF (nylon)"
     }
+  },
+  "choice": {
+    "title": "Vou usar o {{material}}",
+    "also": "Também serve",
+    "use": "Usar o {{material}}",
+    "reason": {
+      "easiest": "É o mais fácil de imprimir, e chega para isto",
+      "easy": "Imprime em quase qualquer impressora",
+      "uv": "Aguenta o sol sem ficar quebradiço",
+      "uvLimit": "Com o tempo, o sol torna-o quebradiço",
+      "heat": "Só amolece por volta dos {{c}} °C",
+      "heatLimit": "Amolece por volta dos {{c}} °C: com calor a sério pode deformar",
+      "flex": "Dobra e volta à forma",
+      "tough": "Dobra um pouco antes de partir, em vez de estalar",
+      "brittle": "É rígido, mas estala em vez de dobrar",
+      "betterNeedsEnclosure": "O {{other}} aguentava melhor, mas pede uma impressora fechada"
+    }
   }
 }

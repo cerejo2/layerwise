@@ -343,5 +343,22 @@
       "PETG-CF": "PETG-CF",
       "PA-CF": "PA-CF (nylon)"
     }
+  },
+  "choice": {
+    "title": "I'll use {{material}}",
+    "also": "Also works",
+    "use": "Use {{material}}",
+    "reason": {
+      "easiest": "The easiest to print, and enough for this",
+      "easy": "Prints on almost any printer",
+      "uv": "Stands up to the sun without going brittle",
+      "uvLimit": "The sun makes it brittle over time",
+      "heat": "Only softens at around {{c}} °C",
+      "heatLimit": "Softens at around {{c}} °C, so real heat can bend it",
+      "flex": "Bends and springs back",
+      "tough": "Bends a little before it breaks, instead of snapping",
+      "brittle": "Stiff, but it snaps instead of bending",
+      "betterNeedsEnclosure": "{{other}} would do better, but it needs an enclosed printer"
+    }
   }
 }

@@ -15,7 +15,13 @@ import {
   type RecogniseResult,
 } from '@layerwise/ai';
 import { isGoal, type FixtureId, type Goal, type Vec3 } from '@layerwise/core';
-import { DEFAULT_PRINTER, parsePrinter, type Printer } from '@layerwise/materials';
+import {
+  DEFAULT_PRINTER,
+  chooseMaterial,
+  parsePrinter,
+  type MaterialChoice,
+  type Printer,
+} from '@layerwise/materials';
 import { create } from 'zustand';
 import { loadAISettings, providerConfig, saveAISettings, type AISettings } from '../ai/settings';
 import {
@@ -240,6 +246,16 @@ export function toggleCosmetic(region: number): void {
 }
 
 export const clearCosmetic = () => set({ cosmetic: [], cosmeticFromAI: false });
+
+type ChoiceAnswers = Pick<ToolState, 'goal' | 'environment' | 'printer'>;
+
+/** "Choose for me" with the answers so far. */
+export const materialChoice = (s: ChoiceAnswers): MaterialChoice =>
+  chooseMaterial({ goal: s.goal, environment: s.environment, printer: s.printer });
+
+/** The material the search and the settings use: the user's, or mine. */
+export const usedMaterial = (s: ChoiceAnswers & Pick<ToolState, 'material'>): MaterialId =>
+  s.material === 'auto' ? materialChoice(s).pick : s.material;
 
 export function setPrinter(patch: Partial<Printer>): void {
   const printer = { ...get().printer, ...patch };

@@ -6,7 +6,7 @@ import {
   POSE_KINDS,
   REASON_CODES,
 } from '@layerwise/core';
-import { MATERIAL_IDS, PRINTER_ISSUES } from '@layerwise/materials';
+import { CHOICE_REASONS, MATERIAL_IDS, PRINTER_ISSUES } from '@layerwise/materials';
 import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import pt from './locales/pt.json';
@@ -48,6 +48,7 @@ describe('locales', () => {
       ['fixtures', FIXTURE_IDS],
       ['materials.names', MATERIAL_IDS],
       ['printer.issue', PRINTER_ISSUES],
+      ['choice.reason', CHOICE_REASONS],
     ];
     const all = new Set(keys(en));
     for (const [group, codes] of groups) {
@@ -61,6 +62,14 @@ describe('locales', () => {
     for (const code of REASON_CODES) {
       expect(vars(pt.reasons[code]), code).toEqual(vars(en.reasons[code]));
       for (const v of vars(en.reasons[code])) expect(['pct', 'cm2', 'cm3'], code).toContain(v);
+    }
+  });
+
+  it('material reasons use only the parameters the rules send', () => {
+    const vars = (s: string) => [...s.matchAll(/{{(\w+)}}/g)].map((m) => m[1]).sort();
+    for (const code of CHOICE_REASONS) {
+      expect(vars(pt.choice.reason[code]), code).toEqual(vars(en.choice.reason[code]));
+      for (const v of vars(en.choice.reason[code])) expect(['c', 'other'], code).toContain(v);
     }
   });
 });
