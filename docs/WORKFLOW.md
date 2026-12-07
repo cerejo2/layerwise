@@ -23,7 +23,7 @@
 | D10 | Visual ambition | "Incredible": rich motion and 3D, where in the tool **motion explains the engine** and the landing page is the showreel | Council review (2026-12-06): the wow moment is watching *your* part find its best side, not a decorative background |
 | D11 | Accounts | The tool never asks for an account. Sign-in exists only for print-service owners, on a page with live 3D examples (§5.4). The first screen gets a sample-part Showroom instead (§5.3) | A login at the door contradicts "no account, files never leave". The Showroom delivers the 3D-first impression without the friction |
 | D12 | Design skills | Six skills, each assigned to a phase (§5.5). Only design tokens come before the Phase 1b gate | Design helps the engine (debug viewer → search animation) instead of delaying it |
-| D13 | Licence | MIT for the repo (Phase 0); revisit for `farm` when it exists | The §10 proposal; max adoption, our own engine |
+| D13 | Licence | **Apache 2.0** for the whole repo, with a NOTICE file crediting the author (changed from MIT on 2026-12-07, before the first public push) | The owner's call: anyone may use, change and sell it, but the credit must stay. MIT only keeps a line inside the code; Apache's NOTICE has to travel with every copy and derivative, and it adds a patent grant |
 | D14 | Toolchain | Node 26, pnpm 12 workspaces, Vite 8, React 19, Tailwind 4, Vitest 5, TypeScript pinned to 6.0 | TypeScript 7 (native) isn't supported by typescript-eslint yet (`<6.1`) |
 | D15 | Design tokens | Dark-first slate, "hot nozzle" orange accent, IBM Plex Sans + JetBrains Mono, self-hosted fonts ([design-system.md](design-system.md)) | From `ui-ux-pro-max`, checked for WCAG AA; self-hosting keeps fonts private and offline |
 
@@ -479,7 +479,7 @@ Budgets: docs/WORKFLOW.md §5.6 (60 fps target, one WebGL context, reduced-motio
 
 ## 10. Open questions
 
-1. **Licence:** MIT (max adoption; we write our own engine) or GPL-3.0/AGPL-3.0 (same as the slicer ecosystem; lets us reuse GPL code such as Tweaker-3; stops closed SaaS forks of farm mode)? Proposal: **MIT** for `core`/`app`, revisit for `farm`. **Applied in Phase 0 (D13); still easy to change before the first public push.**
+1. ~~**Licence**~~ **Decided (D13): Apache 2.0 with a NOTICE file.** Permissive, so others can use and change it, but the credit has to stay. It rules out copying GPL code (Tweaker-3 and friends): the engine stays our own.
 2. **Domain:** `layerwise.app`? Check after the trademark search.
 3. **NERD:** confirm access, filament budget and dates for 1b and Phase 8.
 4. **Printer profiles:** which 10 printers ship in v1? (Bambu A1/P1S/X1, Prusa MK4/Core One, Creality K1/Ender-3 V3, Elegoo, Anycubic, Voron.)

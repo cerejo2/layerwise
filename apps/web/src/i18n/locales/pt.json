@@ -27,7 +27,7 @@
   },
   "footer": {
     "privacy": "Os teus ficheiros nunca saem deste browser: trabalho aqui mesmo, no teu computador",
-    "license": "Open source · MIT"
+    "license": "Open source · Apache 2.0"
   },
   "debug": {
     "eyebrow": "Fase 1 · nos bastidores",

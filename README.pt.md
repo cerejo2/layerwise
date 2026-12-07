@@ -114,7 +114,7 @@ Ideias, impressões de teste e peças partidas são todas bem-vindas. Abre uma i
 
 ## Licença
 
-[MIT](LICENSE). O modo farm pode vir a ter uma licença própria; vê [WORKFLOW.md §10](docs/WORKFLOW.md#10-open-questions).
+[Apache 2.0](LICENSE). Podes usar, alterar, construir em cima e até vender, desde que mantenhas o crédito: o ficheiro [NOTICE](NOTICE) tem de acompanhar cada cópia e cada versão modificada, e os ficheiros alterados têm de dizer que o foram.
 
 ---
 

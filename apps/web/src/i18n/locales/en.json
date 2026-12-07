@@ -27,7 +27,7 @@
   },
   "footer": {
     "privacy": "Your files never leave this browser: I work right here, on your computer",
-    "license": "Open source · MIT"
+    "license": "Open source · Apache 2.0"
   },
   "debug": {
     "eyebrow": "Phase 1 · behind the scenes",

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Goal-driven 3D print assistant: orientation, settings and cuts, explained.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=24"

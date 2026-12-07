@@ -114,7 +114,7 @@ Ideas, test prints and broken parts are all welcome. Open an issue with the mode
 
 ## License
 
-[MIT](LICENSE). Farm mode may get its own licence later; see [WORKFLOW.md §10](docs/WORKFLOW.md#10-open-questions).
+[Apache 2.0](LICENSE). Use it, change it, build on it, even sell it, as long as you keep the credit: the [NOTICE](NOTICE) file has to travel with every copy and every modified version, and changed files must say they were changed.
 
 ---
 
