@@ -2,9 +2,9 @@
 
 # Layerwise
 
-**Diz-lhe para que serve a peça. O Layerwise encontra a orientação, as definições e os cortes para lá chegar, e explica porquê.**
+**«Diz-me para que serve a peça. Eu encontro a orientação, as definições e os cortes para lá chegar, e explico-te porquê.»**
 
-[English](README.md) · [Workflow](docs/WORKFLOW.md) · Estado: 🚧 em planeamento (v0.2)
+[English](README.md) · [Workflow](docs/WORKFLOW.md) · Estado: fase 1, o motor (v0.2)
 
 </div>
 
@@ -16,7 +16,7 @@ O teu slicer até orienta a peça sozinho. Só não sabe *para que é que ela se
 
 Um gancho para pendurar um saco, um clip que tem de dobrar e uma figura que tem de ficar perfeita pedem, cada um, uma posição diferente na cama. Se a escolha falha, a peça parte pelas camadas, as faces ficam marcadas pelos suportes e vão horas de plástico para o lixo.
 
-O Layerwise começa por uma pergunta, **qual é o objetivo principal?**, e trabalha a partir da resposta.
+O Layerwise começa por uma pergunta, **para que serve a peça?**, e trabalha a partir da resposta.
 
 ## O que faz
 
@@ -58,6 +58,7 @@ O Layerwise tem de ser tão bom a olhar como a funcionar. Três regras seguram i
 - **Na app, o movimento explica.** Cada animação diz alguma coisa sobre a tua peça: para onde vai a força, quanto custam os suportes, porque é que este lado fica para baixo. É na landing page que o movimento se pode exibir.
 - **Um só canvas 3D.** A app desenha tudo num único canvas WebGL, para que uma peça com 500 mil triângulos continue fluida num portátil normal.
 - **Tudo tem uma versão parada.** Com o movimento reduzido ligado, cada animação mostra só o frame final.
+- **Sossego à volta da peça.** Cinzentos quentes e um só laranja para o que importa; a cor fica para a peça e para o mapa de pontuação. E fala contigo com simplicidade, na primeira pessoa.
 
 Catálogo de animações, página de entrada e limites de performance: [WORKFLOW.md §5](docs/WORKFLOW.md) (em inglês).
 
@@ -73,7 +74,7 @@ Catálogo de animações, página de entrada e limites de performance: [WORKFLOW
 ## Roadmap
 
 - [x] Fase 0: fundações
-- [ ] Fase 1: motor de orientação v0 (+ teste real logo no início). *Motor e vista de depuração feitos; segue-se a comparação com o OrcaSlicer.*
+- [ ] Fase 1: motor de orientação v0 (+ teste real logo no início). *Motor, reparação de malhas, STL/OBJ/3MF e vista de depuração feitos. A comparação das 20 peças e o teste de resistência estão, para já, simulados ([comparação](docs/benchmark.md), [resistência](docs/validation-simulated.md), em inglês); seguem-se o OrcaSlicer a sério e impressões reais.*
 - [ ] Fase 2: perguntas do objetivo + reconhecimento com IA
 - [ ] Fase 3: materiais e definições
 - [ ] Fase 4: comparação e divisão
@@ -89,7 +90,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Desenvolvimento
 
-Precisa do Node 24+ e do pnpm 12. Para já tens o motor de orientação e a vista de depuração: abre `http://localhost:5173/#debug`, escolhe uma peça de exemplo ou o teu STL e vê todas as posições que ele testou e porque escolheu as três melhores.
+Precisa do Node 24+ e do pnpm 12. Para já tens o motor de orientação e a vista de depuração: abre `http://localhost:5173/#debug`, escolhe uma das 20 peças de teste ou o teu STL, OBJ ou 3MF e vê o que foi reparado, todas as posições testadas e porque ficaram as três melhores.
 
 ```bash
 pnpm install
@@ -98,6 +99,7 @@ pnpm test         # Vitest (motor + app)
 pnpm lint         # ESLint
 pnpm typecheck    # TypeScript
 pnpm build        # build de produção
+pnpm bench        # comparação simulada → docs/benchmark.md, docs/validation-simulated.md
 ```
 
 Os testes de fluxo (Playwright, `pnpm e2e`) chegam com o primeiro fluxo a sério, na Fase 2. As notas para quem contribui e para assistentes de IA estão no [CLAUDE.md](CLAUDE.md); os design tokens em [docs/design-system.md](docs/design-system.md).

@@ -22,6 +22,8 @@ pnpm typecheck      # tsc --noEmit, every package
 pnpm lint           # ESLint (flat config at the root)
 pnpm format         # Prettier (Markdown is excluded on purpose)
 pnpm build          # typecheck + production build
+pnpm bench          # simulated benchmark + 1b check → docs/benchmark.md, docs/validation-simulated.md
+                    # (--stl <dir> also writes the 20 test parts as STL)
 ```
 
 CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and build. Keep it green.
@@ -31,10 +33,12 @@ CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and bui
 - **`packages/core` stays DOM-free.** Its tsconfig has no `DOM` lib, so `document`/`window` fail to compile. It must run in workers, tests and a future CLI.
 - **Engine work: tests before code** (Vitest with fixture parts).
 - **Every user-facing string exists in EN and PT.** `apps/web/src/i18n/locales.test.ts` fails if the key sets differ.
+- **Voice: the app speaks in the first person, to you** ("Diz-me para que serve a peça", "Testei 211 orientações"). PT-PT with "tu". No exclamation marks, no hype, no full stop on headlines, labels or one-sentence notes. Details in `docs/design-system.md` → Voice.
 - **No raw hex in components.** Use the token utilities (`bg-surface`, `text-fg-muted`, `border-border-strong`, `text-accent`...). Tokens live in `apps/web/src/styles/tokens.css`; rationale in `docs/design-system.md`.
 - **The tool never asks for an account.** Sign-in is only for print-service owners (farm mode, Phase 7).
 - **Motion rules (WORKFLOW §5):** in the tool, every animation explains the part or the engine; one WebGL context in the tool; every animation has a reduced-motion still; GSAP/React Bits lazy-loaded; Lenis only on the landing page.
-- **Design gate:** before Phase 1b passes, design work means tokens only. Skills per phase are in WORKFLOW §5.5.
+- **Design gate:** before Phase 1b passes, design work means tokens and copy only. Skills per phase are in WORKFLOW §5.5; every UI phase ends with an `/unslop:unslop` check.
+- **Simulated is labelled simulated.** The benchmark opponent is a Tweaker-style auto-orient written here, not OrcaSlicer, and the 1b check is Tsai-Hill on paper. Never present those numbers as real runs or prints.
 - **Privacy:** user meshes never leave the browser unless the user picks a cloud AI provider.
 
 ## Versions and gotchas

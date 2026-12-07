@@ -2,9 +2,9 @@
 
 # Layerwise
 
-**Tell it what the part is for. Layerwise finds the orientation, settings and cuts to get there, and tells you why.**
+**“Tell me what the part is for. I'll find the orientation, settings and cuts to get there, and tell you why.”**
 
-[Português](README.pt.md) · [Workflow](docs/WORKFLOW.md) · Status: 🚧 planning (v0.2)
+[Português](README.pt.md) · [Workflow](docs/WORKFLOW.md) · Status: phase 1, the engine (v0.2)
 
 </div>
 
@@ -16,7 +16,7 @@ Your slicer can auto-orient a part. It just doesn't know what the part is *for*.
 
 A hook that will hold a bag, a clip that must flex, and a figurine that has to look perfect each want a different way up. Get it wrong and you get prints that snap along the layer lines, faces scarred by supports, and hours of plastic in the bin.
 
-Layerwise asks one question first, **what's the main objective?**, and works backwards from the answer.
+Layerwise asks one question first, **what's the part for?**, and works backwards from the answer.
 
 ## What it does
 
@@ -58,6 +58,7 @@ Layerwise should feel as good as it works. Three rules hold it together:
 - **In the app, motion explains.** Every animation says something about your part: where the load goes, what the supports cost, why this side faces down. The landing page is where motion gets to show off.
 - **One 3D canvas.** The app draws everything in a single WebGL canvas, so a 500k-triangle part stays smooth on an ordinary laptop.
 - **Everything has a still version.** With reduced motion turned on, each animation shows its final frame instead.
+- **Quiet around the part.** Warm greys and one orange for what matters; the colour goes into the part and the score map. And it talks to you plainly, in the first person.
 
 Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/WORKFLOW.md).
 
@@ -73,7 +74,7 @@ Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/W
 ## Roadmap
 
 - [x] Phase 0: foundations
-- [ ] Phase 1: orientation engine v0 (+ early real-print checkpoint). *Engine and debug view built; benchmark against OrcaSlicer next.*
+- [ ] Phase 1: orientation engine v0 (+ early real-print checkpoint). *Engine, mesh repair, STL/OBJ/3MF and the debug view are built. The 20-part benchmark and the strength check are simulated for now ([benchmark](docs/benchmark.md), [strength](docs/validation-simulated.md)); real OrcaSlicer runs and real prints come next.*
 - [ ] Phase 2: objective questions + AI recognition
 - [ ] Phase 3: materials and settings
 - [ ] Phase 4: comparison and splitting
@@ -89,7 +90,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Development
 
-Needs Node 24+ and pnpm 12. Right now you get the orientation engine and its debug view: open `http://localhost:5173/#debug`, pick a sample part or your own STL, and see every pose it tried and why it picked its top three.
+Needs Node 24+ and pnpm 12. Right now you get the orientation engine and its debug view: open `http://localhost:5173/#debug`, pick one of the 20 test parts or your own STL, OBJ or 3MF, and see what it repaired, every pose it tried and why it picked its top three.
 
 ```bash
 pnpm install
@@ -98,6 +99,7 @@ pnpm test         # Vitest (engine + app)
 pnpm lint         # ESLint
 pnpm typecheck    # TypeScript
 pnpm build        # production build
+pnpm bench        # simulated benchmark → docs/benchmark.md, docs/validation-simulated.md
 ```
 
 Flow tests (Playwright, `pnpm e2e`) arrive with the first real flow in Phase 2. Notes for contributors and AI assistants are in [CLAUDE.md](CLAUDE.md); design tokens in [docs/design-system.md](docs/design-system.md).

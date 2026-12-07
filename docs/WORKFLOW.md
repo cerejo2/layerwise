@@ -329,9 +329,9 @@ The tool never asks for an account. Sign-in is for print-service owners (shop da
 
 ### 5.5 Design skills in the workflow
 
-🚦 **Gate:** only `ui-ux-pro-max` runs before Phase 1b passes. Everything else waits until the strength ranking has been checked against real prints. A beautiful app that recommends the wrong orientation is worse than a plain one that gets it right.
+🚦 **Gate:** only `ui-ux-pro-max` and `unslop` (on tokens and copy) run before Phase 1b passes. Everything else waits until the strength ranking has been checked against real prints. A beautiful app that recommends the wrong orientation is worse than a plain one that gets it right.
 
-Order: design system → screens → components → motion → scroll → landing.
+Order: design system → screens → components → motion → scroll → landing, and an `unslop` check to close every UI phase.
 
 | # | Skill | When | Job | Limits |
 |---|-------|------|-----|--------|
@@ -341,6 +341,9 @@ Order: design system → screens → components → motion → scroll → landin
 | 4 | `/gsap:gsap` | Phase 6 | Timelines for the §5.2 catalogue (print-in, before → after, Flip in Compare, exploded split); ScrollTrigger on the landing page | Every animation sits in `gsap.matchMedia()` with a reduced-motion branch and is cleaned up with `gsap.context()` on unmount; lazy-loaded |
 | 5 | `/lenis:lenis` | Phase 6 (landing) | Smooth scroll on the landing page, synced with ScrollTrigger and driven by GSAP's ticker | Landing page only. Never on the tool or a 3D canvas, where the wheel drives the camera |
 | 6 | `/motionsites-web-builder:motionsites-web-builder` | Optional teaser after 1b (§6, 1c); full landing page in Phase 6 | The landing page: spec, real media, build, then the screenshot-and-fix loop until it averages 8+ | Landing page only; original copy and media |
+| 7 | `/unslop:unslop` | Phase 1 (direction, tokens and voice, done 2026-12-07); the closing check of every UI phase from 2 to 7; the polish pass in Phase 6 | Audit each screen against the slop signs, fix spacing → colour → icons → copy → type → layout → details → visuals → motion, and keep the direction in [design-system.md](design-system.md) | Changes craft, never features or section order. Runs after the other skills, not instead of them. Before 1b: tokens and copy only |
+
+**Why unslop runs every phase, not once at the end:** the look is decided screen by screen. If each UI phase ends with the check, Phase 6 is polish and motion on screens that already work, not a rewrite of screens built in a generic style. The voice (the app speaks in the first person, to you) is part of the check.
 
 ### 5.6 Budgets ("done when" for Phase 6)
 
@@ -385,21 +388,34 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | Phase | State | What's left for "done when" |
 |-------|-------|------------------------------|
 | 0 | ✅ Built: monorepo, tokens, EN/PT, CI workflow | CI has never run (no GitHub remote yet); reference laptop not chosen |
-| 1 | 🟡 Engine v0 + debug viewer built and tested (46 tests) | The 20-part benchmark against OrcaSlicer; mesh repair beyond winding; 3MF/OBJ import; a 500k-triangle timing on the reference laptop |
+| 1 | 🟡 Engine v0, repair, STL/OBJ/3MF, 20 test parts and the debug viewer built and tested (101 tests). Benchmark and 1b **simulated** (below) | Run the 20 parts through real OrcaSlicer; the 1b prints at NERD; the 500k-triangle timing on the reference laptop |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
 
-- STL in (binary + ASCII) and out. Analysis: volume, centre of mass, principal axes, flat faces, inside-out files fixed, zero-area triangles counted.
+- Files in: STL (binary + ASCII), OBJ (polygons fanned, negative indices) and 3MF (several objects, components and units; the ZIP is inflated with the browser's own `DecompressionStream`). Files out: STL, OBJ, 3MF.
+- Repair, with a report the app shows: welds vertices, drops zero-area and duplicate triangles, makes the winding consistent per shell (inside-out files turned the right way), closes holes up to 200 edges.
+- Analysis: volume, centre of mass, principal axes, flat faces.
+- 20 test parts built in code (`fixtures.ts`): T-bar, hook, brackets, bridge, rod, mushroom, cup, knob, pulley, gear, plate, drone arm, standoff, clip, phone stand, enclosure, lid, ball, key fob. All watertight, one shell each.
 - Candidates: upload pose, 6 axes, flat faces, principal axes, 160-point Fibonacci sphere, then a refinement ring (6° tilts) around each goal's top 3. About 180–210 poses per part.
 - Metrics per pose: support volume (column rasterisation, 96 columns across, pillars stop on the part below), overhang area, height, bed contact, stair-stepping, tipping risk, load across layers (long axis if no load is given), marks on cosmetic faces.
 - Scoring: min-max normalised per metric, goal weights (§2.3). Top 3 at least 20° apart, with mirror twins removed (same outcome on every metric = one option). Ties keep the upload pose.
 - Reasons as codes + numbers, translated in the app. Costs are always shown ("needs about 1.8 cm³ of support", "rests on an edge").
-- Speed in Node: a 96k-triangle sphere, 211 poses in about 1.3 s. Sample parts take 10–55 ms.
-- Debug viewer: engine in a Web Worker; part on the bed with overhangs in orange and the measured support pillars; pose switches lift, turn and land the part (instant with reduced motion); score map of every pose; top 3 with reasons; full metrics of any pose.
+- Big meshes: over 120k triangles, the search runs on a vertex-clustering proxy and says so; the 3D view keeps the full mesh.
+- Speed in Node: a 96k-triangle sphere, 211 poses in about 1.3 s; a 499k-triangle sphere: repair 1.6 s, analysis 0.14 s, 220 poses in 1.6 s on its simplified copy (Ryzen 5 5600, one thread). Test parts take 10–55 ms.
+- Debug viewer: engine in a Web Worker; any of the 20 parts or your own STL/OBJ/3MF; what repair did; part on the bed with overhangs in red and the measured support pillars; pose switches lift, turn and land the part (instant with reduced motion); score map of every pose; top 3 with reasons; full metrics of any pose.
+
+**Phase 1, simulated validation** (`pnpm bench` writes both reports):
+
+- [docs/benchmark.md](benchmark.md): the 20 parts, our "least material" pick against a Tweaker-3-style auto-orient written here, both measured by an independent voxel slicer model (`slicer.ts`). Result: 19 of 20 match or beat it (target 15), better on none. On 17 parts both picks need no support at all, so it mostly shows the engine finds a support-free pose when there is one. The one loss is the hex standoff, and it is the weights, not the measuring: under "least material" the engine lays it down for a wider, steadier base (bed contact 139 vs 49 mm², tipping 1.7 vs 3.8) and pays 0.17 cm³ of support, where upright needs none. Stability and contact carry 0.2 of that goal's weight; Phase 8 tunes it with real prints.
+- [docs/validation-simulated.md](validation-simulated.md): Phase 1b on paper. Tsai-Hill with textbook PLA strengths, 3 virtual specimens per pose with 8% scatter, on the hook, the shelf bracket and the rod. Result: 3 of 3 agree (target 2): the engine's pick breaks at about twice the load of the export pose on all three. That factor is the 50/25 MPa ratio put into the model, so it confirms the logic, not the size of the gain.
+- Neither replaces the real thing. The opponent is not OrcaSlicer and the yardstick is a model, not a slicer; the strength check only shows the engine agrees with the theory it was built on. The real Orca runs and the NERD prints still decide.
 
 **Known limits, on purpose for v0:**
 
-- Support is a straight-down pillar model, not a slicer's tree supports. It is meant to rank poses, not to predict grams; the Orca benchmark will show how far off it is.
+- Support is a straight-down pillar model, not a slicer's tree supports. It is meant to rank poses, not to predict grams; the real Orca benchmark will show how far off it is.
+- The benchmark and the 1b check are simulated (see above). Every simulated number is labelled as simulated, in the docs and in the README.
+- A 3MF with several objects is treated as one part printed together; the app says how many objects it merged.
+- On meshes over 120k triangles the figures come from the simplified copy, so they are close, not exact.
 - No bridging rule yet: a flat ceiling between two walls counts as overhang, though slicers often bridge it.
 - With no stated load, "strength" assumes the load runs along the part's longest axis. Phase 2 (face picking + AI) replaces that guess.
 - A pose resting on an edge (no flat face on the bed) gets the maximum tipping risk and an "unstable" warning, not an automatic brim.
@@ -428,6 +444,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | Name clash: "LayerWise" was a Belgian metal-printing company (acquired by 3D Systems) | Low–med | Check EUIPO/USPTO trademarks before buying a domain |
 | AI keys scare users | Med | Works fully without AI; Ollama for local |
 | Scope creep | High | Phases are gates: don't start the next until "done when" is met |
+| Simulated results read as real ones | Med | Simulated reports say so in their title and first paragraph; real Orca runs and NERD prints replace them before any claim goes public |
 | Design work eats engine time | High | Design gate at 1b (§5.5); tokens only before it; §5.6 budgets make "incredible" testable, so Phase 6 has an end |
 | Motion tanks the frame rate on integrated GPUs | Med | One WebGL context in the tool, decimated instanced ghosts, adaptive quality, lazy-loaded libraries |
 | A sign-in screen scares off hobbyists | Med | The tool never asks for an account; sign-in is only for shop owners, with a "use without an account" link |
@@ -451,10 +468,10 @@ Plan first, wait for my OK, then implement issue by issue.
 ```
 
 - Engine work: tests before code (Vitest with the fixture parts).
-- Design work: load each skill in the phase §5.5 assigns to it: `/ui-ux-pro-max:ui-ux-pro-max` in Phase 0, the rest from Phase 6, once the 1b gate has opened. UI phase prompts add two lines:
+- Design work: load each skill in the phase §5.5 assigns to it: `/ui-ux-pro-max:ui-ux-pro-max` in Phase 0, `/unslop:unslop` on tokens and copy before 1b and as the closing check of every UI phase after it, the rest from Phase 6, once the 1b gate has opened. UI phase prompts add two lines:
 
 ```
-Skills: /superdesign:superdesign → /react-bits:react-bits → /gsap:gsap → /lenis:lenis (landing) → /motionsites-web-builder:motionsites-web-builder (landing)
+Skills: /superdesign:superdesign → /react-bits:react-bits → /gsap:gsap → /lenis:lenis (landing) → /motionsites-web-builder:motionsites-web-builder (landing) → /unslop:unslop (closing check)
 Budgets: docs/WORKFLOW.md §5.6 (60 fps target, one WebGL context, reduced-motion stills, lazy-loaded motion libs)
 ```
 
