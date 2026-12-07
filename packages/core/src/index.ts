@@ -5,6 +5,21 @@
 
 export { GOALS, isGoal, type Goal } from './goals';
 export { BED_MARGIN, fitsBed, rectFits, type Bed } from './bed';
+export {
+  LOAD_CLEARANCE,
+  SUPPORT_SPLIT_SHARE,
+  halvesSupport,
+  neckCuts,
+  pieceFits,
+  pieceRegions,
+  planBedSplit,
+  wantsSupportSplit,
+  type BedSplitOptions,
+  type Cut,
+  type HalfSpace,
+  type SplitOptions,
+  type SplitPlan,
+} from './split';
 export * from './math';
 export { analyse, triangleCount, type Analysis, type FlatFace, type Mesh } from './mesh';
 export {

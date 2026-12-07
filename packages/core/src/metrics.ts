@@ -387,17 +387,25 @@ const outlineCache = new WeakMap<Analysis, Float64Array>();
 function outlinePoints(a: Analysis): Float64Array {
   const cached = outlineCache.get(a);
   if (cached) return cached;
-  const P = a.positions;
-  const nv = P.length / 3;
-  const D = OUTLINE_DIRECTIONS;
-  const best = new Int32Array(D.length).fill(-1);
-  const bestDot = new Float64Array(D.length).fill(-Infinity);
+  const out = extremePoints(a.positions, OUTLINE_DIRECTIONS);
+  outlineCache.set(a, out);
+  return out;
+}
+
+/**
+ * The points (x, y, z packed) that reach furthest along each direction, each once: an inner
+ * stand-in for the convex hull, as close as the directions are dense.
+ */
+export function extremePoints(P: ArrayLike<number>, dirs: readonly Vec3[]): Float64Array {
+  const nv = Math.floor(P.length / 3);
+  const best = new Int32Array(dirs.length).fill(-1);
+  const bestDot = new Float64Array(dirs.length).fill(-Infinity);
   for (let v = 0; v < nv; v++) {
     const x = P[v * 3];
     const y = P[v * 3 + 1];
     const z = P[v * 3 + 2];
-    for (let k = 0; k < D.length; k++) {
-      const d = D[k];
+    for (let k = 0; k < dirs.length; k++) {
+      const d = dirs[k];
       const dot = x * d[0] + y * d[1] + z * d[2];
       if (dot > bestDot[k]) {
         bestDot[k] = dot;
@@ -407,22 +415,29 @@ function outlinePoints(a: Analysis): Float64Array {
   }
   const unique = [...new Set(best)].filter((v) => v >= 0);
   const out = new Float64Array(unique.length * 3);
-  unique.forEach((v, i) => out.set(P.subarray(v * 3, v * 3 + 3), i * 3));
-  outlineCache.set(a, out);
+  unique.forEach((v, i) => {
+    out[i * 3] = P[v * 3];
+    out[i * 3 + 1] = P[v * 3 + 1];
+    out[i * 3 + 2] = P[v * 3 + 2];
+  });
   return out;
 }
 
 /** Smallest rectangle around the shadow on the bed: [long, short], mm. */
 function bedRectangle(a: Analysis, p: Projection): [number, number] {
-  const pts3 = outlinePoints(a);
+  return shadowRectangle(outlinePoints(a), p.e1, p.e2);
+}
+
+/** Smallest rectangle around points (x, y, z packed) seen along e1 × e2: [long, short], mm. */
+export function shadowRectangle(pts3: Float64Array, e1: Vec3, e2: Vec3): [number, number] {
   const n = pts3.length / 3;
   const uv = new Float64Array(n * 2);
   for (let i = 0; i < n; i++) {
     const x = pts3[i * 3];
     const y = pts3[i * 3 + 1];
     const z = pts3[i * 3 + 2];
-    uv[i * 2] = x * p.e1[0] + y * p.e1[1] + z * p.e1[2];
-    uv[i * 2 + 1] = x * p.e2[0] + y * p.e2[1] + z * p.e2[2];
+    uv[i * 2] = x * e1[0] + y * e1[1] + z * e1[2];
+    uv[i * 2 + 1] = x * e2[0] + y * e2[1] + z * e2[2];
   }
   const hull = n >= 3 ? convexHull(uv, n) : [];
   if (hull.length < 3) {
