@@ -23,6 +23,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          # v5 turns on a pnpm cache when it sees `packageManager`, before pnpm is installed
+          # (next step), and fails. No cache for now; the install takes seconds.
+          package-manager-cache: false
 
       - name: Install pnpm (version from package.json)
         run: npm install -g "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
