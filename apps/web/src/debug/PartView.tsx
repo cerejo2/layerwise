@@ -1,0 +1,254 @@
+import type { Placement, Vec3 } from '@layerwise/core';
+import { Grid, OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { durationMs, useCssVars } from '../lib/cssVars';
+
+const TOKENS = [
+  '--lw-part',
+  '--lw-overhang',
+  '--lw-bed-cell',
+  '--lw-bed-section',
+  '--lw-support',
+  '--lw-dur-slow',
+  '--lw-dur-base',
+] as const;
+
+interface PartViewProps {
+  positions: Float32Array;
+  centerOfMass: Vec3;
+  diagonal: number;
+  placement: Placement | null;
+  overhang: Uint8Array | null;
+  /** Support pillars on the bed: x, y, bottom, top per pillar (z up). */
+  supports: Float32Array | null;
+  supportCell: number;
+}
+
+/**
+ * The part on the print bed. The engine is Z-up (like slicers); three.js is Y-up, so the whole
+ * scene of the part is turned −90° about X. Switching poses animates the part: it lifts, turns
+ * and lands, so you can follow where each face goes (WORKFLOW §5.2, "goal switch").
+ */
+export function PartView(props: PartViewProps) {
+  return (
+    <Canvas
+      frameloop="demand"
+      dpr={[1, 2]}
+      camera={{ fov: 35, near: 0.5, far: 5000, position: [120, 90, 160] }}
+    >
+      <Scene {...props} />
+    </Canvas>
+  );
+}
+
+function Scene({
+  positions,
+  centerOfMass,
+  diagonal,
+  placement,
+  overhang,
+  supports,
+  supportCell,
+}: PartViewProps) {
+  const tokens = useCssVars(TOKENS);
+  const invalidate = useThree((s) => s.invalidate);
+
+  const geometry = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    g.computeVertexNormals();
+    const base = new THREE.Color(tokens['--lw-part']);
+    const hot = new THREE.Color(tokens['--lw-overhang']);
+    const colors = new Float32Array(positions.length);
+    for (let t = 0; t < positions.length / 9; t++) {
+      const c = overhang && overhang[t] ? hot : base;
+      for (let k = 0; k < 3; k++) {
+        colors[t * 9 + k * 3] = c.r;
+        colors[t * 9 + k * 3 + 1] = c.g;
+        colors[t * 9 + k * 3 + 2] = c.b;
+      }
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return g;
+  }, [positions, overhang, tokens]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useEffect(() => invalidate(), [geometry, tokens, invalidate]);
+
+  const group = useRef<THREE.Group>(null);
+  const placedFor = useRef<Float32Array | null>(null);
+  const anim = useRef<{
+    fromQ: THREE.Quaternion;
+    toQ: THREE.Quaternion;
+    fromC: THREE.Vector3;
+    toC: THREE.Vector3;
+    start: number;
+    duration: number;
+  } | null>(null);
+  const com = useMemo(() => new THREE.Vector3(...centerOfMass), [centerOfMass]);
+  // Supports grow up from the bed once the part has landed.
+  const supportGroup = useRef<THREE.Group>(null);
+  const grow = useRef<{ start: number; duration: number } | null>(null);
+
+  useEffect(() => {
+    const g = group.current;
+    if (!g || !placement) return;
+    const r = placement.rotation;
+    const toQ = new THREE.Quaternion().setFromRotationMatrix(
+      new THREE.Matrix4().set(
+        r[0],
+        r[1],
+        r[2],
+        0,
+        r[3],
+        r[4],
+        r[5],
+        0,
+        r[6],
+        r[7],
+        r[8],
+        0,
+        0,
+        0,
+        0,
+        1,
+      ),
+    );
+    const toC = com
+      .clone()
+      .applyQuaternion(toQ)
+      .add(new THREE.Vector3(...placement.translation));
+    const duration = durationMs(tokens['--lw-dur-slow']) * 1.5;
+    const fromC = com.clone().applyQuaternion(g.quaternion).add(g.position);
+    const samePose = g.quaternion.angleTo(toQ) < 1e-3 && fromC.distanceTo(toC) < 1e-3;
+    if (placedFor.current !== positions || duration === 0 || samePose) {
+      // A new part, reduced motion, or nothing to move: no journey, just the pose.
+      placedFor.current = positions;
+      anim.current = null;
+      g.quaternion.copy(toQ);
+      g.position.copy(toC).sub(com.clone().applyQuaternion(toQ));
+      grow.current = {
+        start: performance.now(),
+        duration: durationMs(tokens['--lw-dur-base']) * 2,
+      };
+    } else {
+      anim.current = {
+        fromQ: g.quaternion.clone(),
+        toQ,
+        fromC,
+        toC,
+        start: performance.now(),
+        duration,
+      };
+      grow.current = {
+        start: performance.now() + duration,
+        duration: durationMs(tokens['--lw-dur-base']) * 2,
+      };
+    }
+    supportGroup.current?.scale.set(1, 1, grow.current.duration > 0 ? 0.001 : 1);
+    invalidate();
+  }, [placement, positions, com, tokens, invalidate]);
+
+  useFrame(() => {
+    const gr = grow.current;
+    const sg = supportGroup.current;
+    if (gr && sg) {
+      const e =
+        gr.duration > 0
+          ? Math.min(1, Math.max(0, (performance.now() - gr.start) / gr.duration))
+          : 1;
+      sg.scale.set(1, 1, Math.max(0.001, 1 - (1 - e) ** 3)); // ease out
+      if (e < 1) invalidate();
+      else grow.current = null;
+    }
+    const a = anim.current;
+    const g = group.current;
+    if (!a || !g) return;
+    const e = Math.min(1, (performance.now() - a.start) / a.duration);
+    const k = e < 0.5 ? 4 * e * e * e : 1 - (-2 * e + 2) ** 3 / 2; // ease in-out cubic
+    g.quaternion.slerpQuaternions(a.fromQ, a.toQ, k);
+    const c = new THREE.Vector3().lerpVectors(a.fromC, a.toC, k);
+    c.z += Math.sin(Math.PI * k) * diagonal * 0.18; // lift off the bed while turning
+    g.position.copy(c).sub(com.clone().applyQuaternion(g.quaternion));
+    if (e < 1) invalidate();
+    else anim.current = null;
+  });
+
+  const d = Math.max(diagonal, 10);
+  return (
+    <>
+      <CameraRig diagonal={d} />
+      <hemisphereLight intensity={1.1} />
+      <directionalLight position={[d, d * 2, d * 1.5]} intensity={2.2} />
+      <directionalLight position={[-d * 1.5, d, -d]} intensity={0.6} />
+      <Grid
+        position={[0, -0.02, 0]}
+        args={[256, 256]}
+        cellSize={10}
+        sectionSize={50}
+        cellThickness={0.6}
+        sectionThickness={1.1}
+        cellColor={tokens['--lw-bed-cell']}
+        sectionColor={tokens['--lw-bed-section']}
+        fadeDistance={d * 12}
+        fadeStrength={1.5}
+      />
+      <group rotation={[-Math.PI / 2, 0, 0]}>
+        <group ref={group} visible={placement !== null}>
+          <mesh geometry={geometry}>
+            <meshStandardMaterial vertexColors roughness={0.6} metalness={0.05} />
+          </mesh>
+        </group>
+        <group ref={supportGroup}>
+          {supports && supports.length > 0 && (
+            <Supports data={supports} cell={supportCell} color={tokens['--lw-support']} />
+          )}
+        </group>
+      </group>
+      <OrbitControls makeDefault target={[0, d * 0.25, 0]} />
+    </>
+  );
+}
+
+/** The support the engine measured: one thin box per grid column, instanced. */
+function Supports({ data, cell, color }: { data: Float32Array; cell: number; color: string }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const count = data.length / 4;
+  useLayoutEffect(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const matrix = new THREE.Matrix4();
+    const position = new THREE.Vector3();
+    const rotation = new THREE.Quaternion();
+    const size = new THREE.Vector3();
+    for (let k = 0; k < count; k++) {
+      const bottom = data[k * 4 + 2];
+      const top = data[k * 4 + 3];
+      position.set(data[k * 4], data[k * 4 + 1], (bottom + top) / 2);
+      size.set(cell, cell, Math.max(top - bottom, 1e-3));
+      m.setMatrixAt(k, matrix.compose(position, rotation, size));
+    }
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+  }, [data, cell, count]);
+  return (
+    <instancedMesh key={count} ref={mesh} args={[undefined, undefined, count]}>
+      <boxGeometry />
+      <meshStandardMaterial color={color} roughness={0.85} transparent opacity={0.85} />
+    </instancedMesh>
+  );
+}
+
+/** Frames the part when a new one is loaded. */
+function CameraRig({ diagonal }: { diagonal: number }) {
+  const camera = useThree((s) => s.camera);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const d = diagonal;
+    camera.position.set(d * 1.3, d * 1.05, d * 1.75);
+    camera.lookAt(0, d * 0.25, 0);
+    invalidate();
+  }, [camera, diagonal, invalidate]);
+  return null;
+}

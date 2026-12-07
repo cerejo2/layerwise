@@ -41,6 +41,17 @@ Contrast ratios checked with the WCAG formula (AA = 4.5:1 for text, 3:1 for UI c
 
 **Score heatmap** (orientation sphere, Phase 1 debug viewer → Phase 6 swarm): `--lw-heat-0..4` = `#1E3A8A → #0891B2 → #22C55E → #FACC15 → #F97316` (low → high). Never the only signal: the best candidate is also labelled.
 
+**3D view** (three.js reads these at runtime through `useCssVars`, so the scene follows the theme):
+
+| Token | Dark | Light | Use |
+| --- | --- | --- | --- |
+| `--lw-part` | `#CBD5E1` | `#94A3B8` | The part's plastic |
+| `--lw-overhang` | `#F97316` | `#C2410C` | Faces that need support (same hue as the accent: "this is the problem") |
+| `--lw-support` | `#0E7490` | `#22D3EE` | Support pillars the engine measured, drawn under the overhangs |
+| `--lw-bed-cell` / `--lw-bed-section` | `#1E293B` / `#475569` | `#CBD5E1` / `#94A3B8` | Print-bed grid, 10 mm / 50 mm |
+
+Overhang and support always come with a text legend in the view.
+
 ## Type
 
 | Role | Font | Notes |

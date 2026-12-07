@@ -5,11 +5,12 @@
     "skipToContent": "Saltar para o conteúdo"
   },
   "home": {
-    "eyebrow": "Fase 0 · fundações",
+    "eyebrow": "Fase 1 · o motor",
     "title": "Diz-lhe para que serve a peça.",
     "subtitle": "O Layerwise encontra a orientação, as definições e os cortes para lá chegar, e explica porquê.",
     "dropTitle": "Larga aqui um STL, 3MF ou OBJ",
-    "dropHint": "O motor de orientação chega na Fase 1.",
+    "dropHint": "Carregar ficheiros aqui chega com o ecrã principal. O motor já funciona:",
+    "tryEngine": "Experimentar o motor",
     "goalsLabel": "Qual é o objetivo principal?"
   },
   "goals": {
@@ -28,5 +29,90 @@
   "footer": {
     "privacy": "Privado por defeito: os teus ficheiros nunca saem deste browser.",
     "license": "Open source · MIT"
+  },
+  "debug": {
+    "eyebrow": "Fase 1 · vista de depuração",
+    "title": "Vista de depuração do motor",
+    "intro": "Experimenta uma peça de exemplo ou o teu STL e vê todas as orientações que o motor testou, como as pontuou e porque escolheu as três melhores.",
+    "back": "Voltar ao início",
+    "samples": "Peça",
+    "openFile": "Abrir STL…",
+    "fileHint": "O ficheiro é lido aqui, no browser. Nunca é enviado.",
+    "partInfo": "{{triangles}} triângulos · {{x}} × {{y}} × {{z}} mm",
+    "hasLoad": "Carga prevista: puxada para baixo (−Z).",
+    "inverted": "O ficheiro estava virado do avesso. Corrigido.",
+    "goal": "Objetivo",
+    "overhangAngle": "Limite de saliência",
+    "overhangHint": "Faces mais inclinadas do que isto em relação à vertical precisam de suporte.",
+    "loading": "A carregar…",
+    "searching": "A testar orientações: {{done}} de {{total}}",
+    "searched": "{{n}} orientações testadas em {{ms}} ms.",
+    "error": "Não foi possível ler esse ficheiro. É um STL válido?",
+    "viewLabel": "Peça e orientações",
+    "canvasLabel": "Vista 3D da peça na mesa de impressão. As faces que precisam de suporte estão destacadas.",
+    "overhangLegend": "Precisa de suporte",
+    "supportLegend": "Suporte que precisaria",
+    "scoreMap": "Todas as orientações testadas",
+    "scoreMapLabel": "Mapa de pontuação de {{n}} orientações",
+    "scoreMapHint": "Cada ponto é uma posição, colocada conforme para onde aponta o topo da peça. Clica num para o ver.",
+    "legendWorse": "Pior",
+    "legendBetter": "Melhor",
+    "options": "Melhores escolhas para «{{goal}}»",
+    "option": "Opção {{n}}",
+    "best": "Melhor",
+    "baseline": "Como foi carregada",
+    "empty": "Escolhe uma peça para começar.",
+    "selected": "Posição selecionada",
+    "score": "Pontuação (menor é melhor)",
+    "sources": "Encontrada por"
+  },
+  "samples": {
+    "tbar": "Barra em T",
+    "hook": "Gancho de parede",
+    "bracket": "Esquadro em L",
+    "bridge": "Ponte",
+    "rod": "Varão"
+  },
+  "pose": {
+    "same": "Como foi carregada",
+    "upsideDown": "Virada ao contrário",
+    "onSide": "Deitada de lado",
+    "tilted": "Inclinada {{deg}}°"
+  },
+  "metrics": {
+    "supportVolume": "Suporte",
+    "overhangArea": "Saliências",
+    "buildHeight": "Altura",
+    "contactArea": "Contacto com a mesa",
+    "stairStep": "Degraus",
+    "tippingRisk": "Risco de tombar",
+    "loadAcrossLayers": "Carga entre camadas",
+    "cosmeticExposure": "Marcas em faces visíveis"
+  },
+  "sources": {
+    "original": "posição original",
+    "axis": "eixo",
+    "flat-face": "face plana",
+    "principal": "eixo principal",
+    "sphere": "amostragem da esfera",
+    "refined": "refinamento"
+  },
+  "reasons": {
+    "alreadyBest": "A posição em que a carregaste já é a melhor para este objetivo.",
+    "asUploaded": "A posição em que a carregaste, para comparar.",
+    "supportsRemoved": "Não precisa de suportes.",
+    "supportsReduced": "Menos {{pct}}% de material de suporte.",
+    "supportsTradeoff": "Precisa de cerca de {{cm3}} cm³ de suporte: é o preço deste objetivo.",
+    "heightReduced": "{{pct}}% mais baixa: menos camadas, impressão mais rápida.",
+    "layersAlongLoad": "As camadas seguem a direção da carga, por isso a força puxa ao longo delas em vez de as separar.",
+    "layersAlongLength": "As camadas seguem o comprimento da peça, onde as peças costumam ser mais solicitadas.",
+    "largestFlatFaceOnBed": "A maior face plana fica assente na mesa.",
+    "moreBedContact": "{{cm2}} cm² de contacto plano com a mesa, por isso não sai do sítio.",
+    "fewerSupportMarks": "Menos {{pct}}% de marcas de suporte na superfície.",
+    "smootherSlopes": "Menos {{pct}}% de degraus visíveis nas rampas suaves.",
+    "steadier": "Mais baixa e mais larga, por isso abana e tomba menos.",
+    "unstableBase": "Assenta numa aresta ou num ponto: precisa de brim ou suportes para não se mexer.",
+    "bestTradeoff": "O melhor equilíbrio geral para este objetivo.",
+    "similarScore": "Outra forma de a imprimir, se as anteriores não servirem."
   }
 }

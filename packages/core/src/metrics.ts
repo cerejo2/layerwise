@@ -202,7 +202,13 @@ function growEntries(s: Scratch): void {
  * column, every overhang that needs support gets a pillar down to the surface below it (or the
  * bed). Only columns under an overhang are stored.
  */
-function supportVolume(a: Analysis, p: Projection, opts: EvaluateOptions, s: Scratch): number {
+function supportVolume(
+  a: Analysis,
+  p: Projection,
+  opts: EvaluateOptions,
+  s: Scratch,
+  pillars?: number[],
+): { volume: number; cell: number } {
   const T = a.triangles;
   let anyNeeds = false;
   for (let t = 0; t < T; t++) {
@@ -211,12 +217,12 @@ function supportVolume(a: Analysis, p: Projection, opts: EvaluateOptions, s: Scr
       break;
     }
   }
-  if (!anyNeeds) return 0;
+  if (!anyNeeds) return { volume: 0, cell: 0 };
 
   const du = p.umax - p.umin;
   const dv = p.vmax - p.vmin;
   const cell = Math.max(du, dv) / (opts.gridResolution ?? DEFAULT_GRID);
-  if (!(cell > 0)) return 0;
+  if (!(cell > 0)) return { volume: 0, cell: 0 };
   const nu = Math.max(1, Math.ceil(du / cell));
   const nvCols = Math.max(1, Math.ceil(dv / cell));
   const cols = nu * nvCols;
@@ -293,7 +299,7 @@ function supportVolume(a: Analysis, p: Projection, opts: EvaluateOptions, s: Scr
   };
 
   for (let t = 0; t < T; t++) if (s.kind[t] === Kind.NeedsSupport) raster(t, 0);
-  if (iHi < 0) return 0;
+  if (iHi < 0) return { volume: 0, cell };
   for (let t = 0; t < T; t++) if (s.kind[t] !== Kind.Skip) raster(t, 1);
 
   let total = 0;
@@ -333,12 +339,20 @@ function supportVolume(a: Analysis, p: Projection, opts: EvaluateOptions, s: Scr
       let below = 0; // the bed
       for (let m = 0; m < n; m++) {
         const h = s.sortH[m];
-        if (s.sortKind[m] === Kind.NeedsSupport && h > below) total += h - below;
+        if (s.sortKind[m] === Kind.NeedsSupport && h > below) {
+          total += h - below;
+          pillars?.push(
+            p.umin + (i + 0.5 + JITTER_U) * cell,
+            p.vmin + (j + 0.5 + JITTER_V) * cell,
+            below,
+            h,
+          );
+        }
         below = h;
       }
     }
   }
-  return total * cell * cell;
+  return { volume: total * cell * cell, cell };
 }
 
 /** Convex hull (monotone chain) of 2D points packed as [u0, v0, u1, v1, ...]. CCW. */
@@ -470,7 +484,7 @@ export function evaluate(
     }
   }
   return {
-    supportVolume: supportVolume(a, p, opts, scratch),
+    supportVolume: supportVolume(a, p, opts, scratch).volume,
     overhangArea,
     buildHeight: p.wmax - p.wmin,
     contactArea,
@@ -479,4 +493,37 @@ export function evaluate(
     loadAcrossLayers: loadAcrossLayers(a, p.up, opts.loads),
     cosmeticExposure,
   };
+}
+
+/** The support the engine measured, as vertical pillars (one per grid column and overhang). */
+export interface SupportPillars {
+  /** Side of each square pillar, mm. */
+  cell: number;
+  /** Per pillar: base point (x, y, z) in the part's own frame, then its height. */
+  data: Float64Array;
+  /** Direction the pillars rise along, in the part's own frame (= −down). */
+  up: Vec3;
+}
+
+export function supportPillars(
+  a: Analysis,
+  down: Vec3,
+  opts: EvaluateOptions = {},
+  scratch: Scratch = createScratch(),
+): SupportPillars {
+  const p = projectAndClassify(a, down, opts, scratch);
+  const raw: number[] = [];
+  const { cell } = supportVolume(a, p, opts, scratch, raw);
+  const n = raw.length / 4;
+  const data = new Float64Array(n * 4);
+  for (let k = 0; k < n; k++) {
+    const u = raw[k * 4];
+    const v = raw[k * 4 + 1];
+    const bottom = raw[k * 4 + 2] + p.wmin; // back from "height above the bed" to the part frame
+    data[k * 4] = u * p.e1[0] + v * p.e2[0] + bottom * p.up[0];
+    data[k * 4 + 1] = u * p.e1[1] + v * p.e2[1] + bottom * p.up[1];
+    data[k * 4 + 2] = u * p.e1[2] + v * p.e2[2] + bottom * p.up[2];
+    data[k * 4 + 3] = raw[k * 4 + 3] - raw[k * 4 + 2];
+  }
+  return { cell, data, up: p.up };
 }

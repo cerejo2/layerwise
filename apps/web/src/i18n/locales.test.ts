@@ -1,4 +1,11 @@
-import { GOALS } from '@layerwise/core';
+import {
+  CANDIDATE_SOURCES,
+  GOALS,
+  METRIC_KEYS,
+  POSE_KINDS,
+  REASON_CODES,
+  SAMPLE_PARTS,
+} from '@layerwise/core';
 import { describe, expect, it } from 'vitest';
 import en from './locales/en.json';
 import pt from './locales/pt.json';
@@ -27,6 +34,30 @@ describe('locales', () => {
     for (const goal of GOALS) {
       expect(en.goals[goal]).toBeTruthy();
       expect(pt.goals[goal]).toBeTruthy();
+    }
+  });
+
+  // The engine speaks in codes; every code it can emit must have words in the app.
+  it('every engine code has a translation', () => {
+    const groups: [string, readonly string[]][] = [
+      ['reasons', REASON_CODES],
+      ['pose', POSE_KINDS],
+      ['metrics', METRIC_KEYS],
+      ['sources', CANDIDATE_SOURCES],
+      ['samples', SAMPLE_PARTS.map((s) => s.id)],
+    ];
+    const all = new Set(keys(en));
+    for (const [group, codes] of groups) {
+      for (const code of codes) expect(all.has(`${group}.${code}`), `${group}.${code}`).toBe(true);
+    }
+  });
+
+  it('reasons use only the parameters the engine sends', () => {
+    // supportsReduced → {{pct}}, supportsTradeoff → {{cm3}}, moreBedContact → {{cm2}}, ...
+    const vars = (s: string) => [...s.matchAll(/{{(\w+)}}/g)].map((m) => m[1]).sort();
+    for (const code of REASON_CODES) {
+      expect(vars(pt.reasons[code]), code).toEqual(vars(en.reasons[code]));
+      for (const v of vars(en.reasons[code])) expect(['pct', 'cm2', 'cm3'], code).toContain(v);
     }
   });
 });

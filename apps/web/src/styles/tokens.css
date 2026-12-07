@@ -39,6 +39,13 @@
   --lw-heat-3: #facc15;
   --lw-heat-4: #f97316;
 
+  /* 3D view: three.js reads these at runtime */
+  --lw-part: #cbd5e1; /* the part's plastic */
+  --lw-overhang: #f97316; /* faces that need support */
+  --lw-support: #0e7490; /* support the engine measured, under the overhangs */
+  --lw-bed-cell: #1e293b; /* print-bed grid, 10 mm */
+  --lw-bed-section: #475569; /* print-bed grid, 50 mm */
+
   /* Light emission (glows, used sparingly) */
   --lw-glow-accent: 0 0 0 1px rgb(249 115 22 / 0.35), 0 8px 32px -8px rgb(249 115 22 / 0.45);
   --lw-shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px -12px rgb(0 0 0 / 0.6);
@@ -67,6 +74,12 @@
   --lw-danger: #b91c1c;
   --lw-on-danger: #ffffff;
   --lw-ring: #0f172a;
+
+  --lw-part: #94a3b8;
+  --lw-overhang: #c2410c;
+  --lw-support: #22d3ee;
+  --lw-bed-cell: #cbd5e1;
+  --lw-bed-section: #94a3b8;
 
   --lw-glow-accent: 0 0 0 1px rgb(194 65 12 / 0.3), 0 8px 24px -10px rgb(194 65 12 / 0.35);
   --lw-shadow-panel: 0 1px 2px 0 rgb(15 23 42 / 0.06), 0 12px 32px -16px rgb(15 23 42 / 0.18);

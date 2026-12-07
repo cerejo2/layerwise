@@ -2,8 +2,15 @@
 import { BED_DOWN, DEG, dot, fibonacciSphere, normalize, ringAround, type Vec3 } from './math';
 import type { Analysis } from './mesh';
 
-export type CandidateSource =
-  'original' | 'axis' | 'flat-face' | 'principal' | 'sphere' | 'refined';
+export const CANDIDATE_SOURCES = [
+  'original',
+  'axis',
+  'flat-face',
+  'principal',
+  'sphere',
+  'refined',
+] as const;
+export type CandidateSource = (typeof CANDIDATE_SOURCES)[number];
 
 export interface Candidate {
   down: Vec3;

@@ -19,6 +19,8 @@
   --color-danger: var(--lw-danger);
   --color-on-danger: var(--lw-on-danger);
   --color-ring: var(--lw-ring);
+  --color-overhang: var(--lw-overhang);
+  --color-support: var(--lw-support);
 
   --shadow-glow: var(--lw-glow-accent);
   --shadow-panel: var(--lw-shadow-panel);

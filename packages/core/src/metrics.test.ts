@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { analyse } from './mesh';
-import { evaluate, overhangMask } from './metrics';
+import { evaluate, overhangMask, supportPillars } from './metrics';
 import { box, extrudeProfile, T_PROFILE } from './samples';
 
 const UPRIGHT = [0, 0, -1] as const; // as modelled: -Z on the bed
@@ -95,5 +95,25 @@ describe('evaluate: cosmetic faces', () => {
     const all = new Uint8Array(a.triangles).fill(1);
     expect(evaluate(a, UPRIGHT, { cosmeticMask: all }).cosmeticExposure).toBeCloseTo(200);
     expect(evaluate(a, FLIPPED, { cosmeticMask: all }).cosmeticExposure).toBe(0);
+  });
+});
+
+describe('supportPillars', () => {
+  it('draws exactly the support that was measured', () => {
+    const a = analyse(extrudeProfile(T_PROFILE, 10));
+    const { cell, data, up } = supportPillars(a, UPRIGHT);
+    let volume = 0;
+    for (let k = 0; k < data.length / 4; k++) {
+      volume += data[k * 4 + 3]! * cell * cell;
+      expect(data[k * 4 + 2]).toBeCloseTo(0); // upright, every pillar starts on the bed (z = 0)
+      expect(data[k * 4 + 3]).toBeCloseTo(20); // and reaches the wing's underside
+    }
+    expect(volume).toBeCloseTo(evaluate(a, UPRIGHT).supportVolume, 6);
+    expect(up).toEqual([-0, -0, 1]);
+  });
+
+  it('draws nothing when nothing needs support', () => {
+    const a = analyse(extrudeProfile(T_PROFILE, 10));
+    expect(supportPillars(a, FLIPPED).data).toHaveLength(0);
   });
 });

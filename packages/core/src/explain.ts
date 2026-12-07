@@ -7,7 +7,8 @@ import { angleDeg, type Vec3 } from './math';
 import type { Analysis } from './mesh';
 import { MAX_TIPPING, type EvaluateOptions, type Metrics } from './metrics';
 
-export type PoseKind = 'same' | 'upsideDown' | 'onSide' | 'tilted';
+export const POSE_KINDS = ['same', 'upsideDown', 'onSide', 'tilted'] as const;
+export type PoseKind = (typeof POSE_KINDS)[number];
 
 export interface PoseDescription {
   kind: PoseKind;
@@ -29,23 +30,26 @@ export function describePose(down: Vec3, baselineDown: Vec3): PoseDescription {
   return { kind, angleDeg: angle };
 }
 
-export type ReasonCode =
-  | 'alreadyBest'
-  | 'asUploaded'
-  | 'supportsRemoved'
-  | 'supportsReduced'
-  | 'supportsTradeoff'
-  | 'heightReduced'
-  | 'layersAlongLoad'
-  | 'layersAlongLength'
-  | 'largestFlatFaceOnBed'
-  | 'moreBedContact'
-  | 'fewerSupportMarks'
-  | 'smootherSlopes'
-  | 'steadier'
-  | 'unstableBase'
-  | 'bestTradeoff'
-  | 'similarScore';
+/** Every reason the engine can give. The app must translate each one (locales test). */
+export const REASON_CODES = [
+  'alreadyBest',
+  'asUploaded',
+  'supportsRemoved',
+  'supportsReduced',
+  'supportsTradeoff',
+  'heightReduced',
+  'layersAlongLoad',
+  'layersAlongLength',
+  'largestFlatFaceOnBed',
+  'moreBedContact',
+  'fewerSupportMarks',
+  'smootherSlopes',
+  'steadier',
+  'unstableBase',
+  'bestTradeoff',
+  'similarScore',
+] as const;
+export type ReasonCode = (typeof REASON_CODES)[number];
 
 export interface Reason {
   code: ReasonCode;

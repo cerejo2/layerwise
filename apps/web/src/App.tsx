@@ -1,37 +1,57 @@
 import { GOALS } from '@layerwise/core';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LogoMark } from './components/Logo';
-import { SettingsBar } from './components/SettingsBar';
+import { AppHeader, SkipLink } from './components/AppHeader';
+
+// three.js and the engine worker only load when the debug view is opened.
+const DebugPage = lazy(() => import('./debug/DebugPage'));
+
+function useHash(): string {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  return hash;
+}
+
+export function App() {
+  const hash = useHash();
+  if (hash === '#debug') {
+    return (
+      <Suspense fallback={<PageLoading />}>
+        <DebugPage />
+      </Suspense>
+    );
+  }
+  return <Home />;
+}
+
+function PageLoading() {
+  const { t } = useTranslation();
+  return (
+    <p role="status" className="grid min-h-dvh place-items-center text-sm text-fg-muted">
+      {t('debug.loading')}
+    </p>
+  );
+}
 
 /**
  * Phase 0 shell: proves tokens, i18n and the core package are wired.
  * Real screens (Showroom, Ask, Compare, Export) come after the 1b design gate.
  */
-export function App() {
+function Home() {
   const { t } = useTranslation();
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
-      >
-        {t('app.skipToContent')}
-      </a>
-
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <LogoMark />
-          <div className="leading-tight">
-            <p className="text-base font-semibold tracking-tight">{t('app.name')}</p>
-            <p className="text-xs text-fg-muted">{t('app.tagline')}</p>
-          </div>
-        </div>
-        <SettingsBar />
-      </header>
+      <SkipLink />
+      <AppHeader />
 
       <main
         id="main"
+        tabIndex={-1}
         className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-10 sm:px-6 lg:py-16"
       >
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
@@ -51,6 +71,12 @@ export function App() {
             {t('home.dropTitle')}
           </h2>
           <p className="mt-2 text-sm text-fg-muted">{t('home.dropHint')}</p>
+          <a
+            href="#debug"
+            className="mt-6 inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-on-accent shadow-glow transition-transform duration-150 ease-out hover:-translate-y-0.5"
+          >
+            {t('home.tryEngine')}
+          </a>
         </section>
 
         <section aria-labelledby="goals-title" className="mt-10">
