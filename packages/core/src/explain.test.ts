@@ -16,6 +16,7 @@ const base: Metrics = {
   cosmeticExposure: 0,
   footprintSpan: 28.3,
   flatTopArea: 0,
+  skinArea: 400,
   bedLong: 20,
   bedShort: 20,
 };

@@ -479,6 +479,13 @@
       "uvPoor": "O {{material}} desbota e fica quebradiço ao sol",
       "brittle": "O {{material}} é rígido: pode partir onde a peça dobra",
       "cosmeticOnSupports": "{{cm2}} cm² das faces que marcaste ficam sobre suportes"
+    },
+    "estimate": {
+      "grams": "Filamento",
+      "time": "Tempo",
+      "cost": "Custo",
+      "note": "É uma estimativa minha a partir destas definições, não de um slicer, por isso dou um intervalo",
+      "price": "Preço do {{material}}"
     }
   }
 }

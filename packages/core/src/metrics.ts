@@ -47,6 +47,12 @@ export interface Metrics {
   /** mm² of flat surface facing straight up (within 0.5°): where ironing helps. Not ranked. */
   flatTopArea: number;
   /**
+   * mm²: up-facing surface seen from above (each face times its cosine to vertical). For a
+   * closed part the bottoms see as much, so this sizes the solid top and bottom layers in the
+   * filament estimate. Not ranked.
+   */
+  skinArea: number;
+  /**
    * mm: the smallest rectangle around the part's shadow on the bed, long side and short side.
    * It may sit at any angle; bed.ts decides whether it fits the printer. Not ranked.
    */
@@ -575,6 +581,7 @@ export function evaluate(
   let stairStep = 0;
   let cosmeticExposure = 0;
   let flatTopArea = 0;
+  let skinArea = 0;
   const proj = scratch.proj;
   let fu0 = Infinity;
   let fu1 = -Infinity;
@@ -596,6 +603,7 @@ export function evaluate(
       if (cosmetic && cosmetic[t]) cosmeticExposure += area;
     } else if (k === Kind.Up) {
       const f = N[t * 3] * p.up[0] + N[t * 3 + 1] * p.up[1] + N[t * 3 + 2] * p.up[2];
+      skinArea += area * f;
       if (f >= cosStairMin) flatTopArea += area;
       if (f > cosStairMax && f < cosStairMin) {
         const tilt = Math.acos(Math.min(1, f)) / DEG;
@@ -615,6 +623,7 @@ export function evaluate(
     cosmeticExposure,
     footprintSpan: fu1 >= fu0 ? Math.hypot(fu1 - fu0, fv1 - fv0) : a.diagonal,
     flatTopArea,
+    skinArea,
     bedLong,
     bedShort,
   };

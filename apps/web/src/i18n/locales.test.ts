@@ -107,6 +107,7 @@ describe('locales', () => {
       cosmeticExposure: 0,
       footprintSpan: 28,
       flatTopArea: 400,
+      skinArea: 400,
       bedLong: 20,
       bedShort: 20,
     };

@@ -479,6 +479,13 @@
       "uvPoor": "{{material}} fades and turns brittle in the sun",
       "brittle": "{{material}} is stiff: it may snap where the part bends",
       "cosmeticOnSupports": "{{cm2}} cm² of the faces you marked sit on supports"
+    },
+    "estimate": {
+      "grams": "Filament",
+      "time": "Time",
+      "cost": "Cost",
+      "note": "My estimate from these settings, not a slicer's, so I give a range",
+      "price": "{{material}} price"
     }
   }
 }

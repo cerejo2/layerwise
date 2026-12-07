@@ -25,6 +25,7 @@ const cube: Metrics = {
   cosmeticExposure: 0,
   footprintSpan: 28.3,
   flatTopArea: 400,
+  skinArea: 400,
   bedLong: 20,
   bedShort: 20,
 };

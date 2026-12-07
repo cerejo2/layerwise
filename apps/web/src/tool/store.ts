@@ -19,6 +19,7 @@ import {
   DEFAULT_PRINTER,
   chooseMaterial,
   overhangDegFor,
+  parsePrices,
   parsePrinter,
   type MaterialChoice,
   type Printer,
@@ -44,6 +45,16 @@ function loadPrinter(): Printer {
     return parsePrinter(JSON.parse(localStorage.getItem(PRINTER_KEY) ?? 'null'));
   } catch {
     return DEFAULT_PRINTER;
+  }
+}
+
+const PRICES_KEY = 'layerwise.prices';
+
+function loadPrices(): Record<MaterialId, number> {
+  try {
+    return parsePrices(JSON.parse(localStorage.getItem(PRICES_KEY) ?? 'null'));
+  } catch {
+    return parsePrices(null);
   }
 }
 
@@ -115,6 +126,8 @@ export interface ToolState extends Answers {
   settings: AISettings;
   /** Kept across parts and visits (localStorage). */
   printer: Printer;
+  /** € per kg of each filament, for the cost estimate. Kept like the printer. */
+  prices: Record<MaterialId, number>;
   search: SearchSummary | null;
   /** The material the last search ran with (its overhang limit and weights). */
   searchMaterial: MaterialId;
@@ -136,6 +149,7 @@ const initial: ToolState = {
   ai: { kind: 'idle' },
   settings: loadAISettings(),
   printer: loadPrinter(),
+  prices: loadPrices(),
   search: null,
   searchMaterial: 'PLA',
   ranking: null,
@@ -267,6 +281,16 @@ export function setPrinter(patch: Partial<Printer>): void {
     // Private mode or storage full: it still works for this visit.
   }
   set({ printer });
+}
+
+export function setPrice(material: MaterialId, perKg: number): void {
+  const prices = { ...get().prices, [material]: perKg };
+  try {
+    localStorage.setItem(PRICES_KEY, JSON.stringify(prices));
+  } catch {
+    // Same as the printer: it still works for this visit.
+  }
+  set({ prices });
 }
 
 // --- AI ----------------------------------------------------------------------------------------

@@ -46,6 +46,8 @@ export interface PartSummary {
   triangles: number;
   size: Vec3;
   volume: number;
+  /** mm², for the filament estimate. */
+  surfaceArea: number;
   centerOfMass: Vec3;
   diagonal: number;
   invertedWinding: boolean;
@@ -133,6 +135,7 @@ function load(
       triangles: analysis.triangles,
       size: analysis.size,
       volume: analysis.volume,
+      surfaceArea: analysis.surfaceArea,
       centerOfMass: analysis.centerOfMass,
       diagonal: analysis.diagonal,
       invertedWinding: insideOut,

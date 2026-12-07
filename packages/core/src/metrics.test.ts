@@ -41,6 +41,14 @@ describe('evaluate: boxes', () => {
     expect(evaluate(a, [Math.SQRT1_2, 0, -Math.SQRT1_2]).flatTopArea).toBe(0);
   });
 
+  it('skin area is the top surfaces seen from above (for the filament estimate)', () => {
+    expect(evaluate(a, UPRIGHT).skinArea).toBeCloseTo(200);
+    expect(evaluate(a, [-1, 0, 0]).skinArea).toBeCloseTo(600);
+    // Tilted 45°: the top and one side both face up at 45°, so each shows cos 45° of itself.
+    const tilted = evaluate(a, [Math.SQRT1_2, 0, -Math.SQRT1_2]);
+    expect(tilted.skinArea).toBeCloseTo((200 + 600) * Math.SQRT1_2, 6);
+  });
+
   it('a tall thin part standing up is a tipping risk', () => {
     const rod = analyse(box(10, 10, 80));
     const standing = evaluate(rod, UPRIGHT);

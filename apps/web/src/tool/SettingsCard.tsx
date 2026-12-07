@@ -1,20 +1,26 @@
 /**
  * The slicer settings I'd start from for the option on the bed (WORKFLOW §2.6), each with its
- * reason, then what to sort out before printing. Recomputed on the main thread: it's a handful
- * of rules over the pose's metrics.
+ * reason, then what to sort out before printing. Above them, what the print takes (§2.8):
+ * always a range, never one number. Recomputed on the main thread: it's a handful of rules
+ * over the pose's metrics.
  */
 import {
+  PRICE_MAX,
   blocks,
+  estimatePrint,
   isMaterialId,
+  parsePrice,
   recommendSettings,
+  type Estimate,
+  type MaterialId,
   type NoteParams,
   type Setting,
 } from '@layerwise/materials';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Readout, panel } from '../components/ui';
 import { useMaterialText } from './materialText';
-import { useTool } from './store';
+import { setPrice, useTool } from './store';
 
 export function SettingsCard() {
   const { t, i18n } = useTranslation();
@@ -25,6 +31,8 @@ export function SettingsCard() {
   const environment = useTool((s) => s.environment);
   const metrics = useTool((s) => s.search?.evaluations[s.selected]?.metrics);
   const partVolume = useTool((s) => s.part?.volume);
+  const surfaceArea = useTool((s) => s.part?.surfaceArea);
+  const pricePerKg = useTool((s) => s.prices[s.searchMaterial]);
 
   const advice = useMemo(
     () =>
@@ -32,6 +40,21 @@ export function SettingsCard() {
         ? recommendSettings({ goal, material, printer, environment, metrics, partVolume })
         : null,
     [goal, material, printer, environment, metrics, partVolume],
+  );
+  const estimate = useMemo(
+    () =>
+      advice && metrics && partVolume !== undefined && surfaceArea !== undefined
+        ? estimatePrint({
+            volume: partVolume,
+            surfaceArea,
+            metrics,
+            advice,
+            material,
+            printer,
+            pricePerKg,
+          })
+        : null,
+    [advice, metrics, partVolume, surfaceArea, material, printer, pricePerKg],
   );
 
   const lang = i18n.resolvedLanguage ?? 'en';
@@ -84,6 +107,8 @@ export function SettingsCard() {
       </h2>
       <p className="mt-1 text-xs text-fg-muted text-pretty">{t('print.intro')}</p>
 
+      {estimate && <EstimateBlock estimate={estimate} material={material} />}
+
       <dl className="mt-3 divide-y divide-border border-y border-border">
         {advice.settings.map((s) => (
           <div key={s.key} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-3">
@@ -123,4 +148,85 @@ export function SettingsCard() {
 
 function SettingValue({ shown }: { shown: { value: string; unit: string } | string }) {
   return typeof shown === 'string' ? shown : <Readout {...shown} />;
+}
+
+/** The three figures, the honest note under them, and the price they use. */
+function EstimateBlock({ estimate, material }: { estimate: Estimate; material: MaterialId }) {
+  const { t, i18n } = useTranslation();
+  const text = useMaterialText();
+  const lang = i18n.resolvedLanguage ?? 'en';
+  const shown = useMemo(() => {
+    const whole = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
+    const one = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const two = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const range = (f: Intl.NumberFormat, [lo, hi]: [number, number]) =>
+      `${f.format(lo)}–${f.format(hi)}`;
+    const [, gramsHi] = estimate.grams;
+    const [, minutesHi] = estimate.minutes;
+    return [
+      {
+        key: 'grams',
+        value: range(gramsHi < 10 ? one : whole, estimate.grams),
+        unit: 'g',
+      },
+      minutesHi < 90
+        ? { key: 'time', value: range(whole, estimate.minutes), unit: 'min' }
+        : {
+            key: 'time',
+            value: range(one, [estimate.minutes[0] / 60, minutesHi / 60]),
+            unit: 'h',
+          },
+      { key: 'cost', value: range(two, estimate.cost), unit: '€' },
+    ];
+  }, [estimate, lang]);
+
+  return (
+    <div className="mt-4">
+      <dl className="grid grid-cols-3 gap-3">
+        {shown.map((s) => (
+          <div key={s.key} className="flex flex-col gap-1">
+            <dt className="text-xs text-fg-muted">{t(`print.estimate.${s.key}`)}</dt>
+            <dd className="text-sm">
+              <Readout value={s.value} unit={s.unit} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 text-xs text-fg-muted text-pretty">{t('print.estimate.note')}</p>
+      <PriceField key={material} material={material} name={text.name(material)} />
+    </div>
+  );
+}
+
+/** € per kg of the filament in use. Saved as soon as it reads as a price. */
+function PriceField({ material, name }: { material: MaterialId; name: string }) {
+  const { t } = useTranslation();
+  const value = useTool((s) => s.prices[material]);
+  const [draft, setDraft] = useState(String(value));
+  const valid = parsePrice(draft) !== null;
+  return (
+    <label className="mt-3 flex items-center justify-between gap-3 text-xs text-fg-muted">
+      {t('print.estimate.price', { material: name })}
+      <span className="flex items-center gap-2">
+        <input
+          type="number"
+          inputMode="decimal"
+          min={0.5}
+          max={PRICE_MAX - 1}
+          step={0.5}
+          value={draft}
+          aria-invalid={!valid}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            const perKg = parsePrice(e.target.value);
+            if (perKg !== null) setPrice(material, perKg);
+          }}
+          className={`tabular h-11 w-24 rounded-md border bg-surface px-3 text-right text-sm text-fg transition-colors duration-150 hover:bg-surface-2 ${
+            valid ? 'border-border-strong' : 'border-danger'
+          }`}
+        />
+        <span className="text-fg-subtle">€/kg</span>
+      </span>
+    </label>
+  );
 }
