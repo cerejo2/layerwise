@@ -6,11 +6,15 @@ Goal-driven 3D-print assistant that runs entirely in the browser. The plan is [d
 
 ```
 apps/web/        Vite + React app (and later the landing page)
+  src/tool/      the questions screen (#ask): store, 3D picking, AI card and dialogs
+  src/debug/     the engine's debug view (#debug)
 packages/core/   the engine: pure TypeScript, no DOM
+packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
+scripts/         Node scripts: benchmark, ai-live, the software view renderer
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
 ```
 
-More packages (`materials`, `ai`, `export`, `farm`) are created in the phase that needs them, not before.
+More packages (`materials`, `export`, `farm`) are created in the phase that needs them, not before.
 
 ## Commands
 
@@ -24,6 +28,8 @@ pnpm format         # Prettier (Markdown is excluded on purpose)
 pnpm build          # typecheck + production build
 pnpm bench          # simulated benchmark + 1b check → docs/benchmark.md, docs/validation-simulated.md
                     # (--stl <dir> also writes the 20 test parts as STL)
+pnpm ai:live        # live Phase 2 check against Claude → docs/validation-ai.md
+                    # billed to the caller: only run it when the owner says so
 ```
 
 CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and build. Keep it green.
@@ -39,7 +45,8 @@ CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and bui
 - **Motion rules (WORKFLOW §5):** in the tool, every animation explains the part or the engine; one WebGL context in the tool; every animation has a reduced-motion still; GSAP/React Bits lazy-loaded; Lenis only on the landing page.
 - **Design gate:** before Phase 1b passes, design work means tokens and copy only. Skills per phase are in WORKFLOW §5.5; every UI phase ends with an `/unslop:unslop` check.
 - **Simulated is labelled simulated.** The benchmark opponent is a Tweaker-style auto-orient written here, not OrcaSlicer, and the 1b check is Tsai-Hill on paper. Never present those numbers as real runs or prints.
-- **Privacy:** user meshes never leave the browser unless the user picks a cloud AI provider.
+- **Privacy:** user meshes never leave the browser unless the user picks a cloud AI provider. Even then only the seven rendered views and the geometry summary go, after the consent dialog.
+- **AI providers load on demand.** `@layerwise/ai`'s index must not import a provider or zod statically: the SDKs only reach the browser when the user picks that provider (`load.ts`).
 
 ## Versions and gotchas
 

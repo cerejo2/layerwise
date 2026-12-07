@@ -216,11 +216,17 @@ One interface, `AIProvider.recognise(views, geometry) → PartInsight`, so addin
 ### 3.3 Contract
 
 ```jsonc
-// PartInsight (validated with zod; anything invalid → ignored + manual questions)
+// What the model returns (packages/ai/src/schema.ts). Read field by field: anything invalid is
+// dropped and asked by hand. Vectors are objects because structured outputs have no tuples.
 {
   "object": "wall shelf bracket",
   "confidence": 0.82,
-  "loads": [{ "direction": [0, 0, -1], "applied_at": "top face", "type": "bending" }],
+  "loads": [{
+    "direction": { "x": 0, "y": 0, "z": -1 },   // part frame: +Z up, front faces −Y
+    "applied_at": { "x": 0.5, "y": 0.5, "z": 1 }, // bounding-box fractions
+    "where": "top of the arm, under the shelf",
+    "type": "bending"
+  }],
   "cosmetic_faces": ["front"],
   "functional_features": ["2 screw holes, horizontal"],
   "environment_guess": "indoors",
@@ -232,9 +238,11 @@ One interface, `AIProvider.recognise(views, geometry) → PartInsight`, so addin
 
 ### 3.4 Guardrails
 
-- Below a confidence threshold → ask, don't assume.
-- Directions are snapped to the nearest mesh face, and the user sees the arrow and confirms.
-- No mesh upload to the cloud unless the user opted in; Ollama mode sends nothing out.
+- Below 0.6 confidence → ask, don't assume: nothing is filled in, the guess is shown, and the user can still take it. With Claude in auto mode, Haiku answers first and Opus is asked when Haiku is unsure.
+- Loads land on a real face: the one nearest the model's `applied_at` that the force pushes into. Directions within 20° of that face's normal or an axis snap onto it. The user sees the arrow and can flip, turn or remove it.
+- Everything the AI fills in is marked "suggested" until the user touches it, and one button takes it all back.
+- What leaves the browser: seven 512 px views (six sides and a three-quarter view) and a few numbers (size, volume, area, triangle count, centre of mass, largest flat faces). Never the file, its name or the mesh. A dialog lists this before the first request to each cloud provider. Ollama sends nothing out.
+- Keys stay in the browser: in the tab's session unless the user ticks "remember on this device", and only ever sent to their own provider.
 
 ---
 
@@ -389,6 +397,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 |-------|-------|------------------------------|
 | 0 | ✅ Built: monorepo, tokens, EN/PT, CI. Public at [cerejo2/layerwise](https://github.com/cerejo2/layerwise) since 2026-12-07, CI green | Reference laptop not chosen |
 | 1 | 🟡 Engine v0, repair, STL/OBJ/3MF, 20 test parts and the debug viewer built and tested (101 tests). Benchmark and 1b **simulated** (below) | Run the 20 parts through real OrcaSlicer; the 1b prints at NERD; the 500k-triangle timing on the reference laptop |
+| 2 | 🟡 Questions screen (`#ask`), face picking, Claude/Gemini/Ollama adapters, built and tested (152 tests). Done-when check passes with **simulated** answers (below) | `pnpm ai:live`: the same check against the real model, written to `docs/validation-ai.md` |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
 
@@ -410,6 +419,20 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 - [docs/validation-simulated.md](validation-simulated.md): Phase 1b on paper. Tsai-Hill with textbook PLA strengths, 3 virtual specimens per pose with 8% scatter, on the hook, the shelf bracket and the rod. Result: 3 of 3 agree (target 2): the engine's pick breaks at about twice the load of the export pose on all three. That factor is the 50/25 MPa ratio put into the model, so it confirms the logic, not the size of the gain.
 - Neither replaces the real thing. The opponent is not OrcaSlicer and the yardstick is a model, not a slicer; the strength check only shows the engine agrees with the theory it was built on. The real Orca runs and the NERD prints still decide.
 
+**Phase 2, what exists** (`packages/ai`, `#ask` in the app):
+
+- Questions: goal; forces (up to 3); faces that show; where it lives; material or "pick for me". Built with tokens and copy only (the design gate is still closed): static arrows, no GSAP.
+- Faces you can click: the mesh is split into faces by a flood fill that stops at 25° creases and at 50° of drift from the seed (`regions.ts`), so a cylinder wall is one face and a box has six. Picking goes through a BVH and repaints only the faces whose highlight changed.
+- Forces: a click puts an arrow straight into the face; dragging the arrow turns it, snapping to the face or an axis within 20° (`snap.ts`). Flip, remove, or pick a direction from a list (keyboard).
+- The search takes the answers: forces replace the long-axis guess, marked faces become the cosmetic mask.
+- AI: one interface, four providers (none, Claude, Gemini, Ollama), each loaded only when picked. Claude uses structured outputs; Haiku 5.5 first, Opus 5.5 when unsure, with the server-side fallback on Opus. Gemini lists the models your key can use; Ollama lists what you have pulled. Errors are named (key, rate limit, network, Ollama unreachable, model, refused, incomplete, server).
+- The seven views are drawn by the page's own renderer into an off-screen target, so the tool keeps one WebGL context.
+
+**Phase 2, the done-when check:**
+
+- [packages/ai/src/doneWhen.test.ts](../packages/ai/src/doneWhen.test.ts) runs every step after the model for real (a reply in the Messages API's shape, reading it, placing the load, searching with it) on the shelf bracket, the hook and the phone stand. The answers are **simulated**: written by hand in the model's format ([simulated.ts](../packages/ai/src/simulated.ts)). It shows the pipeline turns a right answer into the right force on the right face, and that a wrong direction or an unsure answer fails.
+- `pnpm ai:live` asks the real Claude the same question and writes `docs/validation-ai.md`, labelled live, with the model and date. It is billed to whoever runs it, so CI never runs it. It has not been run yet. Node has no GPU, so its views come from a small software renderer (`scripts/render-views.ts`) with the app's framing and colours.
+
 **Known limits, on purpose for v0:**
 
 - Support is a straight-down pillar model, not a slicer's tree supports. It is meant to rank poses, not to predict grams; the real Orca benchmark will show how far off it is.
@@ -417,7 +440,9 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 - A 3MF with several objects is treated as one part printed together; the app says how many objects it merged.
 - On meshes over 120k triangles the figures come from the simplified copy, so they are close, not exact.
 - No bridging rule yet: a flat ceiling between two walls counts as overhang, though slicers often bridge it.
-- With no stated load, "strength" assumes the load runs along the part's longest axis. Phase 2 (face picking + AI) replaces that guess.
+- With no stated load (no force marked, no AI), "strength" still assumes the load runs along the part's longest axis.
+- Only a force's direction reaches the metrics; where it acts is shown and kept, but the load metric doesn't use it yet.
+- "Where it lives" and the material are asked and kept, but don't change the orientation. Phase 3 (materials and settings) uses them.
 - A pose resting on an edge (no flat face on the bed) gets the maximum tipping risk and an "unstable" warning, not an automatic brim.
 
 ---

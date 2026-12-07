@@ -108,7 +108,8 @@ export default function ToolPage() {
 
         <section
           aria-label={t('tool.viewLabel')}
-          className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start"
+          // On phones the part comes first: the questions point at it.
+          className="order-first flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:order-none lg:self-start"
         >
           <Viewport />
         </section>
@@ -213,7 +214,7 @@ function Viewport() {
 
   return (
     <div
-      className={`${panel} relative h-[min(72vh,680px)] min-h-[380px] overflow-hidden bg-viewport`}
+      className={`${panel} relative h-[52vh] min-h-[320px] overflow-hidden bg-viewport lg:h-[min(72vh,680px)] lg:min-h-[380px]`}
     >
       <div
         role="img"

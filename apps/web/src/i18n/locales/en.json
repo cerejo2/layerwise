@@ -231,9 +231,9 @@
       "views": "Seven pictures, 512 px: the six sides and a three-quarter view, grey on a light background",
       "numbers": "Measurements: size, volume, area, triangle count, centre of mass and the largest flat faces",
       "language": "The language you want the answer in",
-      "not": "I don't send the file, its name or the mesh.",
+      "not": "I don't send the file, its name or the mesh",
       "direct": "It goes straight from your browser to {{host}} with your key. There is no Layerwise server in between.",
-      "cost": "Each request uses about 4,000 tokens, billed to your account.",
+      "cost": "Each request uses about 4,000 tokens, billed to your account",
       "send": "Send",
       "cancel": "Not now"
     },

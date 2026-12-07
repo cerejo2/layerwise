@@ -231,9 +231,9 @@
       "views": "Sete imagens de 512 px: os seis lados e uma vista a três quartos, em cinzento sobre fundo claro",
       "numbers": "Medidas: tamanho, volume, área, número de triângulos, centro de massa e as maiores faces planas",
       "language": "A língua em que queres a resposta",
-      "not": "Não envio o ficheiro, o nome dele nem a malha.",
+      "not": "Não envio o ficheiro, o nome dele nem a malha",
       "direct": "Vai direto do teu browser para {{host}}, com a tua chave. Não há nenhum servidor da Layerwise pelo meio.",
-      "cost": "Cada pedido usa cerca de 4000 tokens, pagos pela tua conta.",
+      "cost": "Cada pedido usa cerca de 4000 tokens, pagos pela tua conta",
       "send": "Enviar",
       "cancel": "Agora não"
     },

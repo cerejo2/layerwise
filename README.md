@@ -75,7 +75,7 @@ Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/W
 
 - [x] Phase 0: foundations
 - [ ] Phase 1: orientation engine v0 (+ early real-print checkpoint). *Engine, mesh repair, STL/OBJ/3MF and the debug view are built. The 20-part benchmark and the strength check are simulated for now ([benchmark](docs/benchmark.md), [strength](docs/validation-simulated.md)); real OrcaSlicer runs and real prints come next.*
-- [ ] Phase 2: objective questions + AI recognition
+- [ ] Phase 2: objective questions + AI recognition. *The questions screen is built: click a face to put a force on it, mark the faces that show, or let Claude, Gemini or Ollama fill the answers in for you to check. The recognition check passes with simulated answers ([test](packages/ai/src/doneWhen.test.ts)); the run against a live model is still to do.*
 - [ ] Phase 3: materials and settings
 - [ ] Phase 4: comparison and splitting
 - [ ] Phase 5: export
@@ -90,7 +90,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Development
 
-Needs Node 24+ and pnpm 12. Right now you get the orientation engine and its debug view: open `http://localhost:5173/#debug`, pick one of the 20 test parts or your own STL, OBJ or 3MF, and see what it repaired, every pose it tried and why it picked its top three.
+Needs Node 24+ and pnpm 12. Right now you get two screens. `http://localhost:5173/#ask` is the questions screen: open a test part or your own STL, OBJ or 3MF, tell it what the part is for (or connect an AI), and get the top three orientations. `#debug` is the engine's debug view: what it repaired, every pose it tried and why it picked its top three.
 
 ```bash
 pnpm install
@@ -100,9 +100,10 @@ pnpm lint         # ESLint
 pnpm typecheck    # TypeScript
 pnpm build        # production build
 pnpm bench        # simulated benchmark → docs/benchmark.md, docs/validation-simulated.md
+pnpm ai:live      # asks the real Claude about 3 test parts → docs/validation-ai.md (billed to you)
 ```
 
-Flow tests (Playwright, `pnpm e2e`) arrive with the first real flow in Phase 2. Notes for contributors and AI assistants are in [CLAUDE.md](CLAUDE.md); design tokens in [docs/design-system.md](docs/design-system.md).
+Flow tests (Playwright, `pnpm e2e`) are not written yet; the questions screen was checked by hand in the browser. Notes for contributors and AI assistants are in [CLAUDE.md](CLAUDE.md); design tokens in [docs/design-system.md](docs/design-system.md).
 
 ## A word of caution
 
