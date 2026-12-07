@@ -19,6 +19,7 @@
     "@anthropic-ai/sdk": "^1.17.0",
     "@google/genai": "^3.7.0",
     "@layerwise/core": "workspace:*",
+    "@layerwise/materials": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

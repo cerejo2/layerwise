@@ -9,12 +9,13 @@ apps/web/        Vite + React app (and later the landing page)
   src/tool/      the questions screen (#ask): store, 3D picking, AI card and dialogs
   src/debug/     the engine's debug view (#debug)
 packages/core/   the engine: pure TypeScript, no DOM
+packages/materials/  the filament table, the printer profile, "choose for me", the settings rules
 packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
 scripts/         Node scripts: benchmark, ai-live, the software view renderer
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
 ```
 
-More packages (`materials`, `export`, `farm`) are created in the phase that needs them, not before.
+More packages (`export`, `farm`) are created in the phase that needs them, not before.
 
 ## Commands
 

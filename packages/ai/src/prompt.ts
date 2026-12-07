@@ -17,7 +17,7 @@ Return:
 - functional_features: holes, slots, clips, threads, snap fits and the like, a few words each.
 - environment_guess: indoors, outdoors (sun and rain), hot (a car, near a motor), flexes (it bends in use), or unknown.
 - suggested_goal: strength, looks, speed, material (least material) or balanced.
-- suggested_material: PLA, PETG, ASA, ABS, TPU, PA, PC, or unknown.
+- suggested_material: PLA, PETG, ASA, ABS, TPU, PA (nylon), PC, a carbon-fibre blend (PLA-CF, PETG-CF, PA-CF) only when stiffness matters, or unknown.
 - questions: up to 3 short questions whose answers would change how to print it, in the user's language. Ask about what the views cannot show (how heavy the load is, whether it sits in the sun), not about what they already show.
 
 Use only what the views and the numbers show. Do not invent brands, names or dimensions.`;

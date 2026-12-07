@@ -1,0 +1,17 @@
+export {
+  ENVIRONMENTS,
+  MATERIALS,
+  MATERIAL_IDS,
+  WARP_LEVELS,
+  baseOf,
+  isMaterialId,
+  warpRank,
+  warps,
+  type Drying,
+  type Enclosure,
+  type Environment,
+  type Material,
+  type MaterialId,
+  type UvResistance,
+  type WarpLevel,
+} from './materials';

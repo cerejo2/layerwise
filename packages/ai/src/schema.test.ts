@@ -83,6 +83,15 @@ describe('parseInsight', () => {
     );
   });
 
+  it('knows the carbon-fibre blends by name and by alias', () => {
+    const pick = (m: string) =>
+      parseInsight({ ...SHELF_BRACKET, suggested_material: m }).insight?.material;
+    expect(pick('PA-CF')).toBe('PA-CF');
+    expect(pick('petg-cf')).toBe('PETG-CF');
+    expect(pick('Nylon-CF')).toBe('PA-CF');
+    expect(pick('PLA+')).toBe('PLA');
+  });
+
   it('clamps a point just outside the box and caps the lists', () => {
     const { insight } = parseInsight({
       ...SHELF_BRACKET,

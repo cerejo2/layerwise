@@ -3,6 +3,15 @@
  * pulling the schema or any provider into the first load.
  */
 import type { Goal, Side, Vec3, ViewName } from '@layerwise/core';
+import type { Environment, MaterialId } from '@layerwise/materials';
+
+/** Where it lives and the filament ids belong to the material table; re-exported here. */
+export {
+  ENVIRONMENTS,
+  MATERIAL_IDS,
+  type Environment,
+  type MaterialId,
+} from '@layerwise/materials';
 
 export const LOAD_TYPES = [
   'bending',
@@ -13,14 +22,6 @@ export const LOAD_TYPES = [
   'impact',
 ] as const;
 export type LoadType = (typeof LOAD_TYPES)[number];
-
-/** "Where will it live?" on the objective screen. */
-export const ENVIRONMENTS = ['indoors', 'outdoors', 'hot', 'flexes'] as const;
-export type Environment = (typeof ENVIRONMENTS)[number];
-
-/** Filament families the objective screen offers. Moves to packages/materials in Phase 3. */
-export const MATERIAL_IDS = ['PLA', 'PETG', 'ASA', 'ABS', 'TPU', 'PA', 'PC'] as const;
-export type MaterialId = (typeof MATERIAL_IDS)[number];
 
 /** Below this the app asks instead of pre-filling (WORKFLOW §3.4). */
 export const CONFIDENCE_ASK = 0.6;
