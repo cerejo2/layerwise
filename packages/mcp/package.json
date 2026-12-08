@@ -14,6 +14,7 @@
   "scripts": {
     "start": "tsx src/main.ts",
     "build": "node build.mjs",
+    "check:edge": "node build.mjs && node edge-check.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

@@ -8,6 +8,7 @@ export {
   cutPart,
   loadManifold,
   maskFor,
+  useManifoldBinary,
   type CutPiece,
   type CutResult,
   type DowelPrint,

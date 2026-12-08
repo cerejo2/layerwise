@@ -8,7 +8,12 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**'],
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/coverage/**',
+      'supabase/functions/*/bundle/**',
+    ],
   },
   {
     files: ['**/*.{js,mjs,cjs,ts,tsx}'],
@@ -34,5 +39,10 @@ export default defineConfig(
       'packages/mcp/src/**/*.ts',
     ],
     languageOptions: { globals: globals.node },
+  },
+  {
+    // The Edge Functions run on Deno.
+    files: ['supabase/functions/**/*.ts'],
+    languageOptions: { globals: { ...globals.browser, Deno: 'readonly' } },
   },
 );

@@ -3,3 +3,4 @@ pnpm-lock.yaml
 **/coverage
 # Docs are formatted by hand (tables, mermaid).
 **/*.md
+supabase/functions/*/bundle

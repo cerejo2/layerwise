@@ -35,12 +35,25 @@ const CRUMB = 1;
 export type ManifoldWasm = ManifoldToplevel;
 
 let loading: Promise<ManifoldWasm> | null = null;
+let wasmBinary: Uint8Array | undefined;
+
+/**
+ * Where Manifold's WASM can't be fetched from next to its JS (an Edge Function reads it from
+ * its own folder), hand the bytes over before the first cut.
+ */
+export function useManifoldBinary(bytes: Uint8Array): void {
+  wasmBinary = bytes;
+}
 
 /** Manifold, loaded once and only when a part is cut. */
 export function loadManifold(): Promise<ManifoldWasm> {
   loading ??= import('manifold-3d')
     .then(async (m) => {
-      const wasm = await m.default();
+      // Emscripten reads `wasmBinary`; the published types only list `locateFile`.
+      const init = wasmBinary
+        ? ({ wasmBinary } as unknown as Parameters<typeof m.default>[0])
+        : undefined;
+      const wasm = await m.default(init);
       wasm.setup();
       return wasm;
     })
