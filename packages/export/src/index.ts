@@ -12,3 +12,14 @@ export {
   type SlicerSetting,
 } from './slicers';
 export { writeSlicer3mf, xmlEscape, type PrintObject, type ThreeMfOptions } from './threemf';
+export {
+  CURA_PINNED,
+  SHEET_LANGS,
+  curaPlace,
+  printStl,
+  sheetBytes,
+  writeSheet,
+  type Sheet,
+  type SheetLang,
+  type SheetRow,
+} from './sheet';
