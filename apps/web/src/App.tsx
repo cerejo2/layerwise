@@ -1,11 +1,21 @@
 import { GOALS } from '@layerwise/core';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AuthFailure, type AuthError } from './account/auth';
+import { accountsOn, auth, useSession } from './account/index';
 import { AppHeader, SkipLink } from './components/AppHeader';
 
 // three.js, the engine worker and the AI providers only load when a 3D screen is opened.
 const DebugPage = lazy(() => import('./debug/DebugPage'));
 const ToolPage = lazy(() => import('./tool/ToolPage'));
+const SignInPage = lazy(() => import('./account/SignIn').then((m) => ({ default: m.SignInPage })));
+const ConsentPage = lazy(() =>
+  import('./account/ConsentPage').then((m) => ({ default: m.ConsentPage })),
+);
+const PartsPage = lazy(() => import('./account/PartsPage').then((m) => ({ default: m.PartsPage })));
+const PrivacyPage = lazy(() =>
+  import('./account/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
+);
 
 function useHash(): string {
   const [hash, setHash] = useState(() => window.location.hash);
@@ -17,16 +27,62 @@ function useHash(): string {
   return hash;
 }
 
+/** Supabase's OAuth server sends the connector's consent step to <app>/oauth/consent. */
+const onConsentPath = () => /\/oauth\/consent\/?$/.test(window.location.pathname);
+
+/**
+ * A sign-in coming back carries `?code=` (PKCE). Trade it for a session, clean the address,
+ * and go where the person was heading: a hash of the app or the consent page.
+ */
+function useFinishSignIn(): { finishing: boolean; failure: AuthError | null } {
+  const [finishing, setFinishing] = useState(() =>
+    /[?&](code|error)=/.test(window.location.search),
+  );
+  const [failure, setFailure] = useState<AuthError | null>(null);
+  useEffect(() => {
+    if (!finishing) return;
+    const home = import.meta.env.BASE_URL;
+    auth
+      .finish(window.location.search)
+      .then((returnTo) => {
+        if (returnTo && !returnTo.startsWith('#')) {
+          window.location.replace(returnTo);
+          return;
+        }
+        window.history.replaceState(null, '', home + (returnTo || '#ask'));
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        setFinishing(false);
+      })
+      .catch((err: unknown) => {
+        window.history.replaceState(null, '', `${home}#signin`);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        setFailure(err instanceof AuthFailure ? err.reason : 'failed');
+        setFinishing(false);
+      });
+  }, [finishing]);
+  return { finishing, failure };
+}
+
 export function App() {
   const hash = useHash();
-  // "#make=…" is a part Claude made in the chat; the tool opens it and moves to "#ask".
-  if (hash === '#debug' || hash === '#ask' || hash.startsWith('#make=')) {
-    return (
-      <Suspense fallback={<PageLoading />}>
-        {hash === '#debug' ? <DebugPage /> : <ToolPage />}
-      </Suspense>
-    );
+  const session = useSession();
+  const { finishing, failure } = useFinishSignIn();
+  const page = (node: ReactNode) => <Suspense fallback={<PageLoading />}>{node}</Suspense>;
+
+  if (finishing) return <PageLoading />;
+  if (onConsentPath()) return page(<ConsentPage />);
+  if (hash === '#privacy') return page(<PrivacyPage />);
+  if (hash === '#signin')
+    return page(<SignInPage returnTo="#ask" failure={failure ?? undefined} />);
+  if (hash === '#parts') {
+    return page(accountsOn && !session ? <SignInPage returnTo="#parts" /> : <PartsPage />);
   }
+  // "#make=…" is a part Claude made in the chat; the tool opens it and moves to "#ask".
+  // The tool asks for an account (D11); the sign-in brings the person back to the same part.
+  if (hash === '#ask' || hash.startsWith('#make=')) {
+    return page(accountsOn && !session ? <SignInPage returnTo={hash} /> : <ToolPage />);
+  }
+  if (hash === '#debug') return page(<DebugPage />);
   return <Home />;
 }
 
@@ -103,7 +159,12 @@ function Home() {
       </main>
 
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-5 text-xs text-fg-muted sm:px-6">
-        <p>{t('footer.privacy')}</p>
+        <p>
+          {t('footer.privacy')} ·{' '}
+          <a href="#privacy" className="underline-offset-4 hover:text-fg hover:underline">
+            {t('account.privacyLink')}
+          </a>
+        </p>
         <p className="font-mono">{t('footer.license')}</p>
       </footer>
     </div>

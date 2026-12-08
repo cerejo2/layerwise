@@ -1,15 +1,15 @@
 // Runs the built connector bundle (supabase/functions/mcp/bundle) the way the Edge Function
-// does: Manifold gets its WASM as bytes, the provider SDKs are stubs. One account in memory
+// does: Manifold gets its WASM as bytes from the base64 module, the provider SDKs are stubs. One account in memory
 // stands in for Supabase. A real SDK client makes a part, then orients it by its id.
 // Run after `node build.mjs`: node edge-check.mjs
-import { readFile } from 'node:fs/promises';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
 const dir = new URL('../../supabase/functions/mcp/bundle/', import.meta.url);
 const { createHttpHandler, useManifoldBinary } = await import(
   new URL('layerwise-remote.mjs', dir).href
 );
-useManifoldBinary(await readFile(new URL('manifold.wasm', dir)));
+const { default: wasm } = await import(new URL('manifold-wasm.mjs', dir).href);
+useManifoldBinary(Uint8Array.from(atob(wasm), (c) => c.charCodeAt(0)));
 
 const rows = new Map();
 const RESOURCE = 'https://abc.supabase.co/functions/v1/mcp';

@@ -11,7 +11,7 @@
 // Function has no node_modules, so manifold-3d goes in and its WASM is copied beside it, to
 // be read from disk and handed over (useManifoldBinary). The provider SDKs become a stub
 // that throws, since nothing on the server asks an AI.
-import { copyFile, mkdir, rm } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 
@@ -65,6 +65,26 @@ const noProviders = {
   },
 };
 
+// Imported from an https: address, import.meta.url is not a file, and createRequire may refuse
+// it. Nothing in this bundle requires a file (Manifold gets its WASM as bytes), so fall back to
+// a placeholder file address that still resolves Node's built-in modules.
+const safeRequire = (name) =>
+  `(() => { try { return ${name}(import.meta.url); } catch { return ${name}('file:///layerwise-remote.mjs'); } })()`;
+const safeManifold = {
+  name: 'safe-manifold-require',
+  setup(b) {
+    b.onLoad({ filter: /manifold-3d[\\/]manifold\.js$/ }, async (a) => {
+      const code = await readFile(a.path, 'utf8');
+      const from = 'var require=createRequire(import.meta.url)';
+      if (!code.includes(from)) throw new Error(`manifold-3d changed: no "${from}"`);
+      return {
+        contents: code.replace(from, `var require=${safeRequire('createRequire')}`),
+        loader: 'js',
+      };
+    });
+  },
+};
+
 const edgeDir = '../../supabase/functions/mcp/bundle';
 await rm(edgeDir, { recursive: true, force: true });
 await mkdir(edgeDir, { recursive: true });
@@ -73,8 +93,20 @@ const edge = await build({
   entryPoints: ['src/remote.ts'],
   outdir: edgeDir,
   entryNames: 'layerwise-remote',
-  plugins: [noProviders],
+  banner: {
+    js: `import { createRequire as __lwRequire } from 'node:module'; const require = ${safeRequire('__lwRequire')};`,
+  },
+  plugins: [noProviders, safeManifold],
 });
-// manifold-3d's exports list no main, so take the WASM from the folder pnpm links for cut.
-await copyFile('../cut/node_modules/manifold-3d/manifold.wasm', join(edgeDir, 'manifold.wasm'));
-console.log(`supabase/functions/mcp/bundle/layerwise-remote.mjs, ${size(edge)} MB + manifold.wasm`);
+// manifold-3d's exports list no main, so take the WASM from the folder pnpm links for cut. It
+// also goes in as a module of base64 text, so the function can import it like the code (from
+// the app's site, see supabase/functions/mcp/index.ts) and needs no file next to it.
+const wasm = await readFile('../cut/node_modules/manifold-3d/manifold.wasm');
+await writeFile(join(edgeDir, 'manifold.wasm'), wasm);
+await writeFile(
+  join(edgeDir, 'manifold-wasm.mjs'),
+  `export default ${JSON.stringify(wasm.toString('base64'))};\n`,
+);
+console.log(
+  `supabase/functions/mcp/bundle/layerwise-remote.mjs, ${size(edge)} MB + Manifold's WASM`,
+);

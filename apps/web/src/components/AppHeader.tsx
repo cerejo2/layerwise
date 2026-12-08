@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { accountsOn, appHref, auth, useSession } from '../account/index';
 import { LogoMark } from './Logo';
 import { SettingsBar } from './SettingsBar';
 
@@ -26,14 +27,49 @@ export function AppHeader({ wide = false, children }: { wide?: boolean; children
     <header
       className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 ${wide ? 'max-w-[1440px]' : 'max-w-6xl'}`}
     >
-      <a href="#" className="flex min-h-11 items-center gap-2.5 rounded-md">
+      <a href={appHref('#')} className="flex min-h-11 items-center gap-2.5 rounded-md">
         <LogoMark className="size-7" />
         <span className="text-base font-medium">{t('app.name')}</span>
       </a>
       <div className="flex items-center gap-3">
         {children}
+        <AccountLinks />
         <SettingsBar />
       </div>
     </header>
+  );
+}
+
+const headerLink =
+  'inline-flex min-h-11 items-center rounded-md px-2 text-sm text-fg-muted transition-colors duration-150 ease-out hover:text-fg';
+
+/** Sign in, or the account's parts and sign out. */
+function AccountLinks() {
+  const { t } = useTranslation();
+  const session = useSession();
+  if (!accountsOn) return null;
+  if (!session) {
+    return (
+      <a href={appHref('#signin')} className={headerLink}>
+        {t('account.signIn')}
+      </a>
+    );
+  }
+  return (
+    <nav aria-label={session.account.email ?? undefined} className="flex items-center gap-1">
+      <a href={appHref('#parts')} className={headerLink}>
+        {t('account.myParts')}
+      </a>
+      <button
+        type="button"
+        className={`${headerLink} cursor-pointer`}
+        onClick={() => {
+          void auth.signOut();
+          window.location.hash = '';
+        }}
+      >
+        {t('account.signOut')}
+      </button>
+    </nav>
   );
 }

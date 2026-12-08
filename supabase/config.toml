@@ -1,9 +1,12 @@
-# Supabase project settings that live in the repo (WORKFLOW §3.5). The project itself is
-# created in the dashboard; `supabase link` ties this folder to it.
+# Supabase project settings that live in the repo (WORKFLOW §3.5). The project is
+# wpxzxobwkuydvpvlfghw (Paris), created in the dashboard; `supabase link` ties this folder to it.
 project_id = "layerwise"
 
 [functions.mcp]
 # The handler checks tokens itself, so it can answer unsigned calls with the 401 that points
 # Claude at the sign-in (RFC 9728).
 verify_jwt = false
-static_files = ["./functions/mcp/bundle/manifold.wasm"]
+
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth/consent"
