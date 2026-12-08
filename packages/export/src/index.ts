@@ -1,0 +1,5 @@
+/**
+ * @layerwise/export: the part as it will print and the files that carry it to a slicer. No DOM:
+ * it runs in the engine worker, in tests and in Node scripts.
+ */
+export { layoutRow, onBed, placeForPrint, type Placed } from './place';

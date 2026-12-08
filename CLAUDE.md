@@ -11,12 +11,13 @@ apps/web/        Vite + React app (and later the landing page)
 packages/core/   the engine: pure TypeScript, no DOM
 packages/materials/  the filament table, the printer profile, "choose for me", the settings rules
 packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes, the split check
+packages/export/ the part as it will print, the 3MF with each slicer's settings, the STL and sheet, the PDF report
 packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
 scripts/         Node scripts: benchmark, ai-live, the software view renderer
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
 ```
 
-More packages (`export`, `farm`) are created in the phase that needs them, not before.
+More packages (`mcp`, `farm`) are created in the phase that needs them, not before.
 
 ## Commands
 

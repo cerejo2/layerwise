@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No "DOM": the writers run in the engine worker, in tests and in Node scripts.
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@layerwise/export",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Layerwise export: the part as it will print, the 3MF with each slicer's settings, the STL with a settings sheet and the PDF report. No DOM.",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@layerwise/core": "workspace:*",
+    "@layerwise/materials": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
