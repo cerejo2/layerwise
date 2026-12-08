@@ -19526,7 +19526,8 @@ var en_default = {
     deny: "Don't allow",
     undo: "You can unlink Claude at any time in Claude's connector settings",
     failedTitle: "I couldn't link Claude",
-    tryAgain: "Go back to Claude and connect Layerwise again."
+    tryAgain: "Go back to Claude and connect Layerwise again.",
+    returnsTo: "After you answer, you go back to"
   },
   parts: {
     title: "My parts",
@@ -20219,7 +20220,8 @@ var pt_default = {
     deny: "N\xE3o permitir",
     undo: "Podes desligar o Claude quando quiseres, nas defini\xE7\xF5es de conectores do Claude",
     failedTitle: "N\xE3o consegui ligar o Claude",
-    tryAgain: "Volta ao Claude e liga o Layerwise outra vez."
+    tryAgain: "Volta ao Claude e liga o Layerwise outra vez.",
+    returnsTo: "Depois de responderes, voltas a"
   },
   parts: {
     title: "As minhas pe\xE7as",
