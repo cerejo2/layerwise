@@ -11,10 +11,11 @@ allowBuilds:
 
 # One copy of three-mesh-bvh: drei asks for 0.8 (for its <Bvh> helper, unused here) and the
 # questions screen uses 0.10. Two copies would ship twice and clash on BufferGeometry's types.
+overrides:
+  three-mesh-bvh: ^0.10.0
+
+# The MCP SDK 2.5.0 (packages/mcp) was newer than the release-age window when it was added.
 minimumReleaseAgeExclude:
   - '@modelcontextprotocol/client@2.5.0'
   - '@modelcontextprotocol/core@2.5.0'
   - '@modelcontextprotocol/server@2.5.0'
-
-overrides:
-  three-mesh-bvh: ^0.10.0
