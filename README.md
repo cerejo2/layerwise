@@ -29,9 +29,10 @@ Layerwise asks one question first, **what's the part for?**, and works backwards
 - **Recommends settings.** Layer height, walls, infill density and pattern, supports, brim and temperatures, each with a one-line reason.
 - **Compares side by side.** The top 3 options with time, grams, cost, supports, strength and looks.
 - **Splits big or wasteful parts.** Cut planes plus pins or dovetails, but only when splitting actually saves time or plastic.
+- **Make it in Claude (planned).** Find Layerwise in Claude's connectors, sign in, and ask for a part in words: *"a hook for a backpack, M4 screw, 8 cm"*. Claude makes it, shows it in the chat with its best orientation, and one button opens it here, ready for the print. It runs on your own Claude plan.
 - **Works with any slicer.** Exports an oriented 3MF with settings for Bambu Studio, OrcaSlicer and PrusaSlicer, or an oriented STL plus a settings sheet for Cura and the rest.
-- **Print-service mode.** A shop link where clients upload a part and answer the objective questions, plus an instant quote and a job queue. Shop owners sign in on a page with live 3D examples. It's the only place Layerwise has accounts.
-- **Private by default.** No account, no upload. Everything runs in your browser. Your files never leave your machine unless you choose a cloud AI provider.
+- **Print-service mode.** A shop link where clients upload a part and answer the objective questions, plus an instant quote and a job queue.
+- **One-click account, private files.** Sign in with Google, GitHub or an email link, no password. A file you open runs in your browser and never leaves your machine unless you choose a cloud AI provider; your account keeps only the parts you make in Claude and your printer.
 - **English and Portuguese.**
 
 ## How it works
@@ -80,14 +81,15 @@ Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/W
 - [x] Phase 4: comparison and splitting. *The three options and the pose as loaded side by side, with time, filament and cost as ranges at your price per kg. A part bigger than your bed is cut where it is narrowest, away from the faces and forces you marked, into 2 or 3 pieces joined by dowels (or glue where the wall is too thin); each piece gets its own pose, settings and estimate, and the 3D view shows them apart. The check passes on three large parts and three beds ([split check](docs/split-check.md)): that means my measures, not a slicer. Dovetails come later.*
 - [x] Phase 5: export. *A 3MF that opens in PrusaSlicer, OrcaSlicer and Bambu Studio already turned and with its settings on the part; an STL with a settings sheet that says where Cura keeps each one; a PDF report to keep or send. A split part comes as one ZIP, a file per piece and one for the dowels. All 43 exported files read back right ([export check](docs/export-check.md)) and slice in the three slicers with the settings they carry ([slicer check](docs/slicer-check.md)): real runs through their command lines, not yet a print.*
 - [ ] Phase 5b: a local MCP server, so your own Claude chat can use the engine on any plan, free included. *Built and tested: your chat app starts it on your computer, it reads the part from disk, gives the top 3 orientations with their reasons, the settings, the split, and writes the 3MF next to the part ([setup](packages/mcp/README.md)). What's left is asking a real Claude Desktop chat. Not on npm yet.*
+- [ ] Phase 5c: Layerwise in Claude's connectors. *Claude makes the part from your words, shows it in the chat with its best orientation, and opens it in the app for the print; one-click sign-in.*
 - [ ] Phase 6: interface, motion, showroom and landing page
-- [ ] Phase 7: print-service mode (with the 3D sign-in page)
+- [ ] Phase 7: print-service mode
 - [ ] Phase 8: validation with real prints
 - [ ] Phase 9: v1.0 launch
 
 ## Stack
 
-React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Workers, Zustand, i18next, Tailwind. GSAP for motion, React Bits for selected components, and Lenis for smooth scrolling on the landing page only. Optional Supabase for print-service mode (sign-in, queue). Deployed as a static PWA.
+React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Workers, Zustand, i18next, Tailwind. GSAP for motion, React Bits for selected components, and Lenis for smooth scrolling on the landing page only. Supabase for accounts (one-click sign-in) and print-service mode. Deployed as a static PWA.
 
 ## Development
 

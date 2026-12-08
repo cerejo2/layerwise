@@ -54,7 +54,7 @@ CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and bui
 - **Every user-facing string exists in EN and PT.** `apps/web/src/i18n/locales.test.ts` fails if the key sets differ.
 - **Voice: the app speaks in the first person, to you** ("Diz-me para que serve a peça", "Testei 211 orientações"). PT-PT with "tu". No exclamation marks, no hype, no full stop on headlines, labels or one-sentence notes. Details in `docs/design-system.md` → Voice.
 - **No raw hex in components.** Use the token utilities (`bg-surface`, `text-fg-muted`, `border-border-strong`, `text-accent`...). Tokens live in `apps/web/src/styles/tokens.css`; rationale in `docs/design-system.md`.
-- **The tool never asks for an account.** Sign-in is only for print-service owners (farm mode, Phase 7).
+- **Accounts are one click (D11, since 2026-12-08).** Google, GitHub or an email link through Supabase Auth; never a password or a form. The account keeps the parts made in the chat (recipes) and the printer, never a file opened from disk.
 - **Motion rules (WORKFLOW §5):** in the tool, every animation explains the part or the engine; one WebGL context in the tool; every animation has a reduced-motion still; GSAP/React Bits lazy-loaded; Lenis only on the landing page.
 - **Design gate:** before Phase 1b passes, design work means tokens and copy only. Skills per phase are in WORKFLOW §5.5; every UI phase ends with an `/unslop:unslop` check.
 - **Simulated is labelled simulated.** The benchmark opponent is a Tweaker-style auto-orient written here, not OrcaSlicer, and the 1b check is Tsai-Hill on paper. Never present those numbers as real runs or prints.

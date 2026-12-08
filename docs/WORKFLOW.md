@@ -13,7 +13,7 @@
 |---|----------|--------|-----|
 | D1 | Product | Goal-driven print assistant for FDM printers | Slicers auto-orient; none ask *what the part is for* and explain the trade-off |
 | D2 | Users | Hobbyists **and** print services / farms | Hobbyists bring reach, farms bring a real workflow (intake → quote → queue) |
-| D3 | Platform | Web app, runs **entirely in the browser** | No install, free hosting, client files never leave the machine |
+| D3 | Platform | Web app, runs **entirely in the browser** | No install, free hosting, a file from your disk never leaves the machine. The account (D11) stores what you make in the chat and your printer, never a file you open |
 | D4 | AI | Recognises the part (what it is, where the load goes, which faces matter) | Turns "upload a mesh" into "answer one question" |
 | D5 | AI providers | Pluggable, bring-your-own-key: Claude (default), Gemini, local Ollama | Open source can't pay for everyone's tokens; farms can stay 100% local |
 | D6 | Business model | Fully open source | Reach, trust, portfolio |
@@ -21,14 +21,14 @@
 | D8 | Materials (v1) | PLA, PETG, ABS, ASA, TPU, PA (nylon), PC, CF-filled variants | The popular ones; user picks, or the AI picks from the goal |
 | D9 | Physical validation | Test prints at NERD (DETI, Univ. Aveiro) | No printer at home for now |
 | D10 | Visual ambition | "Incredible": rich motion and 3D, where in the tool **motion explains the engine** and the landing page is the showreel | Council review (2026-12-06): the wow moment is watching *your* part find its best side, not a decorative background |
-| D11 | Accounts | The tool never asks for an account. Sign-in exists only for print-service owners, on a page with live 3D examples (§5.4). The first screen gets a sample-part Showroom instead (§5.3) | A login at the door contradicts "no account, files never leave". The Showroom delivers the 3D-first impression without the friction |
+| D11 | Accounts | **The tool asks for an account, and it takes one click**: Google or GitHub, or a link by email, through Supabase Auth. No password, no form. Changed on 2026-12-08 (was: no account outside farm mode) | The owner's call, for the connector (D16): each person links Claude to their own Layerwise account, so a part made in the chat opens in the app on any device. A one-click sign-in keeps the friction low. The sign-in page gets the 3D treatment (§5.4) |
 | D12 | Design skills | Six skills, each assigned to a phase (§5.5). Only design tokens come before the Phase 1b gate | Design helps the engine (debug viewer → search animation) instead of delaying it |
 | D13 | Licence | **Apache 2.0** for the whole repo, with a NOTICE file crediting the author (changed from MIT on 2026-12-07, before the first public push) | The owner's call: anyone may use, change and sell it, but the credit must stay. MIT only keeps a line inside the code; Apache's NOTICE has to travel with every copy and derivative, and it adds a patent grant |
 | D14 | Toolchain | Node 26, pnpm 12 workspaces, Vite 8, React 19, Tailwind 4, Vitest 5, TypeScript pinned to 6.0 | TypeScript 7 (native) isn't supported by typescript-eslint yet (`<6.1`) |
 | D15 | Design tokens | Dark-first slate, "hot nozzle" orange accent, IBM Plex Sans + JetBrains Mono, self-hosted fonts ([design-system.md](design-system.md)) | From `ui-ux-pro-max`, checked for WCAG AA; self-hosting keeps fonts private and offline |
-| D16 | AI through your own chat | A **local MCP server** (Phase 5b, §3.5): the user's own Claude chat calls the engine as tools, on whatever plan they have, free included. The app never signs in to a chat account | Most hobbyists have a free chat account and no API key. Using a chat login inside another app is against the terms; MCP is the sanctioned way. Local keeps the file on the machine and costs nothing to host |
+| D16 | Layerwise in your chat | A **remote connector** in Claude's directory (Phase 5c, §3.5). Each person finds it, connects it to their Layerwise account, and asks Claude for a part: Claude makes it from a recipe, the result shows in the chat with the best orientation, and one button opens it in the app for the print. The local server (Phase 5b) stays for Claude Code, Cursor and files on disk | Only a remote connector is listed in the directory and works in Claude's chat (Desktop, web, phone); local servers load only in Claude Code and Cowork. It runs on each person's own Claude plan, so Layerwise pays for no AI. No file from the disk goes to the server: the part is born in the chat |
 
-**Still open:** domain name, logo, reference laptop for the frame-rate budget, accounts beyond farm mode.
+**Still open:** domain name, logo, reference laptop for the frame-rate budget, where the connector is hosted (§3.5).
 
 ---
 
@@ -90,7 +90,7 @@ sequenceDiagram
 - **Queue:** jobs with status (new → accepted → printing → done → collected), the chosen orientation and settings attached.
 - **Shareable report:** if the service doesn't want the queue, it gets a link or PDF with the recommendation.
 
-The core stays client-side. **Farm mode** is an optional module backed by Supabase (open source, self-hostable), so each shop owns its data. Only the shop owner signs in. Clients use the shop link without an account and leave an email only if they want status updates.
+The core stays client-side. **Farm mode** is an optional module backed by Supabase (open source, self-hostable), so each shop owns its data. The shop owner signs in with the same one-click account as everyone (D11). The shop's clients use its link without one and leave an email only if they want status updates.
 
 ---
 
@@ -256,11 +256,34 @@ One interface, `AIProvider.recognise(views, geometry) → PartInsight`, so addin
 - What leaves the browser: seven 512 px views (six sides and a three-quarter view) and a few numbers (size, volume, area, triangle count, centre of mass, largest flat faces). Never the file, its name or the mesh. A dialog lists this before the first request to each cloud provider. Ollama sends nothing out.
 - Keys stay in the browser: in the tab's session unless the user ticks "remember on this device", and only ever sent to their own provider.
 
-### 3.5 Your own chat, through MCP (Phase 5b)
+### 3.5 Layerwise in your chat: the connector (Phases 5b and 5c)
 
-The providers above need an API key, paid per use. Most people have a chat account instead (Claude, ChatGPT), often on a free plan. A chat plan can't be spent from inside another app: there is no "sign in with Claude" for that, and using a chat login that way is against the terms. MCP turns it around: the user stays in their own chat, and the chat calls Layerwise.
+The providers above need an API key, paid per use. Most people have a chat account instead, often Claude on a free or Pro plan. A chat plan can't be spent from inside another app, and using a chat login that way is against the terms. MCP turns it around: the person stays in their own chat, and the chat calls Layerwise.
 
-- **Local server** (`packages/mcp`, built to one `dist/layerwise-mcp.mjs`; on npm as `layerwise-mcp` later). Runs on the user's computer, started by the chat app: Claude Desktop (a config entry now, an extension or `npx layerwise-mcp` once it is published), Claude Code, Cursor, VS Code. Works on Claude's free plan.
+**The flow (Phase 5c):**
+
+1. The person searches "Layerwise" in Claude's connectors (Settings → Plugins), turns it on and signs in to Layerwise in one click (D11). From then on it is in every chat of theirs, on their own plan.
+2. They ask for a part in words, with measures or a photo: *"a hook for a backpack, M4 screw, 8 cm"*.
+3. Claude calls `make_part` with a **recipe**: boxes, cylinders, spheres, extruded and revolved profiles, holes, unions and cuts, in millimetres. The server builds it with Manifold and returns the seven views, so Claude checks it and fixes the recipe until the part is right.
+4. The result shows **in the chat** as a card (an MCP App): the part in 3D, the top 3 orientations with their reasons, the estimate. Claude can also call the engine's tools (`orient`, `recommend_settings`, `split`) on it.
+5. **"Open in Layerwise"** saves the part to the person's account and opens the app with it loaded, signed in. From there it is the app's flow: questions, orientation, settings, split, the 3MF.
+
+**What the server keeps:** the recipes made in the chat (small JSON, rebuilt on demand), with the account. Never a file from the person's disk; those still stay in the browser (D3).
+
+**Limits, said up front:** Claude builds functional parts well (brackets, hooks, boxes, spacers, adapters, lids). Organic shapes (figures, sculptures) are out of reach of a recipe; for those the person brings a file to the app.
+
+**Pieces:**
+
+- `make_part` and the recipe format: a schema the engine checks (sizes, closed, printable), the same in the server and in the app.
+- The server over HTTP (MCP Streamable HTTP), the same tools as the local one plus `make_part`.
+- Auth: Supabase Auth with Google, GitHub and email link; Supabase's OAuth 2.1 server (public beta) signs the connector in. Our own consent screen in the app.
+- The app: the sign-in page (§5.4), "my parts", and opening a part from the chat.
+- The MCP App card. Entry points and embedded sites in the directory need a Verified listing; the card inside a conversation does not.
+- Hosting: the MCP server, the app (static) and Supabase (free tier at the start). Costs are the owner's call before anything goes live.
+- The directory: submitted by the owner's own Pro account (Free accounts can't submit). Needs the repo public, a README, the licence, the data-handling answers and a contact email; Anthropic scans every version and a person reviews the first.
+
+**The local server (Phase 5b, built):** `packages/mcp`, built to `dist/layerwise-mcp.mjs`. Claude Code, Cursor and VS Code start it from a config entry; Claude Desktop too, by hand. It works on files on disk:
+
 - **Tools:**
   - `analyse_part`: reads a file from disk and returns the repair report, sizes and the seven views (the software renderer in `packages/mcp/src/views.ts`, no browser);
   - `orient`: the top 3 poses for a goal, with the numbers and the reasons;
@@ -269,9 +292,7 @@ The providers above need an API key, paid per use. Most people have a chat accou
   - `export`: writes the 3MF, STL and sheet next to the part (Phase 5's package).
 - **Prompts:** `print_this_part`: how to read the views and place the loads, and what to ask the user. The chat model does the AI card's job (§3.1); the engine still decides.
 - **Privacy:** the file never leaves the computer. The chat sees the same summary and views a cloud provider sees today (§3.4), and the user chose that chat.
-- **Not now:** a remote server. claude.ai on the web and ChatGPT only take remote MCP, which needs a public server (hosting costs) and would send the mesh to it, breaking D3. ChatGPT's full MCP support is also limited to paid workspace plans. Revisit only if a server exists for another reason.
-- **Later:** MCP Apps (the official extension for UI inside the chat, supported by Claude and ChatGPT) could show the 3D view and the result card in the chat.
-- **Tests:** unit tests, an MCP client talking to the server in memory, and the server started as its own process over stdio (what the Inspector would do, in CI). No model and no API credits. The chat check runs in the user's own Claude Desktop.
+- **Tests:** unit tests, an MCP client talking to the server in memory, and the server started as its own process over stdio (what the Inspector would do, in CI). No model and no API credits.
 
 ---
 
@@ -348,20 +369,19 @@ Every item has a reduced-motion version: its final frame, or two still panels.
 
 ### 5.3 Showroom (the first screen)
 
-There is no login at the door. The first screen is the drop zone plus a shelf of 4–6 sample parts (hook, wall bracket, snap clip, gear, phone stand, vase) in one 3D scene.
+The first screen, once signed in, is the drop zone plus a shelf of 4–6 sample parts (hook, wall bracket, snap clip, gear, phone stand, vase) in one 3D scene.
 
 - Hovering spins a part. Clicking runs the whole flow on it with results cached from the real engine at build time, so it's instant.
 - Sample parts are our own models, or CC-licensed with attribution. No recognisable characters or brands.
 - The same scene component powers the landing hero and the sign-in page.
 
-### 5.4 Sign-in page (farm mode, Phase 7)
+### 5.4 Sign-in page (Phase 5c, the 3D treatment in Phase 6)
 
-The tool never asks for an account. Sign-in is for print-service owners (shop dashboard, prices, queue), and that page gets the full 3D treatment:
+Everyone signs in here, in one click (D11): people using the tool, the connector's consent step, and print-service owners. The page gets the full 3D treatment:
 
 - **Layout:** the form on the left (email magic link, plus Google/GitHub, through Supabase Auth); the 3D scene on the right. On mobile, the scene becomes a short banner above the form.
 - **Scene:** three sample parts (hook, bracket, clip) loop from "upload pose" to "best pose", each with a one-line caption: *"Strength: the layer lines now run along the hook."* It reuses the Showroom component.
 - **Background:** one React Bits WebGL background is allowed here; it pauses when the tab is hidden.
-- **Escape hatch:** *"Just want to orient a part? Use Layerwise without an account →"*
 - **Clients** coming through a shop link never see this page.
 - **Reduced motion or a weak GPU:** a still render of the three parts in their best pose.
 
@@ -412,9 +432,10 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | **3. Materials + settings** | Material DB, rules, "choose for me" | Every setting has a reason string, EN + PT | 1–2 wks |
 | **4. Compare + split** | Top-3 view, estimates, split + connectors | A part bigger than the bed gets a printable 2–3 piece split | 2–3 wks |
 | **5. Export** | 3MF for Bambu/Orca/Prusa, STL + sheet, PDF report | Exported 3MF opens oriented with settings in all three slicers | 1–2 wks |
-| **5b. MCP (local)** | `layerwise-mcp`: the engine as tools for the user's own chat (§3.5) | In Claude Desktop on the free plan, asking to orient a part on disk for strength gives the top 3 with reasons and saves a 3MF next to it; the file never leaves the computer | 1 wk |
-| **6. UI + motion** | Screens, Showroom, the §5.2 motion catalogue, landing page; skills 2–6 of §5.5 | Every budget in §5.6 met | 4 wks |
-| **7. Farm mode** | 3D sign-in page (§5.4), shop link, quote, queue | A test shop owner signs in and takes a job from link to "done"; the sign-in page meets the §5.6 budgets | 3 wks |
+| **5b. MCP (local)** | `layerwise-mcp`: the engine as tools for the user's own chat (§3.5) | In Claude Desktop, asking to orient a part on disk for strength gives the top 3 with reasons and saves a 3MF next to it; the file never leaves the computer | 1 wk |
+| **5c. Connector + accounts** | `make_part` and the recipe, the remote server, one-click sign-in (Supabase Auth), the card in the chat, opening a part in the app; then the directory submission (§3.5) | Someone who has never seen Layerwise finds it in Claude's connectors, signs in with Google, asks for a hook in words, sees it in the chat with its best orientation, and opens it in the app ready to export the 3MF | 3–4 wks |
+| **6. UI + motion** | Screens, Showroom, the 3D sign-in page (§5.4), the §5.2 motion catalogue, landing page; skills 2–6 of §5.5 | Every budget in §5.6 met | 4 wks |
+| **7. Farm mode** | Shop link, quote, queue, on the accounts of 5c | A test shop owner signs in and takes a job from link to "done" | 3 wks |
 | **8. Validation** | Full protocol at NERD (§7) | Weights tuned; results published in `docs/validation.md` | 2 wks |
 | **9. Launch** | v1.0 | Posted on r/3Dprinting, Printables, Show HN; case study on Upwork | 1 wk |
 
@@ -432,7 +453,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | 3 | ✅ Filament table, printer profile, "choose for me", the filament in the search, and recommended settings with a reason each (205 tests). Done-when passes on the 20 parts (below) | Nothing for "done when". The values are datasheet starting points; the Phase 8 prints check them |
 | 4 | ✅ Bed size, estimates as ranges, the side-by-side comparison, where to cut (core), the cut and dowels (Manifold, `packages/cut`), each piece searched, the split card and the exploded view (257 tests). Done-when passes on 3 large parts × 3 beds, on my measures (below) | Nothing for "done when" as defined: "printable" means it passes the split check, not a slicer. The pieces now slice in all three slicers (Phase 5 below); printing them is owed. Dovetails come later |
 | 5 | ✅ The part as it will print, the 3MF with PrusaSlicer's and Bambu/Orca's per-object settings, the STL with a settings sheet (Cura's names, EN/PT), the PDF report, the export card (338 tests). Done-when passes: the 43 exported files open in PrusaSlicer 2.9.7, OrcaSlicer 2.5.3 and Bambu Studio 2.9.2 with the pose and settings kept, and slice with them (below) | Nothing for "done when". Checked through the slicers' command lines, not yet looked at in their windows; no print yet |
-| 5b | 🟡 `layerwise-mcp`: the five tools and the prompt over the same engine as the app, the bundle a chat app starts with `node`, setup for Claude Desktop, Claude Code, Cursor and VS Code (357 tests). The server side of done-when passes over stdio (below) | The chat itself: asking Claude Desktop on the free plan to orient a part for strength. That runs in the owner's own Claude Desktop, so it is not done until then. Not on npm yet |
+| 5b | 🟡 `layerwise-mcp`: the five tools and the prompt over the same engine as the app, the bundle a chat app starts with `node`, setup for Claude Desktop, Claude Code, Cursor and VS Code (357 tests). The server side of done-when passes over stdio (below) | The chat itself: asking Claude Desktop to orient a part for strength (the owner's Pro plan). That runs in the owner's own Claude Desktop. Not on npm. The connector everyone can find is Phase 5c |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
 
@@ -571,7 +592,9 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | Simulated results read as real ones | Med | Simulated reports say so in their title and first paragraph; real Orca runs and NERD prints replace them before any claim goes public |
 | Design work eats engine time | High | Design gate at 1b (§5.5); tokens only before it; §5.6 budgets make "incredible" testable, so Phase 6 has an end |
 | Motion tanks the frame rate on integrated GPUs | Med | One WebGL context in the tool, decimated instanced ghosts, adaptive quality, lazy-loaded libraries |
-| A sign-in screen scares off hobbyists | Med | The tool never asks for an account; sign-in is only for shop owners, with a "use without an account" link |
+| A sign-in screen scares off hobbyists | Med | One click (Google, GitHub or an email link), no form; the 3D sign-in page shows what you get before you sign in (§5.4) |
+| The connector's server costs money or goes down | Med | Free tiers at the start; the server keeps only small recipes; the local server and the app work without it |
+| Claude's recipe makes a part that looks right and isn't | Med | The server checks it (closed, printable, sizes as asked) and shows Claude the views; the person sees it in 3D before opening it |
 | Too many animation engines in the bundle | Low–med | GSAP is the only animation engine in the tool; check each React Bits component's dependencies before adding it |
 
 ---
@@ -607,7 +630,7 @@ Budgets: docs/WORKFLOW.md §5.6 (60 fps target, one WebGL context, reduced-motio
 2. **Domain:** `layerwise.app`? Check after the trademark search.
 3. **NERD:** confirm access, filament budget and dates for 1b and Phase 8.
 4. **Printer profiles:** which 10 printers ship in v1? (Bambu A1/P1S/X1, Prusa MK4/Core One, Creality K1/Ender-3 V3, Elegoo, Anycubic, Voron.)
-5. **Accounts beyond farm mode?** Syncing history or printer profiles across devices would put Supabase in the core and weaken "your files never leave". If wanted, it becomes a phase after v1.
+5. ~~**Accounts beyond farm mode?**~~ **Decided (D11, 2026-12-08): everyone signs in, in one click.** The account keeps the parts made in the chat and the printer; files from the disk still stay in the browser.
 6. **Reference laptop** for the §5.6 frame-rate budget: a real machine with an integrated GPU, chosen in Phase 0.
 7. **Teaser landing (1c):** worth doing only if the Upwork case study matters more than early users.
 8. **Remote MCP (claude.ai web, ChatGPT)?** Needs a public server and sends the mesh to it (§3.5). Only if a server exists for another reason, with its own consent step.
