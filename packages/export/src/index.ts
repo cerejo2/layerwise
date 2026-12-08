@@ -3,3 +3,11 @@
  * it runs in the engine worker, in tests and in Node scripts.
  */
 export { layoutRow, onBed, placeForPrint, type Placed } from './place';
+export {
+  PINNED_SLICERS,
+  SHEET_ONLY,
+  SLICER_FAMILIES,
+  objectSettings,
+  type SlicerFamily,
+  type SlicerSetting,
+} from './slicers';
