@@ -653,7 +653,8 @@
     "deny": "Don't allow",
     "undo": "You can unlink Claude at any time in Claude's connector settings",
     "failedTitle": "I couldn't link Claude",
-    "tryAgain": "Go back to Claude and connect Layerwise again."
+    "tryAgain": "Go back to Claude and connect Layerwise again.",
+    "returnsTo": "After you answer, you go back to"
   },
   "parts": {
     "title": "My parts",

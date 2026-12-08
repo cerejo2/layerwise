@@ -117,6 +117,11 @@ export function ConsentPage() {
               </button>
             </div>
             <p className="mt-4 text-xs text-fg-subtle text-pretty">{t('consent.undo')}</p>
+            {ask.returnsTo && (
+              <p className="mt-2 text-xs text-fg-subtle text-pretty">
+                {t('consent.returnsTo')} <span className="font-mono text-fg">{ask.returnsTo}</span>
+              </p>
+            )}
           </>
         )}
       </div>

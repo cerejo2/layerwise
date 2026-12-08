@@ -10,14 +10,30 @@ import type { Recipe } from '@layerwise/cut/recipe';
 import { AuthFailure, type Auth } from './auth';
 
 export type Authorization =
-  | { kind: 'ask'; client: string; site: string | null; scopes: string[] }
+  | {
+      kind: 'ask';
+      client: string;
+      site: string | null;
+      /** The host the answer goes back to: a name can lie, this can't. */
+      returnsTo: string | null;
+      scopes: string[];
+    }
   /** Already approved before: Supabase answers with where to go. */
   | { kind: 'done'; redirect: string };
 
 interface AuthorizationBody {
   redirect_url?: string;
+  redirect_uri?: string;
   client?: { client_name?: string; name?: string; client_uri?: string; uri?: string };
   scope?: string;
+}
+
+function hostOf(address: string | undefined): string | null {
+  try {
+    return address ? new URL(address).host : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function readAuthorization(auth: Auth, id: string): Promise<Authorization> {
@@ -29,6 +45,7 @@ export async function readAuthorization(auth: Auth, id: string): Promise<Authori
     kind: 'ask',
     client: b.client?.client_name ?? b.client?.name ?? 'Claude',
     site: b.client?.client_uri ?? b.client?.uri ?? null,
+    returnsTo: hostOf(b.redirect_uri),
     scopes: (b.scope ?? '').split(' ').filter(Boolean),
   };
 }

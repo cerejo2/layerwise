@@ -653,7 +653,8 @@
     "deny": "Não permitir",
     "undo": "Podes desligar o Claude quando quiseres, nas definições de conectores do Claude",
     "failedTitle": "Não consegui ligar o Claude",
-    "tryAgain": "Volta ao Claude e liga o Layerwise outra vez."
+    "tryAgain": "Volta ao Claude e liga o Layerwise outra vez.",
+    "returnsTo": "Depois de responderes, voltas a"
   },
   "parts": {
     "title": "As minhas peças",

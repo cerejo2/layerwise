@@ -210,6 +210,7 @@ describe('the connector consent and the parts', () => {
       'GET /auth/v1/oauth/authorizations/az1': () =>
         json({
           client: { client_name: 'Claude', client_uri: 'https://claude.ai' },
+          redirect_uri: 'https://claude.ai/api/mcp/auth_callback',
           scope: 'openid email',
         }),
       'POST /auth/v1/oauth/authorizations/az1/consent': () =>
@@ -222,6 +223,7 @@ describe('the connector consent and the parts', () => {
       kind: 'ask',
       client: 'Claude',
       site: 'https://claude.ai',
+      returnsTo: 'claude.ai',
       scopes: ['openid', 'email'],
     });
     expect(seen.at(-1)?.headers.get('Authorization')).toBe('Bearer access-1');
