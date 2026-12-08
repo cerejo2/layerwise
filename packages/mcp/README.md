@@ -1,0 +1,79 @@
+# layerwise-mcp
+
+Layerwise as a local MCP server. Your own chat app (Claude Desktop, Claude Code, Cursor, VS Code) starts it on your computer and calls the engine as tools: it reads a part from disk, picks how to print it for what matters to you, and writes the 3MF next to it. The file never leaves the computer, and it works on any chat plan, free included.
+
+It is not on npm yet. For now you build it from this repository.
+
+## Build
+
+```
+pnpm install
+pnpm --filter layerwise-mcp build
+```
+
+That writes `packages/mcp/dist/layerwise-mcp.mjs` and the chunks it loads. It needs Node 22 or later and stays inside the repository: Manifold, which cuts the parts, is loaded from `packages/mcp/node_modules`.
+
+## Add it to your chat app
+
+Use the full path to `dist/layerwise-mcp.mjs` in your checkout. In JSON on Windows, write it with `\\` or `/`.
+
+**Claude Desktop.** Settings → Developer → Edit Config opens `claude_desktop_config.json`. Add the server and restart the app:
+
+```json
+{
+  "mcpServers": {
+    "layerwise": {
+      "command": "node",
+      "args": ["C:/path/to/layerwise/packages/mcp/dist/layerwise-mcp.mjs"]
+    }
+  }
+}
+```
+
+**Claude Code:**
+
+```
+claude mcp add layerwise -- node /path/to/layerwise/packages/mcp/dist/layerwise-mcp.mjs
+```
+
+**Cursor:** the same `mcpServers` block as Claude Desktop, in `.cursor/mcp.json` (one project) or `~/.cursor/mcp.json` (every project).
+
+**VS Code:** in `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "layerwise": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/path/to/layerwise/packages/mcp/dist/layerwise-mcp.mjs"]
+    }
+  }
+}
+```
+
+Then ask, for example: "Orient C:\parts\hook.stl for strength, it holds a bag hanging from the tip". Or pick the `print_this_part` prompt, which walks the chat through it.
+
+## Tools
+
+| Tool | What it does |
+|------|--------------|
+| `analyse_part` | Reads an STL, OBJ or 3MF, repairs it in memory and gives the sizes, the repair report and seven views of the part, so the chat can see what it is and where the forces go |
+| `orient` | Searches about 200 orientations for the goal (strength, looks, speed, least material or balanced) and gives the top 3, each with support, height, bed contact, the reasons, and a range of filament, time and cost. The pose as loaded comes too, to compare |
+| `recommend_settings` | The slicer settings to start from for one of those options and the filament, each with its reason, and what to check before printing |
+| `split` | For a part bigger than the bed: where to cut, the pieces and the dowels |
+| `export` | Writes the 3MF (with PrusaSlicer's and Bambu Studio/OrcaSlicer's per-object settings) or an STL with a settings sheet, next to the part or in a folder you name. A part that doesn't fit the bed comes as one file per piece and one for the dowels. Nothing is overwritten: a second export gets `-2` |
+
+Every tool takes `lang: "pt"` for the reasons and settings in Portuguese.
+
+## What goes where
+
+The file is read and written on your computer. The chat app sees what the tools return: numbers, text and the seven small views from `analyse_part`. Those reach the model your chat app uses, the same as anything you paste into that chat.
+
+## Tests
+
+```
+pnpm --filter layerwise-mcp test
+```
+
+The engine on test parts written to a temporary folder, the whole server through an MCP client in memory, and the server started as its own process over stdio, the way a chat app starts it. No model is called.

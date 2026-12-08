@@ -260,18 +260,18 @@ One interface, `AIProvider.recognise(views, geometry) → PartInsight`, so addin
 
 The providers above need an API key, paid per use. Most people have a chat account instead (Claude, ChatGPT), often on a free plan. A chat plan can't be spent from inside another app: there is no "sign in with Claude" for that, and using a chat login that way is against the terms. MCP turns it around: the user stays in their own chat, and the chat calls Layerwise.
 
-- **Local server** (`packages/mcp`, published as `layerwise-mcp`). Runs on the user's computer, started by the chat app: Claude Desktop (an extension or `npx layerwise-mcp`), Claude Code, Cursor, VS Code. Works on Claude's free plan.
+- **Local server** (`packages/mcp`, built to one `dist/layerwise-mcp.mjs`; on npm as `layerwise-mcp` later). Runs on the user's computer, started by the chat app: Claude Desktop (a config entry now, an extension or `npx layerwise-mcp` once it is published), Claude Code, Cursor, VS Code. Works on Claude's free plan.
 - **Tools:**
-  - `analyse_part`: reads a file from disk and returns the repair report, sizes and the seven views (the software renderer in `scripts/`, no browser);
+  - `analyse_part`: reads a file from disk and returns the repair report, sizes and the seven views (the software renderer in `packages/mcp/src/views.ts`, no browser);
   - `orient`: the top 3 poses for a goal, with the numbers and the reasons;
   - `recommend_settings`;
   - `split`: where to cut and the dowels;
   - `export`: writes the 3MF, STL and sheet next to the part (Phase 5's package).
-- **Prompts:** how to read the views and place the loads, and what to ask the user. The chat model does the AI card's job (§3.1); the engine still decides.
+- **Prompts:** `print_this_part`: how to read the views and place the loads, and what to ask the user. The chat model does the AI card's job (§3.1); the engine still decides.
 - **Privacy:** the file never leaves the computer. The chat sees the same summary and views a cloud provider sees today (§3.4), and the user chose that chat.
 - **Not now:** a remote server. claude.ai on the web and ChatGPT only take remote MCP, which needs a public server (hosting costs) and would send the mesh to it, breaking D3. ChatGPT's full MCP support is also limited to paid workspace plans. Revisit only if a server exists for another reason.
 - **Later:** MCP Apps (the official extension for UI inside the chat, supported by Claude and ChatGPT) could show the 3D view and the result card in the chat.
-- **Tests:** unit tests and the MCP Inspector, no model and no API credits. The chat check runs in the user's own Claude Desktop.
+- **Tests:** unit tests, an MCP client talking to the server in memory, and the server started as its own process over stdio (what the Inspector would do, in CI). No model and no API credits. The chat check runs in the user's own Claude Desktop.
 
 ---
 
@@ -432,6 +432,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | 3 | ✅ Filament table, printer profile, "choose for me", the filament in the search, and recommended settings with a reason each (205 tests). Done-when passes on the 20 parts (below) | Nothing for "done when". The values are datasheet starting points; the Phase 8 prints check them |
 | 4 | ✅ Bed size, estimates as ranges, the side-by-side comparison, where to cut (core), the cut and dowels (Manifold, `packages/cut`), each piece searched, the split card and the exploded view (257 tests). Done-when passes on 3 large parts × 3 beds, on my measures (below) | Nothing for "done when" as defined: "printable" means it passes the split check, not a slicer. The pieces now slice in all three slicers (Phase 5 below); printing them is owed. Dovetails come later |
 | 5 | ✅ The part as it will print, the 3MF with PrusaSlicer's and Bambu/Orca's per-object settings, the STL with a settings sheet (Cura's names, EN/PT), the PDF report, the export card (338 tests). Done-when passes: the 43 exported files open in PrusaSlicer 2.9.7, OrcaSlicer 2.5.3 and Bambu Studio 2.9.2 with the pose and settings kept, and slice with them (below) | Nothing for "done when". Checked through the slicers' command lines, not yet looked at in their windows; no print yet |
+| 5b | 🟡 `layerwise-mcp`: the five tools and the prompt over the same engine as the app, the bundle a chat app starts with `node`, setup for Claude Desktop, Claude Code, Cursor and VS Code (357 tests). The server side of done-when passes over stdio (below) | The chat itself: asking Claude Desktop on the free plan to orient a part for strength. That runs in the owner's own Claude Desktop, so it is not done until then. Not on npm yet |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
 
@@ -465,7 +466,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 **Phase 2, the done-when check:**
 
 - [packages/ai/src/doneWhen.test.ts](../packages/ai/src/doneWhen.test.ts) runs every step after the model for real (a reply in the Messages API's shape, reading it, placing the load, searching with it) on the shelf bracket, the hook and the phone stand. The answers are **simulated**: written by hand in the model's format ([simulated.ts](../packages/ai/src/simulated.ts)). It shows the pipeline turns a right answer into the right force on the right face, and that a wrong direction or an unsure answer fails.
-- `pnpm ai:live` asks the real Claude the same question and writes `docs/validation-ai.md`, labelled live, with the model and date. It is billed to whoever runs it, so CI never runs it, and neither does the project: there is no live result. Node has no GPU, so its views come from a small software renderer (`scripts/render-views.ts`) with the app's framing and colours.
+- `pnpm ai:live` asks the real Claude the same question and writes `docs/validation-ai.md`, labelled live, with the model and date. It is billed to whoever runs it, so CI never runs it, and neither does the project: there is no live result. Node has no GPU, so its views come from a small software renderer (`packages/mcp/src/views.ts`, shared with the MCP server) with the app's framing and colours.
 
 **Phase 3, what exists** (`packages/materials`, the questions and results in `#ask`):
 
@@ -510,6 +511,20 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 - [packages/export/src/check.ts](../packages/export/src/check.ts) exports the 20 test parts (each in the pose the engine picks for its goal, goals and five materials in turn) and every piece and dowel plate of the split check, as the app does, and reads each file back from its bytes: the app's own 3MF reader opens it, every object keeps its triangles and volume, stands on z = 0 inside the bed, and carries exactly the settings for both slicer families; the STL of the same pose reads back the same. Result: 43 of 43 ([docs/export-check.md](export-check.md)).
 - `pnpm slicer-check` opens those 43 files in PrusaSlicer 2.9.7, OrcaSlicer 2.5.3 and Bambu Studio 2.9.2 through their command lines: each loads and saves the file as its own (pose and every setting kept), then slices it on a printer with the file's bed (the layer height in the G-code is the object's, and ironing is there when asked). Real runs ([docs/slicer-check.md](slicer-check.md)).
 - Not checked: the files in the slicers' windows, and printing.
+
+**Phase 5b, what exists** (`packages/mcp`, setup in [its README](../packages/mcp/README.md)):
+
+- The same engine as the app, in Node: the file is read from disk (STL, OBJ, 3MF, up to 500 MB) and repaired in memory, the search and the settings are the app's, and so are the words: the reasons, settings and notes come from the app's EN/PT locale files.
+- `analyse_part` gives the sizes, the repair report and the seven views as PNG, each after its name, so the chat model reads the part the way the AI card does (§3.1). `orient` gives the top 3 and the pose as loaded, with reasons and ranges of filament, time and cost; `recommend_settings` the settings for one option; `split` the cut and the dowels; `export` writes next to the part (or in a folder it is given), never over an existing file. Every result also comes as structured data.
+- The forces are directions in the file's own frame, with an optional point as fractions of the box; the server finds the faces they act on, as a click in the app does.
+- No answer means a default the chat is told about: balanced, PLA, a 220 × 220 × 250 mm bed, no forces.
+- Built with esbuild into `dist/` (the dynamic imports of the AI providers stay as chunks that never load); Manifold stays outside and loads only when a part is cut.
+
+**Phase 5b, the check so far:**
+
+- In tests ([server.test.ts](../packages/mcp/src/server.test.ts), [stdio.test.ts](../packages/mcp/src/stdio.test.ts)): a client lists the tools and the prompt, gets the seven views, orients the hook for strength with a force (three options, reasons in words, the estimate), answers in Portuguese, writes the 3MF next to the part and reads it back, and turns a wrong path into an error the chat can read. Over stdio, the server started as a chat app starts it cuts the 220 mm rail into pieces and writes each one next to it.
+- By hand, the built bundle started from another folder: the hook analysed (7 views, 0.4 s), oriented for strength in Portuguese (191 poses, 36 ms), exported to a 3MF next to it; the rail split for a 220 mm bed.
+- Not checked yet: a real chat. Asking Claude Desktop on the free plan is the owner's step, in their own app.
 
 **Known limits, on purpose for v0:**
 

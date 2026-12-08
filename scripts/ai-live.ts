@@ -26,7 +26,7 @@ import { summariseGeometry } from '../packages/ai/src/geometry';
 import { createClaudeProvider } from '../packages/ai/src/providers/claude';
 import { CLAUDE_MODES, type ClaudeMode, type RecogniseResult } from '../packages/ai/src/types';
 import type { Vec3 } from '../packages/core/src/index';
-import { renderViewsNode } from './render-views';
+import { renderViewsNode } from '../packages/mcp/src/views';
 
 const root = resolve(import.meta.dirname, '..');
 const { values } = parseArgs({
@@ -123,7 +123,7 @@ ${lines.join('\n')}
 
 **${passed} of ${rows.length} passed.** ${tokens.toLocaleString('en')} tokens in total.
 
-The views were drawn by \`scripts/render-views.ts\` (no GPU in Node): same framing, colours and
+The views were drawn by \`packages/mcp/src/views.ts\` (no GPU in Node): same framing, colours and
 light as the app, without the edge lines and the in-image label the browser adds. Each view is
 named in text right before its image, as in the app. Rerun with \`pnpm ai:live\`.
 `;

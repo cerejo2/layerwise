@@ -13,11 +13,13 @@ packages/materials/  the filament table, the printer profile, "choose for me", t
 packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes, the split check
 packages/export/ the part as it will print, the 3MF with each slicer's settings, the STL and sheet, the PDF report
 packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
-scripts/         Node scripts: benchmark, ai-live, the software view renderer
+packages/mcp/    layerwise-mcp: the engine as MCP tools for the user's own chat, in Node;
+                 the software view renderer (views.ts) lives here too
+scripts/         Node scripts: benchmark, slicer-check, ai-live
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
 ```
 
-More packages (`mcp`, `farm`) are created in the phase that needs them, not before.
+More packages (`farm`) are created in the phase that needs them, not before.
 
 ## Commands
 
@@ -37,6 +39,8 @@ pnpm bench          # simulated benchmark + 1b check + split check + export chec
 pnpm slicer-check   # opens those 3MF files in real PrusaSlicer, OrcaSlicer and Bambu Studio
                     # (--in <dir> --work <dir> --prusa <exe> --orca <exe> --bambu <exe>)
                     # → docs/slicer-check.md. The slicers are not in the repo: download them
+pnpm --filter layerwise-mcp build   # dist/layerwise-mcp.mjs, what a chat app starts
+                    # with node (setup: packages/mcp/README.md)
 pnpm ai:live        # live Phase 2 check against Claude → docs/validation-ai.md
                     # spends API credits: never run it, and never call a paid AI API from here
 ```
@@ -55,6 +59,7 @@ CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and bui
 - **Design gate:** before Phase 1b passes, design work means tokens and copy only. Skills per phase are in WORKFLOW §5.5; every UI phase ends with an `/unslop:unslop` check.
 - **Simulated is labelled simulated.** The benchmark opponent is a Tweaker-style auto-orient written here, not OrcaSlicer, and the 1b check is Tsai-Hill on paper. Never present those numbers as real runs or prints.
 - **Privacy:** user meshes never leave the browser unless the user picks a cloud AI provider. Even then only the seven rendered views and the geometry summary go, after the consent dialog.
+  The MCP server reads and writes files on the user's computer only; the chat sees what the tools return (numbers, text, the seven views).
 - **Manifold loads on demand.** `@layerwise/cut` imports `manifold-3d` only inside `loadManifold()`, so the WASM reaches the browser only when a part is cut. Where to cut is decided in core, in plain TypeScript.
 - **AI providers load on demand.** `@layerwise/ai`'s index must not import a provider or zod statically: the SDKs only reach the browser when the user picks that provider (`load.ts`).
 

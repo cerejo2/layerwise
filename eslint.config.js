@@ -25,8 +25,14 @@ export default defineConfig(
     },
   },
   {
-    // Config files run in Node.
-    files: ['*.{js,ts}', 'apps/*/*.{js,ts}', 'packages/*/*.{js,ts}', 'scripts/**/*.ts'],
+    // Config files, scripts and the MCP server run in Node.
+    files: [
+      '*.{js,mjs,ts}',
+      'apps/*/*.{js,mjs,ts}',
+      'packages/*/*.{js,mjs,ts}',
+      'scripts/**/*.ts',
+      'packages/mcp/src/**/*.ts',
+    ],
     languageOptions: { globals: globals.node },
   },
 );

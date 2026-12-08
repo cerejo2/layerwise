@@ -1,10 +1,10 @@
 /**
- * The seven views an AI looks at, drawn without a GPU, for Node scripts (`pnpm ai:live`). Same
+ * The seven views an AI looks at, drawn without a GPU, for Node: the MCP server and `pnpm ai:live`. Same
  * framing, colours and light as the browser's renderer (apps/web/src/tool/capture.ts); no edge
  * lines and no label in the image (the prompt names each view in text right before it).
  */
 import { deflateSync } from 'node:zlib';
-import { VIEW_NAMES, viewBasis, type Vec3, type ViewName } from '../packages/core/src/index';
+import { VIEW_NAMES, viewBasis, type Vec3, type ViewName } from '@layerwise/core';
 
 const SIZE = 512;
 const SUPERSAMPLE = 2;
