@@ -23,3 +23,26 @@ export {
   type SheetLang,
   type SheetRow,
 } from './sheet';
+export {
+  A4,
+  PdfDocument,
+  PdfPage,
+  jpegImage,
+  pdfLiteral,
+  textWidth,
+  winAnsi,
+  type PdfFont,
+  type PdfImage,
+  type Rgb,
+} from './pdf';
+export {
+  REPORT_PAGE,
+  layoutReport,
+  wrap,
+  writeReport,
+  type Draw,
+  type LaidOutPage,
+  type Report,
+  type ReportBlock,
+  type ReportImage,
+} from './report';
