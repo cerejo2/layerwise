@@ -1,6 +1,6 @@
 # Layerwise: Build Workflow
 
-> Status: draft v0.2 · Owner: Rodrigo Cerejo (Cerejo) · Updated: 2026-12-07
+> Status: draft v0.2 · Owner: Rodrigo Cerejo (Cerejo) · Updated: 2026-12-08
 >
 > This is the working plan: what the product does, how the engine thinks, and the order we build it in.
 > The README is the public face. This file is the map.
@@ -422,7 +422,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 >
 > 🚦 It is also the **design gate**: before 1b, design means tokens only. The debug viewer in Phase 1 counts as engine work. It exists to see why the score picked an orientation, and Phase 6 polishes it into the search-swarm animation.
 
-### Progress (updated 2026-12-07)
+### Progress (updated 2026-12-08)
 
 | Phase | State | What's left for "done when" |
 |-------|-------|------------------------------|
@@ -430,7 +430,8 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | 1 | 🟡 Engine v0, repair, STL/OBJ/3MF, 20 test parts and the debug viewer built and tested (101 tests). Benchmark and 1b **simulated** (below) | Run the 20 parts through real OrcaSlicer; the 1b prints at NERD; the 500k-triangle timing on the reference laptop |
 | 2 | 🟡 Questions screen (`#ask`), face picking, Claude/Gemini/Ollama adapters, built and tested (153 tests). Done-when check passes with **simulated** answers (below) | A check against a live model. Not planned: it costs API credits, and the project doesn't spend any. `pnpm ai:live` stays for anyone who runs it with their own key |
 | 3 | ✅ Filament table, printer profile, "choose for me", the filament in the search, and recommended settings with a reason each (205 tests). Done-when passes on the 20 parts (below) | Nothing for "done when". The values are datasheet starting points; the Phase 8 prints check them |
-| 4 | ✅ Bed size, estimates as ranges, the side-by-side comparison, where to cut (core), the cut and dowels (Manifold, `packages/cut`), each piece searched, the split card and the exploded view (257 tests). Done-when passes on 3 large parts × 3 beds, on my measures (below) | Nothing for "done when" as defined: "printable" means it passes the split check, not a slicer. Slicing and printing the pieces is owed; dovetails come later |
+| 4 | ✅ Bed size, estimates as ranges, the side-by-side comparison, where to cut (core), the cut and dowels (Manifold, `packages/cut`), each piece searched, the split card and the exploded view (257 tests). Done-when passes on 3 large parts × 3 beds, on my measures (below) | Nothing for "done when" as defined: "printable" means it passes the split check, not a slicer. The pieces now slice in all three slicers (Phase 5 below); printing them is owed. Dovetails come later |
+| 5 | ✅ The part as it will print, the 3MF with PrusaSlicer's and Bambu/Orca's per-object settings, the STL with a settings sheet (Cura's names, EN/PT), the PDF report, the export card (338 tests). Done-when passes: the 43 exported files open in PrusaSlicer 2.9.7, OrcaSlicer 2.5.3 and Bambu Studio 2.9.2 with the pose and settings kept, and slice with them (below) | Nothing for "done when". Checked through the slicers' command lines, not yet looked at in their windows; no print yet |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
 
@@ -494,7 +495,21 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 
 - [packages/cut/src/check.ts](../packages/cut/src/check.ts) cuts three large parts that are not among the 20 (a 400 mm rail, a 330 mm tube, a 300 × 300 carpenter's square) for beds of 180, 220 and 256 mm, and measures every piece without reusing the cutting code: 2 or 3 pieces, closed, fitting and steady in the pose the search picks, every hole as planned with its wall intact, and the volume conserved minus the holes. Result: 9 of 9 ([docs/split-check.md](split-check.md)). A test runs the same check in CI.
 - `pnpm bench --stl <dir>` writes the pieces as STL, each in the pose the search picked and turned to fit the bed, with the dowels lying on their flat, ready to slice by hand.
-- "Printable" means it passes these measures. No slicer has seen the pieces yet, and none has been printed.
+- "Printable" means it passes these measures. Since Phase 5 the pieces also slice in all three slicers; none has been printed.
+
+**Phase 5, what exists** (`packages/export`, the export card in `#ask`):
+
+- The part as it will print: turned so the chosen side is down, on z = 0, and turned about the vertical only when that is the only way it fits the bed. Every file starts from it.
+- 3MF: one object per print, already in the bed frame, with the per-object settings each slicer reads (`Slic3r_PE_model.config` for PrusaSlicer, `model_settings.config` for Bambu Studio and OrcaSlicer), from their source at the pinned releases. No project configuration, so the user's printer profile stays. Temperatures, fan and speeds belong to the filament and the printer, so they go on the sheet, not in the file. The Application line says Layerwise.
+- STL and sheet: the part turned, and a plain-text sheet in English or Portuguese with each setting, its reason and where Cura 5.14 keeps it (in Cura's own words).
+- PDF report: written here, no library. The pictures of the part, the numbers, why this pose, a table of settings per piece, what to check before printing. Standard fonts, A4, a page number on every page.
+- The export card: 3MF, STL + sheet, PDF. A split part gives one ZIP with a file per piece and one plate of dowels.
+
+**Phase 5, the done-when check:**
+
+- [packages/export/src/check.ts](../packages/export/src/check.ts) exports the 20 test parts (each in the pose the engine picks for its goal, goals and five materials in turn) and every piece and dowel plate of the split check, as the app does, and reads each file back from its bytes: the app's own 3MF reader opens it, every object keeps its triangles and volume, stands on z = 0 inside the bed, and carries exactly the settings for both slicer families; the STL of the same pose reads back the same. Result: 43 of 43 ([docs/export-check.md](export-check.md)).
+- `pnpm slicer-check` opens those 43 files in PrusaSlicer 2.9.7, OrcaSlicer 2.5.3 and Bambu Studio 2.9.2 through their command lines: each loads and saves the file as its own (pose and every setting kept), then slices it on a printer with the file's bed (the layer height in the G-code is the object's, and ironing is there when asked). Real runs ([docs/slicer-check.md](slicer-check.md)).
+- Not checked: the files in the slicers' windows, and printing.
 
 **Known limits, on purpose for v0:**
 

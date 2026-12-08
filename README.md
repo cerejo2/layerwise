@@ -78,7 +78,7 @@ Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/W
 - [ ] Phase 2: objective questions + AI recognition. *The questions screen is built: click a face to put a force on it, mark the faces that show, or let Claude, Gemini or Ollama fill the answers in for you to check. The recognition check passes with simulated answers ([test](packages/ai/src/doneWhen.test.ts)). It hasn't been run against a live model, because that costs API credits.*
 - [x] Phase 3: materials and settings. *Ten filaments, "choose for me" from your goal, where the part lives and your printer, and the slicer settings to start from, each with its reason in English and Portuguese. The filament changes the search too: its overhang limit, warping, and TPU's dislike of supports. The values come from datasheets; the real prints in Phase 8 check them.*
 - [x] Phase 4: comparison and splitting. *The three options and the pose as loaded side by side, with time, filament and cost as ranges at your price per kg. A part bigger than your bed is cut where it is narrowest, away from the faces and forces you marked, into 2 or 3 pieces joined by dowels (or glue where the wall is too thin); each piece gets its own pose, settings and estimate, and the 3D view shows them apart. The check passes on three large parts and three beds ([split check](docs/split-check.md)): that means my measures, not a slicer. Dovetails come later.*
-- [ ] Phase 5: export
+- [x] Phase 5: export. *A 3MF that opens in PrusaSlicer, OrcaSlicer and Bambu Studio already turned and with its settings on the part; an STL with a settings sheet that says where Cura keeps each one; a PDF report to keep or send. A split part comes as one ZIP, a file per piece and one for the dowels. All 43 exported files read back right ([export check](docs/export-check.md)) and slice in the three slicers with the settings they carry ([slicer check](docs/slicer-check.md)): real runs through their command lines, not yet a print.*
 - [ ] Phase 5b: a local MCP server, so your own Claude chat can use the engine on any plan, free included
 - [ ] Phase 6: interface, motion, showroom and landing page
 - [ ] Phase 7: print-service mode (with the 3D sign-in page)
@@ -91,7 +91,7 @@ React + TypeScript (Vite), three.js (React Three Fiber), Manifold (WASM), Web Wo
 
 ## Development
 
-Needs Node 24+ and pnpm 12. Right now you get two screens. `http://localhost:5173/#ask` is the questions screen: open a test part or your own STL, OBJ or 3MF, tell it what the part is for (or connect an AI), and get the top three orientations with the settings to print them. When the part doesn't fit your bed, it shows where to cut it and how to join the pieces. `#debug` is the engine's debug view: what it repaired, every pose it tried and why it picked its top three.
+Needs Node 24+ and pnpm 12. Right now you get two screens. `http://localhost:5173/#ask` is the questions screen: open a test part or your own STL, OBJ or 3MF, tell it what the part is for (or connect an AI), and get the top three orientations with the settings to print them. When the part doesn't fit your bed, it shows where to cut it and how to join the pieces. Then take it to your slicer: a 3MF, an STL with a settings sheet, or a PDF report. `#debug` is the engine's debug view: what it repaired, every pose it tried and why it picked its top three.
 
 ```bash
 pnpm install

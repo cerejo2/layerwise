@@ -29,9 +29,14 @@ pnpm typecheck      # tsc --noEmit, every package
 pnpm lint           # ESLint (flat config at the root)
 pnpm format         # Prettier (Markdown is excluded on purpose)
 pnpm build          # typecheck + production build
-pnpm bench          # simulated benchmark + 1b check + split check → docs/benchmark.md,
-                    # docs/validation-simulated.md, docs/split-check.md
-                    # (--stl <dir> also writes the 20 test parts and the split pieces as STL)
+pnpm bench          # simulated benchmark + 1b check + split check + export check →
+                    # docs/benchmark.md, docs/validation-simulated.md, docs/split-check.md,
+                    # docs/export-check.md
+                    # (--stl <dir> also writes the 20 test parts and the split pieces as STL;
+                    #  --3mf <dir> writes every exported 3MF and a manifest, for slicer-check)
+pnpm slicer-check   # opens those 3MF files in real PrusaSlicer, OrcaSlicer and Bambu Studio
+                    # (--in <dir> --work <dir> --prusa <exe> --orca <exe> --bambu <exe>)
+                    # → docs/slicer-check.md. The slicers are not in the repo: download them
 pnpm ai:live        # live Phase 2 check against Claude → docs/validation-ai.md
                     # spends API credits: never run it, and never call a paid AI API from here
 ```
