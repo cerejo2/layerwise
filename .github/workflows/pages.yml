@@ -1,9 +1,11 @@
 name: Pages
 
-# Publishes the app at https://cerejo2.github.io/layerwise/, with:
-# - oauth/consent/: the connector's consent step (Supabase's OAuth server sends people there);
-# - connector/: the connector's bundle, which the Supabase Edge Function imports when deployed
-#   (supabase/functions/mcp/index.ts).
+# Publishes the app at https://cerejo2.github.io/layerwise/, with oauth/consent/, the
+# connector's consent step (Supabase's OAuth server sends people there).
+#
+# The connector's bundle goes to the `connector` branch too, one commit each time it changes:
+# the Supabase Edge Function imports it from there through jsDelivr, pinned to that commit
+# (supabase/functions/mcp/index.ts). Supabase's deploy only fetches imports from known hosts.
 
 on:
   push:
@@ -11,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # the connector branch
   pages: write
   id-token: write
 
@@ -42,14 +44,34 @@ jobs:
       - name: Build the connector bundle
         run: pnpm --filter layerwise-mcp build
 
-      - name: Add the consent page, the 404 fallback and the connector
+      - name: Add the consent page and the 404 fallback
         run: |
           out=apps/web/dist
-          mkdir -p "$out/oauth/consent" "$out/connector"
+          mkdir -p "$out/oauth/consent"
           cp "$out/index.html" "$out/oauth/consent/index.html"
           cp "$out/index.html" "$out/404.html"
-          cp -r supabase/functions/mcp/bundle/. "$out/connector/"
           touch "$out/.nojekyll"
+
+      - name: Commit the connector bundle to the connector branch, if it changed
+        run: |
+          git fetch -q origin +refs/heads/connector:refs/remotes/origin/connector || true
+          if git rev-parse --verify -q origin/connector >/dev/null; then
+            git worktree add -q -B connector ../connector origin/connector
+          else
+            git worktree add -q --orphan -b connector ../connector
+          fi
+          find ../connector -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r supabase/functions/mcp/bundle/. ../connector/
+          rm -f ../connector/manifold.wasm
+          cd ../connector
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The bundle did not change"
+          else
+            git -c user.name=cerejo2 -c user.email=cerejo@ua.pt commit -q -m "Connector bundle for ${GITHUB_SHA::7}"
+            git push -q origin connector
+          fi
+          echo "connector branch at $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-pages-artifact@v4
         with:

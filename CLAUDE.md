@@ -7,6 +7,8 @@ Goal-driven 3D-print assistant that runs entirely in the browser. The plan is [d
 ```
 apps/web/        Vite + React app (and later the landing page)
   src/tool/      the questions screen (#ask): store, 3D picking, AI card and dialogs
+  src/account/   the one-click account (Supabase Auth, plain fetch), the connector's consent
+                 step (/oauth/consent), My parts (#parts), the privacy page (#privacy)
   src/debug/     the engine's debug view (#debug)
 packages/core/   the engine: pure TypeScript, no DOM
 packages/materials/  the filament table, the printer profile, "choose for me", the settings rules
@@ -15,7 +17,9 @@ packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded 
 packages/export/ the part as it will print, the 3MF with each slicer's settings, the STL and sheet, the PDF report
 packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
 packages/mcp/    layerwise-mcp: the engine as MCP tools for the user's own chat, in Node;
-                 the software view renderer (views.ts) lives here too
+                 the software view renderer (views.ts) lives here too; http.ts and remote.ts
+                 are the connector (the same server over HTTP, signed in through Supabase)
+supabase/        the connector's Edge Function, the database migrations, config.toml
 scripts/         Node scripts: benchmark, slicer-check, ai-live
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
 ```
@@ -41,7 +45,9 @@ pnpm slicer-check   # opens those 3MF files in real PrusaSlicer, OrcaSlicer and 
                     # (--in <dir> --work <dir> --prusa <exe> --orca <exe> --bambu <exe>)
                     # → docs/slicer-check.md. The slicers are not in the repo: download them
 pnpm --filter layerwise-mcp build   # dist/layerwise-mcp.mjs, what a chat app starts
-                    # with node (setup: packages/mcp/README.md)
+                    # with node (setup: packages/mcp/README.md), and the connector's bundle
+                    # in supabase/functions/mcp/bundle/ (git-ignored, published by Pages)
+pnpm --filter layerwise-mcp check:edge  # runs that bundle as the Edge Function does
 pnpm ai:live        # live Phase 2 check against Claude → docs/validation-ai.md
                     # spends API credits: never run it, and never call a paid AI API from here
 ```

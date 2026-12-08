@@ -1,9 +1,11 @@
 // The connector: Layerwise's MCP server for Claude's directory (docs/WORKFLOW.md §3.5).
 //
 // The code lives in packages/mcp. `pnpm --filter layerwise-mcp build` bundles it with Manifold
-// inside, and the Pages workflow publishes that bundle at <app>/connector/. This function
-// imports it from there, so deploying it uploads only this file; Supabase bundles the imports
-// at deploy time. Deploy after the site has the version you want.
+// inside, and the Pages workflow commits that bundle to the `connector` branch. This function
+// imports it from there through jsDelivr (one of the hosts Supabase's deploy fetches from),
+// pinned to a commit, so deploying uploads only this file and a deploy is repeatable. To ship
+// a new version: wait for the Pages run, put the connector branch's commit in CONNECTOR below,
+// and deploy.
 //
 // Deployed with JWT checks off at the gateway: the handler answers unsigned calls with the
 // 401 that tells Claude where to sign in, and checks every token itself.
@@ -12,8 +14,8 @@ import {
   supabaseStore,
   supabaseVerify,
   useManifoldBinary,
-} from 'https://cerejo2.github.io/layerwise/connector/layerwise-remote.mjs';
-import wasm from 'https://cerejo2.github.io/layerwise/connector/manifold-wasm.mjs';
+} from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@CONNECTOR/layerwise-remote.mjs';
+import wasm from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@CONNECTOR/manifold-wasm.mjs';
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
 const key = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
