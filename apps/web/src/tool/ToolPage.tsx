@@ -13,7 +13,7 @@ import {
   type FixtureId,
 } from '@layerwise/core';
 import { overhangDegFor } from '@layerwise/materials';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppHeader, SkipLink } from '../components/AppHeader';
@@ -23,7 +23,9 @@ import { Chevron, Field, chip, chipOff, chipOn, overlay, panel } from '../compon
 import { BedScene } from '../debug/PartView';
 import { SUMMARY_METRICS, useFormat } from '../lib/format';
 import { AskScene } from './AskScene';
+import { setRenderer } from './capture';
 import { CompareCard } from './CompareCard';
+import { ExportCard } from './ExportCard';
 import { InsightCard } from './InsightCard';
 import { Questions } from './Questions';
 import { SettingsCard } from './SettingsCard';
@@ -133,6 +135,7 @@ export default function ToolPage() {
               <Results />
               {s.ranking?.fits && <SplitCard />}
               <SettingsCard />
+              <ExportCard />
             </>
           )}
         </div>
@@ -222,6 +225,16 @@ function SearchStatus() {
 }
 
 /** The single canvas: questions scene while asking, the bed once there is a result. */
+/** Lends the canvas's renderer to the report's pictures (one WebGL context in the tool). */
+function RendererHandle() {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    setRenderer(gl);
+    return () => setRenderer(null);
+  }, [gl]);
+  return null;
+}
+
 function Viewport() {
   const { t } = useTranslation();
   const f = useFormat();
@@ -256,6 +269,7 @@ function Viewport() {
             dpr={[1, 2]}
             camera={{ fov: 35, near: 0.5, far: 5000, position: [120, 90, 160] }}
           >
+            <RendererHandle />
             {pieces ? (
               <SplitScene split={pieces} />
             ) : showBed && s.pose ? (

@@ -549,5 +549,58 @@
       "intro": "I moved the pieces apart so you can see the cuts. Each column is a piece in the best pose I found for it.",
       "pose": "Pose"
     }
+  },
+  "export": {
+    "title": "Take it to your slicer",
+    "intro": "The part turned as it will print, with the settings above",
+    "introPieces_one": "The piece and the dowels, each turned as it will print, with its own settings",
+    "introPieces_other": "The {{count}} pieces and the dowels, each turned as it will print, with its own settings",
+    "threemf": {
+      "label": "3MF for PrusaSlicer, OrcaSlicer, Bambu Studio",
+      "note": "It opens turned, with the settings on the part. Temperatures, fan and speed stay with your filament profile."
+    },
+    "stl": {
+      "label": "STL and settings sheet",
+      "note": "For Cura and any other slicer: the part turned, and a sheet with each setting and where Cura keeps it"
+    },
+    "pdf": {
+      "label": "PDF report",
+      "note": "The pose, why I picked it, the settings and the estimate, to keep or to send to whoever prints it"
+    },
+    "zipNote": "One ZIP, one file per piece and one for the dowels",
+    "working": "Making the file…",
+    "saved": "Saved {{name}}",
+    "error": "I couldn't make the file. Try again; if it keeps failing, reload the page",
+    "file": {
+      "piece": "piece-{{n}}",
+      "dowels": "dowels",
+      "settings": "settings",
+      "report": "report"
+    },
+    "sheet": {
+      "inCura": "In Cura",
+      "printer": "{{nozzle}} mm nozzle, {{bed}} mm bed",
+      "slicers": "In PrusaSlicer, OrcaSlicer and Bambu Studio, open the 3MF instead: it carries these settings, except temperatures, fan and speed, which you set in the filament profile"
+    },
+    "report": {
+      "title": "Print report",
+      "onBed": "On the bed, as it will print",
+      "asLoaded": "As it came in the file",
+      "asLoadedWhy": "This is the pose the file came in: you picked it over my options",
+      "goal": "Goal",
+      "material": "Material",
+      "environment": "Where it lives",
+      "printer": "Printer",
+      "why": "Why this pose",
+      "settings": "Settings",
+      "setting": "Setting",
+      "value": "Value",
+      "reason": "Why",
+      "footer": "Layerwise · starting values: check them against your spool and your slicer"
+    },
+    "introPiecesGlue_one": "The piece, turned as it will print, with its own settings",
+    "introPiecesGlue_other": "The {{count}} pieces, each turned as it will print, with its own settings",
+    "zipNoteGlue": "One ZIP, one file per piece",
+    "dowel": "Dowel Ø{{d}} × {{l}} mm"
   }
 }

@@ -164,3 +164,132 @@ export function captureViews(): RenderedView[] {
   if (!capture) throw new Error('The 3D view is not ready.');
   return capture();
 }
+
+// --- The report's pictures -------------------------------------------------------------------
+
+let renderer: THREE.WebGLRenderer | null = null;
+
+/** The scene on screen hands over its renderer, so the report draws with the same context. */
+export function setRenderer(gl: THREE.WebGLRenderer | null): void {
+  renderer = gl;
+}
+
+const SHOT_W = 1000;
+const SHOT_H = 750;
+/** The bed under the part, a step darker than the paper. */
+const PLATE = 0xdedbd5;
+/** Seen from the front, a little to the right and above, like standing at the printer. */
+const SHOT_FROM = new THREE.Vector3(0.55, -1, 0.75).normalize();
+
+/**
+ * Parts in the bed frame (z up, mm) on a light plate, as a JPEG for the PDF. The same fixed
+ * colours as the AI's views: the report is printed and read on paper, whatever the page theme.
+ */
+export async function renderShot(meshes: Float32Array[]): Promise<Uint8Array> {
+  const gl = renderer;
+  if (!gl) throw new Error('The 3D view is not ready.');
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(PAPER);
+  const material = new THREE.MeshStandardMaterial({ color: PART, roughness: 0.75, metalness: 0 });
+  const edgeMaterial = new THREE.LineBasicMaterial({ color: EDGE });
+  const box = new THREE.Box3();
+  const disposables: { dispose(): void }[] = [material, edgeMaterial];
+  for (const positions of meshes) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    box.union(geometry.boundingBox as THREE.Box3);
+    scene.add(new THREE.Mesh(geometry, material));
+    disposables.push(geometry);
+    if (positions.length / 9 <= EDGES_MAX_TRIANGLES) {
+      const edges = new THREE.EdgesGeometry(geometry, 25);
+      scene.add(new THREE.LineSegments(edges, edgeMaterial));
+      disposables.push(edges);
+    }
+  }
+  const size = box.getSize(new THREE.Vector3());
+  const pad = Math.max(6, 0.12 * Math.max(size.x, size.y));
+  const plate = new THREE.PlaneGeometry(size.x + 2 * pad, size.y + 2 * pad);
+  const plateMaterial = new THREE.MeshStandardMaterial({ color: PLATE, roughness: 1 });
+  const plateMesh = new THREE.Mesh(plate, plateMaterial);
+  plateMesh.position.set(
+    (box.min.x + box.max.x) / 2,
+    (box.min.y + box.max.y) / 2,
+    box.min.z - 0.05,
+  );
+  scene.add(plateMesh);
+  disposables.push(plate, plateMaterial);
+  box.expandByPoint(new THREE.Vector3(box.min.x - pad, box.min.y - pad, box.min.z));
+  box.expandByPoint(new THREE.Vector3(box.max.x + pad, box.max.y + pad, box.min.z));
+
+  const center = box.getCenter(new THREE.Vector3());
+  const diagonal = box.getSize(new THREE.Vector3()).length() || 1;
+  const up = new THREE.Vector3(0, 0, 1);
+  const right = new THREE.Vector3().crossVectors(up, SHOT_FROM).normalize();
+  const screenUp = new THREE.Vector3().crossVectors(SHOT_FROM, right).normalize();
+  let hw = 1e-3;
+  let hh = 1e-3;
+  for (let i = 0; i < 8; i++) {
+    const c = new THREE.Vector3(
+      i & 1 ? box.max.x : box.min.x,
+      i & 2 ? box.max.y : box.min.y,
+      i & 4 ? box.max.z : box.min.z,
+    ).sub(center);
+    hw = Math.max(hw, Math.abs(c.dot(right)));
+    hh = Math.max(hh, Math.abs(c.dot(screenUp)));
+  }
+  const aspect = SHOT_W / SHOT_H;
+  if (hw / hh > aspect) hh = hw / aspect;
+  else hw = hh * aspect;
+  hw *= 1.06;
+  hh *= 1.06;
+  const camera = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 0.1, diagonal * 4);
+  camera.position.copy(center).addScaledVector(SHOT_FROM, diagonal * 2);
+  camera.up.copy(up);
+  camera.lookAt(center);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+  const key = new THREE.DirectionalLight(0xffffff, 1.8);
+  key.position
+    .copy(center)
+    .addScaledVector(new THREE.Vector3(-0.3, -0.8, 1).normalize(), diagonal * 2);
+  key.target.position.copy(center);
+  scene.add(key, key.target);
+
+  const W = SHOT_W * SUPERSAMPLE;
+  const H = SHOT_H * SUPERSAMPLE;
+  const target = new THREE.WebGLRenderTarget(W, H);
+  target.texture.colorSpace = THREE.SRGBColorSpace;
+  const previous = gl.getRenderTarget();
+  const pixels = new Uint8Array(W * H * 4);
+  try {
+    gl.setRenderTarget(target);
+    gl.render(scene, camera);
+    gl.readRenderTargetPixels(target, 0, 0, W, H, pixels);
+  } finally {
+    gl.setRenderTarget(previous);
+    target.dispose();
+    for (const d of disposables) d.dispose();
+  }
+
+  const big = document.createElement('canvas');
+  big.width = W;
+  big.height = H;
+  const bigCtx = big.getContext('2d') as CanvasRenderingContext2D;
+  const image = bigCtx.createImageData(W, H);
+  for (let y = 0; y < H; y++) {
+    image.data.set(pixels.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);
+  }
+  bigCtx.putImageData(image, 0, 0);
+  const out = document.createElement('canvas');
+  out.width = SHOT_W;
+  out.height = SHOT_H;
+  const ctx = out.getContext('2d') as CanvasRenderingContext2D;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(big, 0, 0, SHOT_W, SHOT_H);
+  const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/jpeg', 0.9));
+  if (!blob) throw new Error('The picture could not be encoded.');
+  return new Uint8Array(await blob.arrayBuffer());
+}

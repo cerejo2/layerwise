@@ -307,11 +307,13 @@ export function layoutReport(report: Report): LaidOutPage[] {
         break;
       }
       case 'images': {
+        // Every row keeps the first row's grid, so a last picture on its own isn't blown up.
+        const perRow = Math.min(3, block.items.length);
         for (let k = 0; k < block.items.length; k += 3) {
           const row = block.items
             .slice(k, k + 3)
             .map((it) => ({ ...it, image: jpegImage(it.jpeg) }));
-          const slot = (W - 12 * (row.length - 1)) / row.length;
+          const slot = (W - 12 * (perRow - 1)) / perRow;
           const sized = row.map((it) => {
             const ratio = it.image.height / it.image.width;
             const h = Math.min(slot * ratio, IMAGE_MAX_H);

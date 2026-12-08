@@ -48,9 +48,12 @@ import {
   type RankedOption,
   type RepairReport,
   type Vec3,
+  evaluate,
+  transformMesh,
+  writeZipStored,
 } from '@layerwise/core';
 import { cutPart, loadManifold, maskFor, type CutResult } from '@layerwise/cut';
-import { goalWeights, type MaterialId } from '@layerwise/materials';
+import { goalWeights, type MaterialId, type Setting } from '@layerwise/materials';
 import * as Comlink from 'comlink';
 
 export interface PartSummary {
@@ -160,13 +163,57 @@ export interface SplitSummary {
   /** Every dowel as the exploded view shows it: between its two pieces, along the cut's normal. */
   dowels: { center: Vec3; axis: Vec3; diameter: number; length: number }[];
   /** What to print besides the pieces: one entry per dowel size. */
-  prints: { diameter: number; length: number; count: number }[];
+  prints: DowelPrintSummary[];
   /** Cuts with no room for a dowel: those are glued. */
   glueOnly: number;
   /** The pieces' support together and the whole part's, mm³. */
   support: number;
   wholeSupport: number;
   elapsedMs: number;
+}
+
+export interface DowelPrintSummary {
+  diameter: number;
+  length: number;
+  count: number;
+  /** One dowel lying on its flat, z up, the flat on z = 0. */
+  positions: Float32Array;
+  volume: number;
+  surfaceArea: number;
+  /** Lying on its flat: what its settings are worked out from. */
+  metrics: Metrics;
+}
+
+/** One thing to put on the bed: the loaded part (no positions) or a piece, turned to `down`. */
+export interface ExportObject {
+  /** In file names. */
+  name: string;
+  /** As the slicer lists it: "Piece 1", "Dowel Ø6 × 20 mm". */
+  label: string;
+  positions?: Float32Array;
+  down: Vec3;
+  settings: Setting[];
+  /** Copies on the same plate, for dowels. */
+  copies?: number;
+  /** The plain-text sheet for this object (STL export). */
+  sheet?: string;
+}
+
+export interface ExportRequest {
+  format: '3mf' | 'stl';
+  /** File names start with this. */
+  base: string;
+  /** The ZIP's name when there is more than one file. */
+  zipName: string;
+  bed: Bed;
+  objects: ExportObject[];
+  /** Names of the sheet files: `${base}-${name}-${sheetName}.txt`. */
+  sheetName: string;
+}
+
+export interface ExportFile {
+  name: string;
+  bytes: Uint8Array;
 }
 
 let part: {
@@ -232,6 +279,16 @@ function currentRegions(): FaceRegions {
 }
 
 const PROGRESS_EVERY_MS = 50;
+
+/** Written as the 3MF's Application. */
+const APPLICATION = 'Layerwise';
+/** Between copies of a small print on one plate, mm. */
+const COPY_GAP = 6;
+
+/** The loaded part, or the piece the main thread sends back. */
+const meshOf = (o: { positions?: Float32Array }): Mesh => ({
+  positions: o.positions ?? currentPart().analysis.positions,
+});
 
 /** Each side of a cut moves this far in the exploded view: a share of the part, at least 8 mm. */
 const EXPLODE_SHARE = 0.12;
@@ -349,7 +406,18 @@ function splitSummary(
     pieces,
     cuts: plan.cuts.length,
     dowels,
-    prints: cut.dowels.map(({ diameter, length, count }) => ({ diameter, length, count })),
+    prints: cut.dowels.map(({ diameter, length, count, positions }) => {
+      const a = analyse({ positions });
+      return {
+        diameter,
+        length,
+        count,
+        positions,
+        volume: a.volume,
+        surfaceArea: a.surfaceArea,
+        metrics: evaluate(a, [0, 0, -1], { overhangAngleDeg: req.overhangAngleDeg }),
+      };
+    }),
     glueOnly: cut.joints.filter((j) => j.dowels.length === 0).length,
     support: chosen.support,
     wholeSupport: req.wholeSupport,
@@ -508,10 +576,77 @@ const api = {
     if (usable.length === 0) return null;
     const chosen = usable.reduce((b, s) => (s.support < b.support ? s : b));
     const summary = splitSummary(chosen, req, analysis.diagonal, started);
+    return Comlink.transfer(summary, [
+      ...summary.pieces.flatMap((p) => [p.positions.buffer, p.cutFace.buffer]),
+      ...summary.prints.map((d) => d.positions.buffer),
+    ]);
+  },
+
+  /**
+   * Each object turned as it will print and centred on the bed's origin, z from 0: for the
+   * report's pictures. The writers load on first use.
+   */
+  async placed(
+    objects: { positions?: Float32Array; down: Vec3 }[],
+    bed: Bed,
+  ): Promise<Float32Array[]> {
+    const { placeForPrint } = await import('@layerwise/export');
+    const out = objects.map((o) => placeForPrint(meshOf(o), o.down, bed).mesh.positions);
     return Comlink.transfer(
-      summary,
-      summary.pieces.flatMap((p) => [p.positions.buffer, p.cutFace.buffer]),
+      out,
+      out.map((p) => p.buffer as ArrayBuffer),
     );
+  },
+
+  /**
+   * The files for the slicer (WORKFLOW §1.1 step 9). One object: one 3MF, or a ZIP with its STL
+   * and sheet. Several: a ZIP with a 3MF, or an STL and a sheet, for each.
+   */
+  async exportFiles(req: ExportRequest): Promise<ExportFile> {
+    const ex = await import('@layerwise/export');
+    const many = req.objects.length > 1;
+    const fileBase = (o: ExportObject) => (many ? `${req.base}-${o.name}` : req.base);
+    const files: ExportFile[] = [];
+    for (const o of req.objects) {
+      const turned = ex.placeForPrint(meshOf(o), o.down, req.bed).mesh;
+      if (req.format === '3mf') {
+        const copies = Math.max(1, o.copies ?? 1);
+        const row = copies > 1 ? ex.layoutRow(Array(copies).fill(turned), COPY_GAP) : [turned];
+        const onBed = row.map((m) =>
+          transformMesh(m, [1, 0, 0, 0, 1, 0, 0, 0, 1], [req.bed.x / 2, req.bed.y / 2, 0]),
+        );
+        const plate = copies > 1 ? onBed : [ex.onBed(turned, req.bed)];
+        files.push({
+          name: `${fileBase(o)}.3mf`,
+          bytes: ex.writeSlicer3mf(
+            plate.map((mesh, k) => ({
+              name: copies > 1 ? `${o.label} (${k + 1})` : o.label,
+              mesh,
+              settings: o.settings,
+            })),
+            { application: APPLICATION, title: o.label },
+          ),
+        });
+      } else {
+        files.push({
+          name: `${fileBase(o)}.stl`,
+          bytes: new Uint8Array(ex.printStl(turned, o.label)),
+        });
+        if (o.sheet)
+          files.push({
+            name: `${fileBase(o)}-${req.sheetName}.txt`,
+            bytes: ex.sheetBytes(o.sheet),
+          });
+      }
+    }
+    const out =
+      files.length === 1
+        ? files[0]
+        : {
+            name: req.zipName,
+            bytes: writeZipStored(files.map((f) => ({ name: f.name, data: f.bytes }))),
+          };
+    return Comlink.transfer(out, [out.bytes.buffer as ArrayBuffer]);
   },
 
   pose(down: Vec3, overhangAngleDeg: number): PoseView {

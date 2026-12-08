@@ -549,5 +549,58 @@
       "intro": "Afastei os pedaços para veres os cortes. Cada coluna é um pedaço na melhor posição que encontrei para ele.",
       "pose": "Posição"
     }
+  },
+  "export": {
+    "title": "Leva-a para o teu fatiador",
+    "intro": "A peça já virada como vai imprimir, com as definições acima",
+    "introPieces_one": "A peça e as cavilhas, cada uma virada como vai imprimir, com as suas definições",
+    "introPieces_other": "As {{count}} peças e as cavilhas, cada uma virada como vai imprimir, com as suas definições",
+    "threemf": {
+      "label": "3MF para PrusaSlicer, OrcaSlicer, Bambu Studio",
+      "note": "Abre já virada, com as definições na peça. Temperaturas, ventoinha e velocidade ficam no teu perfil de filamento."
+    },
+    "stl": {
+      "label": "STL e folha de definições",
+      "note": "Para o Cura e qualquer outro fatiador: a peça virada e uma folha com cada definição e onde o Cura a guarda"
+    },
+    "pdf": {
+      "label": "Relatório em PDF",
+      "note": "A posição, porque a escolhi, as definições e a estimativa, para guardares ou enviares a quem imprime"
+    },
+    "zipNote": "Um ZIP, com um ficheiro por peça e um para as cavilhas",
+    "working": "A criar o ficheiro…",
+    "saved": "Guardei {{name}}",
+    "error": "Não consegui criar o ficheiro. Tenta outra vez; se continuar a falhar, recarrega a página",
+    "file": {
+      "piece": "pedaco-{{n}}",
+      "dowels": "cavilhas",
+      "settings": "definicoes",
+      "report": "relatorio"
+    },
+    "sheet": {
+      "inCura": "No Cura",
+      "printer": "Bico de {{nozzle}} mm, mesa de {{bed}} mm",
+      "slicers": "No PrusaSlicer, no OrcaSlicer e no Bambu Studio, abre antes o 3MF: leva estas definições, exceto temperaturas, ventoinha e velocidade, que defines no perfil de filamento"
+    },
+    "report": {
+      "title": "Relatório de impressão",
+      "onBed": "Na mesa, como vai imprimir",
+      "asLoaded": "Como veio no ficheiro",
+      "asLoadedWhy": "É a posição em que o ficheiro veio: escolheste-a em vez das minhas opções",
+      "goal": "Objetivo",
+      "material": "Material",
+      "environment": "Onde vai viver",
+      "printer": "Impressora",
+      "why": "Porquê esta posição",
+      "settings": "Definições",
+      "setting": "Definição",
+      "value": "Valor",
+      "reason": "Porquê",
+      "footer": "Layerwise · valores de partida: confirma-os com a tua bobine e o teu fatiador"
+    },
+    "introPiecesGlue_one": "A peça, virada como vai imprimir, com as suas definições",
+    "introPiecesGlue_other": "As {{count}} peças, cada uma virada como vai imprimir, com as suas definições",
+    "zipNoteGlue": "Um ZIP, com um ficheiro por peça",
+    "dowel": "Cavilha Ø{{d}} × {{l}} mm"
   }
 }

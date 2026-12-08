@@ -201,3 +201,15 @@ describe('writeReport', () => {
     expect(pdf.text).toContain('/Title <FEFF');
   });
 });
+
+describe('image rows', () => {
+  it('keeps the grid of the first row for a picture left on its own', () => {
+    const jpeg = fakeJpeg(800, 600);
+    const pages = layoutReport(
+      report([{ kind: 'images', items: [jpeg, jpeg, jpeg, jpeg].map((j) => ({ jpeg: j })) }]),
+    );
+    const images = pages[0].draws.filter((d) => d.kind === 'image');
+    expect(images).toHaveLength(4);
+    expect(images[3].w).toBeCloseTo(images[0].w, 6);
+  });
+});
