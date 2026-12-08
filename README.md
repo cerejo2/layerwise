@@ -79,6 +79,7 @@ Motion catalogue, sign-in page and performance budgets: [WORKFLOW.md §5](docs/W
 - [x] Phase 3: materials and settings. *Ten filaments, "choose for me" from your goal, where the part lives and your printer, and the slicer settings to start from, each with its reason in English and Portuguese. The filament changes the search too: its overhang limit, warping, and TPU's dislike of supports. The values come from datasheets; the real prints in Phase 8 check them.*
 - [x] Phase 4: comparison and splitting. *The three options and the pose as loaded side by side, with time, filament and cost as ranges at your price per kg. A part bigger than your bed is cut where it is narrowest, away from the faces and forces you marked, into 2 or 3 pieces joined by dowels (or glue where the wall is too thin); each piece gets its own pose, settings and estimate, and the 3D view shows them apart. The check passes on three large parts and three beds ([split check](docs/split-check.md)): that means my measures, not a slicer. Dovetails come later.*
 - [ ] Phase 5: export
+- [ ] Phase 5b: a local MCP server, so your own Claude chat can use the engine on any plan, free included
 - [ ] Phase 6: interface, motion, showroom and landing page
 - [ ] Phase 7: print-service mode (with the 3D sign-in page)
 - [ ] Phase 8: validation with real prints

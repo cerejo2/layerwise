@@ -26,6 +26,7 @@
 | D13 | Licence | **Apache 2.0** for the whole repo, with a NOTICE file crediting the author (changed from MIT on 2026-12-07, before the first public push) | The owner's call: anyone may use, change and sell it, but the credit must stay. MIT only keeps a line inside the code; Apache's NOTICE has to travel with every copy and derivative, and it adds a patent grant |
 | D14 | Toolchain | Node 26, pnpm 12 workspaces, Vite 8, React 19, Tailwind 4, Vitest 5, TypeScript pinned to 6.0 | TypeScript 7 (native) isn't supported by typescript-eslint yet (`<6.1`) |
 | D15 | Design tokens | Dark-first slate, "hot nozzle" orange accent, IBM Plex Sans + JetBrains Mono, self-hosted fonts ([design-system.md](design-system.md)) | From `ui-ux-pro-max`, checked for WCAG AA; self-hosting keeps fonts private and offline |
+| D16 | AI through your own chat | A **local MCP server** (Phase 5b, §3.5): the user's own Claude chat calls the engine as tools, on whatever plan they have, free included. The app never signs in to a chat account | Most hobbyists have a free chat account and no API key. Using a chat login inside another app is against the terms; MCP is the sanctioned way. Local keeps the file on the machine and costs nothing to host |
 
 **Still open:** domain name, logo, reference laptop for the frame-rate budget, accounts beyond farm mode.
 
@@ -255,6 +256,23 @@ One interface, `AIProvider.recognise(views, geometry) → PartInsight`, so addin
 - What leaves the browser: seven 512 px views (six sides and a three-quarter view) and a few numbers (size, volume, area, triangle count, centre of mass, largest flat faces). Never the file, its name or the mesh. A dialog lists this before the first request to each cloud provider. Ollama sends nothing out.
 - Keys stay in the browser: in the tab's session unless the user ticks "remember on this device", and only ever sent to their own provider.
 
+### 3.5 Your own chat, through MCP (Phase 5b)
+
+The providers above need an API key, paid per use. Most people have a chat account instead (Claude, ChatGPT), often on a free plan. A chat plan can't be spent from inside another app: there is no "sign in with Claude" for that, and using a chat login that way is against the terms. MCP turns it around: the user stays in their own chat, and the chat calls Layerwise.
+
+- **Local server** (`packages/mcp`, published as `layerwise-mcp`). Runs on the user's computer, started by the chat app: Claude Desktop (an extension or `npx layerwise-mcp`), Claude Code, Cursor, VS Code. Works on Claude's free plan.
+- **Tools:**
+  - `analyse_part`: reads a file from disk and returns the repair report, sizes and the seven views (the software renderer in `scripts/`, no browser);
+  - `orient`: the top 3 poses for a goal, with the numbers and the reasons;
+  - `recommend_settings`;
+  - `split`: where to cut and the dowels;
+  - `export`: writes the 3MF, STL and sheet next to the part (Phase 5's package).
+- **Prompts:** how to read the views and place the loads, and what to ask the user. The chat model does the AI card's job (§3.1); the engine still decides.
+- **Privacy:** the file never leaves the computer. The chat sees the same summary and views a cloud provider sees today (§3.4), and the user chose that chat.
+- **Not now:** a remote server. claude.ai on the web and ChatGPT only take remote MCP, which needs a public server (hosting costs) and would send the mesh to it, breaking D3. ChatGPT's full MCP support is also limited to paid workspace plans. Revisit only if a server exists for another reason.
+- **Later:** MCP Apps (the official extension for UI inside the chat, supported by Claude and ChatGPT) could show the 3D view and the result card in the chat.
+- **Tests:** unit tests and the MCP Inspector, no model and no API credits. The chat check runs in the user's own Claude Desktop.
+
 ---
 
 ## 4. Architecture
@@ -283,6 +301,7 @@ layerwise/
 │  ├─ materials/           # material DB (JSON) + rules
 │  ├─ ai/                  # providers + PartInsight schema
 │  ├─ export/              # 3MF / STL / report writers
+│  ├─ mcp/                 # local MCP server over the engine (Phase 5b, §3.5)
 │  └─ farm/                # Supabase client, quote maths
 ├─ fixtures/models/        # CC-licensed test parts (with attribution)
 └─ docs/
@@ -393,6 +412,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | **3. Materials + settings** | Material DB, rules, "choose for me" | Every setting has a reason string, EN + PT | 1–2 wks |
 | **4. Compare + split** | Top-3 view, estimates, split + connectors | A part bigger than the bed gets a printable 2–3 piece split | 2–3 wks |
 | **5. Export** | 3MF for Bambu/Orca/Prusa, STL + sheet, PDF report | Exported 3MF opens oriented with settings in all three slicers | 1–2 wks |
+| **5b. MCP (local)** | `layerwise-mcp`: the engine as tools for the user's own chat (§3.5) | In Claude Desktop on the free plan, asking to orient a part on disk for strength gives the top 3 with reasons and saves a 3MF next to it; the file never leaves the computer | 1 wk |
 | **6. UI + motion** | Screens, Showroom, the §5.2 motion catalogue, landing page; skills 2–6 of §5.5 | Every budget in §5.6 met | 4 wks |
 | **7. Farm mode** | 3D sign-in page (§5.4), shop link, quote, queue | A test shop owner signs in and takes a job from link to "done"; the sign-in page meets the §5.6 budgets | 3 wks |
 | **8. Validation** | Full protocol at NERD (§7) | Weights tuned; results published in `docs/validation.md` | 2 wks |
@@ -560,3 +580,4 @@ Budgets: docs/WORKFLOW.md §5.6 (60 fps target, one WebGL context, reduced-motio
 5. **Accounts beyond farm mode?** Syncing history or printer profiles across devices would put Supabase in the core and weaken "your files never leave". If wanted, it becomes a phase after v1.
 6. **Reference laptop** for the §5.6 frame-rate budget: a real machine with an integrated GPU, chosen in Phase 0.
 7. **Teaser landing (1c):** worth doing only if the Upwork case study matters more than early users.
+8. **Remote MCP (claude.ai web, ChatGPT)?** Needs a public server and sends the mesh to it (§3.5). Only if a server exists for another reason, with its own consent step.
