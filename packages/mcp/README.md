@@ -69,6 +69,18 @@ Every tool takes `lang: "pt"` for the reasons and settings in Portuguese. Two pr
 
 The link points at `http://localhost:5173/` (the app run with `pnpm dev`) until the app has a public address; set `LAYERWISE_APP_URL` in the server's environment to change it. A part made in the chat has no file next to it, so `export` writes it to `~/Layerwise` unless you name a folder.
 
+## The connector (remote)
+
+The same server runs as a Supabase Edge Function (`supabase/functions/mcp`), for Claude's connectors: `https://wpxzxobwkuydvpvlfghw.supabase.co/functions/v1/mcp`. People sign in to their Layerwise account (Supabase Auth's OAuth 2.1 server, the consent step in the app at `/oauth/consent`), and each part made in the chat is kept in their account as its recipe. It offers `make_part`, `orient`, `recommend_settings` and `split`; there is no disk, so no `analyse_part` or `export`.
+
+To ship a new version:
+
+1. Push to `main`. The Pages workflow builds the bundle and commits it to the `connector` branch when it changed.
+2. Put that commit in the two imports of `supabase/functions/mcp/index.ts`.
+3. Deploy the function with JWT checks off (`verify_jwt = false`, it checks tokens itself), with the Supabase CLI or the Supabase connector.
+
+`pnpm --filter layerwise-mcp check:edge` runs the bundle the way the function does, before you push.
+
 ## What goes where
 
 The file is read and written on your computer. The chat app sees what the tools return: numbers, text and the seven small views from `analyse_part`. Those reach the model your chat app uses, the same as anything you paste into that chat.

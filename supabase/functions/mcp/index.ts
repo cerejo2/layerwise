@@ -4,8 +4,8 @@
 // inside, and the Pages workflow commits that bundle to the `connector` branch. This function
 // imports it from there through jsDelivr (one of the hosts Supabase's deploy fetches from),
 // pinned to a commit, so deploying uploads only this file and a deploy is repeatable. To ship
-// a new version: wait for the Pages run, put the connector branch's commit in CONNECTOR below,
-// and deploy.
+// a new version: wait for the Pages run, put the connector branch's commit in the two imports
+// below, and deploy.
 //
 // Deployed with JWT checks off at the gateway: the handler answers unsigned calls with the
 // 401 that tells Claude where to sign in, and checks every token itself.
@@ -14,8 +14,8 @@ import {
   supabaseStore,
   supabaseVerify,
   useManifoldBinary,
-} from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@CONNECTOR/layerwise-remote.mjs';
-import wasm from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@CONNECTOR/manifold-wasm.mjs';
+} from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@16e2c6b9f2557ac7db769ac3c524f14102833ead/layerwise-remote.mjs';
+import wasm from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@16e2c6b9f2557ac7db769ac3c524f14102833ead/manifold-wasm.mjs';
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
 const key = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
