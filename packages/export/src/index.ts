@@ -11,3 +11,4 @@ export {
   type SlicerFamily,
   type SlicerSetting,
 } from './slicers';
+export { writeSlicer3mf, xmlEscape, type PrintObject, type ThreeMfOptions } from './threemf';
