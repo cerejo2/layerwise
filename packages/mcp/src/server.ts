@@ -1,21 +1,30 @@
 /**
  * Layerwise as MCP tools (WORKFLOW §3.5). The chat model does the AI card's job: it looks at
  * the views, says what the part is for and where the forces go. The engine decides the pose,
- * the settings, the cuts and the files. Every tool reads the part from disk and writes next to
- * it; nothing leaves the computer except what the chat itself is shown.
+ * the settings, the cuts and the files. A part comes from a file on disk, or the chat makes it
+ * from a recipe (make_part). Nothing leaves the computer except what the chat itself is shown.
  */
 import { GOALS, SIDES, VIEW_NAMES, type Vec3 } from '@layerwise/core';
 import { describeGeometry, describeView, summariseGeometry } from '@layerwise/ai';
 import { blocks, MATERIAL_IDS, type Estimate } from '@layerwise/materials';
 import { sheetBytes, writeSheet, CURA_PINNED, type Sheet } from '@layerwise/export';
-import { CLEARANCE } from '@layerwise/cut';
+import {
+  CLEARANCE,
+  MAX_SOLIDS,
+  MAX_STEPS,
+  RECIPE_MAX_MM,
+  checkRecipe,
+  recipeLink,
+} from '@layerwise/cut';
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import {
   DEFAULT_ANSWERS,
   exportPieces,
   exportWhole,
+  defaultFolder,
   loadPart,
+  makePart,
   orientPart,
   splitPart,
   type Answers,
@@ -32,7 +41,52 @@ export const VERSION = '0.5.0';
 const vec = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const toVec = (v: { x: number; y: number; z: number }): Vec3 => [v.x, v.y, v.z];
 
-const path = z.string().min(1).describe('Full path to an STL, OBJ or 3MF file on this computer');
+const path = z
+  .string()
+  .min(1)
+  .describe(
+    'Full path to an STL, OBJ or 3MF file on this computer, or the part_id make_part gave (made:…)',
+  );
+
+/** Where "Open in Layerwise" points. The app on this computer until it has a public address. */
+export const APP_URL = process.env.LAYERWISE_APP_URL ?? 'http://localhost:5173/';
+
+const triple = (what: string) => z.array(z.number()).length(3).describe(what);
+const outline = z
+  .array(z.array(z.number()).length(2))
+  .min(3)
+  .describe('Corners of a closed outline, in order, as [x, y] in mm');
+
+const recipeStep = z.object({
+  shape: z
+    .enum(['box', 'cylinder', 'sphere', 'extrude', 'revolve'])
+    .describe(
+      'box: centred on its origin. cylinder: stands along Z, centred. sphere: centred. extrude: an outline in XY pushed up Z from 0 to height. revolve: an outline of [distance from the Z axis, height] turned around Z',
+    ),
+  op: z
+    .enum(['add', 'cut', 'keep'])
+    .optional()
+    .describe(
+      'add (default) joins it; cut takes it away (holes, slots); keep leaves only the overlap',
+    ),
+  size: triple('box: [x, y, z] in mm').optional(),
+  round: z.number().optional().describe('box: radius of the four upright edges, mm'),
+  diameter: z.number().optional().describe('cylinder, sphere: mm'),
+  top_diameter: z.number().optional().describe('cylinder: the top, for a cone; 0 for a point'),
+  height: z.number().optional().describe('cylinder, extrude: mm'),
+  points: outline.optional().describe('extrude, revolve: the outline'),
+  degrees: z.number().optional().describe('revolve: how far round, 360 by default'),
+  rotate: triple("Degrees about X, then Y, then Z, about the solid's own origin").optional(),
+  at: triple("Where the solid's origin goes, [x, y, z] in mm").optional(),
+  repeat: z
+    .object({ count: z.number().int(), step: triple('mm between copies') })
+    .optional()
+    .describe('More copies in a row; count includes the first'),
+  mirror: z
+    .enum(['x', 'y', 'z'])
+    .optional()
+    .describe('Also a mirror copy across the plane through the origin normal to this axis'),
+});
 const lang = z
   .enum(LANGS)
   .default('en')
@@ -303,14 +357,120 @@ function writtenText(tx: Text, files: Written[]): string {
 
 const text = (s: string) => ({ type: 'text' as const, text: s });
 
+/** The seven views, each after its name, as the chat reads them. */
+function viewBlocks(positions: Float32Array) {
+  const byName = new Map(renderViewsNode(positions).map((v) => [v.name, v]));
+  return VIEW_NAMES.flatMap((name) => {
+    const v = byName.get(name);
+    return v
+      ? [
+          text(describeView(name)),
+          { type: 'image' as const, data: v.base64, mimeType: v.mediaType },
+        ]
+      : [];
+  });
+}
+
+const MADE_TEXT = {
+  en: {
+    built: (name: string, size: string, cm3: string, bodies: number) =>
+      `${name}: ${size} mm, ${cm3} cm³, ${bodies === 1 ? 'one solid' : `${bodies} separate solids`}.`,
+    id: (id: string) =>
+      `part_id: ${id}. Pass it as the path to orient, recommend_settings, split and export.`,
+    open: (link: string) => `Open in Layerwise: ${link}`,
+    check:
+      'Check the views against what the user asked; change the recipe and call make_part again if anything is off.',
+  },
+  pt: {
+    built: (name: string, size: string, cm3: string, bodies: number) =>
+      `${name}: ${size} mm, ${cm3} cm³, ${bodies === 1 ? 'um sólido' : `${bodies} sólidos separados`}.`,
+    id: (id: string) =>
+      `part_id: ${id}. Passa-o como path ao orient, recommend_settings, split e export.`,
+    open: (link: string) => `Abrir no Layerwise: ${link}`,
+    check:
+      'Compara as vistas com o que foi pedido; se algo estiver mal, muda a receita e chama make_part outra vez.',
+  },
+};
+
 export function createServer(): McpServer {
   const server = new McpServer(
     { name: 'layerwise', version: VERSION },
     {
       instructions:
         'Layerwise picks how to 3D print (FDM) a part: the orientation, the slicer settings, where to cut it when it is too big, and the files for the slicer. ' +
-        'Start with analyse_part to see the part; say what it is for and where the forces go, ask the user what you cannot tell, then call orient. ' +
+        'For a file on disk, start with analyse_part. To make a new part from what the user describes, write a recipe and call make_part; check its views and fix the recipe until it is right. ' +
+        'Then say what the part is for and where the forces go, ask the user what you cannot tell, and call orient. ' +
         'The engine decides; you explain its reasons. Files are read and written on this computer only.',
+    },
+  );
+
+  server.registerTool(
+    'make_part',
+    {
+      title: 'Make a part',
+      description:
+        'Builds a part to 3D print from a recipe: simple solids (box, cylinder, sphere, extruded or revolved outline), each added, cut away or kept as the overlap, in order. Millimetres and degrees. ' +
+        'Good for functional parts (brackets, hooks, boxes, spacers, adapters, lids, knobs); not for organic shapes. ' +
+        'Returns the size, the volume, seven views to check it, a part_id for the other tools, and a link that opens it in the Layerwise app for the print. ' +
+        `Limits: ${MAX_STEPS} steps, ${MAX_SOLIDS} solids counting repeats, ${RECIPE_MAX_MM} mm. Leave about 0.2 mm of play where parts fit together, and make holes for screws about 0.3 mm wider than the screw.`,
+      inputSchema: z.object({
+        name: z.string().min(1).max(80).describe("The part's name, in the user's language"),
+        steps: z.array(recipeStep).min(1).describe('The solids, in order; the first adds'),
+        lang,
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ name, steps, lang: l }) => {
+      const check = checkRecipe({ v: 1, name, steps });
+      if (!check.ok)
+        return {
+          isError: true,
+          content: [
+            text(
+              [
+                'The recipe does not check out:',
+                ...check.issues.map(
+                  (i) =>
+                    `- ${i.step === undefined ? '' : `step ${i.step + 1} (${String(steps[i.step]?.shape)}): `}${i.message}`,
+                ),
+              ].join('\n'),
+            ),
+          ],
+        };
+      const out = await makePart(check.recipe);
+      const errors = out.built.issues.filter((i) => i.level === 'error');
+      if (!out.id || !out.part)
+        return { isError: true, content: [text(errors.map((i) => i.message).join('\n'))] };
+      const tx = textFor(l);
+      const M = MADE_TEXT[l];
+      const b = out.built;
+      const size = b.size.map((v) => tx.one(v)).join(' × ');
+      const link = recipeLink(APP_URL, check.recipe);
+      return {
+        content: [
+          text(
+            [
+              M.built(name, size, tx.one(b.volume / 1000), b.bodies),
+              ...b.issues.map((i) => `- ${i.message}`),
+              M.id(out.id),
+              M.open(link),
+              '',
+              M.check,
+            ].join('\n'),
+          ),
+          ...viewBlocks(out.part.analysis.positions),
+        ],
+        structuredContent: {
+          part_id: out.id,
+          link,
+          size: b.size,
+          volume: b.volume,
+          bodies: b.bodies,
+          triangles: b.triangles,
+          warnings: b.issues.map((i) => i.message),
+          folder: defaultFolder(out.part),
+        },
+      };
     },
   );
 
@@ -334,8 +494,6 @@ export function createServer(): McpServer {
           ? `${r.duplicatesRemoved + r.collapsedRemoved} broken triangles removed`
           : null,
       ].filter(Boolean);
-      const views = renderViewsNode(part.analysis.positions);
-      const byName = new Map(views.map((v) => [v.name, v]));
       return {
         content: [
           text(
@@ -349,15 +507,7 @@ export function createServer(): McpServer {
               'The views follow, each after its name. The frame is the file as loaded: +Z is up.',
             ].join('\n'),
           ),
-          ...VIEW_NAMES.flatMap((name) => {
-            const v = byName.get(name);
-            return v
-              ? [
-                  text(describeView(name)),
-                  { type: 'image' as const, data: v.base64, mimeType: v.mediaType },
-                ]
-              : [];
-          }),
+          ...viewBlocks(part.analysis.positions),
         ],
         structuredContent: { part: part.name, format: part.format, ...g },
       };
@@ -573,6 +723,42 @@ export function createServer(): McpServer {
               '4. Tell me the best option and why, in the words of its reasons. Mention the support, the time and the estimate as ranges.',
               '5. If no pose fits the bed, call split and explain the pieces and dowels.',
               '6. Offer export: a 3MF for PrusaSlicer, OrcaSlicer or Bambu Studio, or an STL with a settings sheet for Cura.',
+              '',
+              'The engine decides the orientation and the settings; do not invent your own numbers.',
+            ].join('\n'),
+          ),
+        },
+      ],
+    }),
+  );
+
+  server.registerPrompt(
+    'make_this_part',
+    {
+      title: 'Make me a part to print',
+      description: 'Describe a part in words and get it ready to print',
+      argsSchema: z.object({
+        description: z
+          .string()
+          .describe(
+            'What the part is and does, with any measures: "a hook for a backpack, M4 screw, 8 cm"',
+          ),
+      }),
+    },
+    ({ description }) => ({
+      messages: [
+        {
+          role: 'user' as const,
+          content: text(
+            [
+              `Make me a part to 3D print: ${description}`,
+              '',
+              'Use the Layerwise tools:',
+              '1. If a measure that matters is missing (a screw size, what it holds, how big), ask me, at most three short questions. Otherwise pick sensible sizes and say which.',
+              '2. Write a recipe and call make_part. Look at the seven views: does it match what I asked? Fix the recipe and call it again until it does.',
+              '3. Work out how it is used: where the forces push, which sides people see. Call orient with its part_id, the goal (strength if it carries a load), PLA unless I said otherwise.',
+              '4. Tell me the best orientation and why, in the words of its reasons, with the estimate as ranges.',
+              '5. Give me the "Open in Layerwise" link, so I can open it in the app and export it for my slicer.',
               '',
               'The engine decides the orientation and the settings; do not invent your own numbers.',
             ].join('\n'),

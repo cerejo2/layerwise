@@ -19,7 +19,8 @@ function useHash(): string {
 
 export function App() {
   const hash = useHash();
-  if (hash === '#debug' || hash === '#ask') {
+  // "#make=…" is a part Claude made in the chat; the tool opens it and moves to "#ask".
+  if (hash === '#debug' || hash === '#ask' || hash.startsWith('#make=')) {
     return (
       <Suspense fallback={<PageLoading />}>
         {hash === '#debug' ? <DebugPage /> : <ToolPage />}

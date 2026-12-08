@@ -1,9 +1,10 @@
 /**
- * What the tools do, without MCP: read a part from disk, search it, recommend settings, split it
- * and write the files, the same way the app's engine worker does. Everything stays on this
- * computer; nothing here opens a network connection.
+ * What the tools do, without MCP: read a part from disk or build one from a recipe, search it,
+ * recommend settings, split it and write the files, the same way the app's engine worker does.
+ * Everything stays on this computer; nothing here opens a network connection.
  */
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import {
@@ -41,7 +42,16 @@ import {
   type SplitPlan,
   type Vec3,
 } from '@layerwise/core';
-import { cutPart, loadManifold, maskFor, type CutResult } from '@layerwise/cut';
+import {
+  buildRecipe,
+  cutPart,
+  encodeRecipe,
+  loadManifold,
+  maskFor,
+  type BuiltRecipe,
+  type CutResult,
+  type Recipe,
+} from '@layerwise/cut';
 import { layoutRow, onBed, placeForPrint, printStl, writeSlicer3mf } from '@layerwise/export';
 import {
   DEFAULT_PRINTER,
@@ -94,8 +104,59 @@ const parts = new Map<string, { key: string; part: LoadedPart }>();
 const searches = new Map<string, OrientResult>();
 const inflateRaw = async (data: Uint8Array) => new Uint8Array(inflateRawSync(data));
 
-/** Reads, repairs and analyses a part, once per version of the file. */
+/** Parts made from a recipe have this instead of a path. */
+export const MADE_PREFIX = 'made:';
+/** How many made parts are kept, newest last. */
+const MAX_MADE = 50;
+const made = new Map<string, LoadedPart>();
+
+function analysed(
+  path: string,
+  name: string,
+  format: string,
+  objects: number,
+  mesh: Mesh,
+): LoadedPart {
+  const { mesh: fixed, report } = repairMesh(mesh);
+  const analysis = analyse(fixed);
+  return { path, name, format, objects, analysis, report, regions: faceRegions(analysis) };
+}
+
+/** FNV-1a, enough to tell recipes apart. */
+function hash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+export interface MadeOutcome {
+  /** "made:…", to pass as the path to the other tools. Null when the build has errors. */
+  id: string | null;
+  built: BuiltRecipe;
+  part: LoadedPart | null;
+}
+
+/** Builds a checked recipe with Manifold and keeps the part for the other tools. */
+export async function makePart(recipe: Recipe): Promise<MadeOutcome> {
+  const built = buildRecipe(await loadManifold(), recipe);
+  if (built.issues.some((i) => i.level === 'error')) return { id: null, built, part: null };
+  const id = `${MADE_PREFIX}${hash(encodeRecipe(recipe))}`;
+  const part =
+    made.get(id) ??
+    analysed(id, recipe.name, 'recipe', built.bodies, { positions: built.positions });
+  made.delete(id);
+  made.set(id, part);
+  if (made.size > MAX_MADE) made.delete(made.keys().next().value as string);
+  return { id, built, part };
+}
+
+/** Reads, repairs and analyses a part, once per version of the file; or a part made earlier. */
 export async function loadPart(path: string): Promise<LoadedPart> {
+  if (path.startsWith(MADE_PREFIX)) {
+    const m = made.get(path);
+    if (!m) throw new Error(`I no longer have ${path}: call make_part again with its recipe`);
+    return m;
+  }
   const full = resolve(path);
   const ext = extname(full).toLowerCase();
   if (!EXTENSIONS.includes(ext))
@@ -109,17 +170,7 @@ export async function loadPart(path: string): Promise<LoadedPart> {
 
   const bytes = new Uint8Array(await readFile(full));
   const { mesh, format, objects } = await loadMeshFile(basename(full), bytes, inflateRaw);
-  const { mesh: fixed, report } = repairMesh(mesh);
-  const analysis = analyse(fixed);
-  const part: LoadedPart = {
-    path: full,
-    name: basename(full, ext),
-    format,
-    objects,
-    analysis,
-    report,
-    regions: faceRegions(analysis),
-  };
+  const part = analysed(full, basename(full, ext), format, objects, mesh);
   parts.set(full, { key, part });
   for (const k of searches.keys()) if (k.startsWith(`${full}|`)) searches.delete(k);
   return part;
@@ -401,6 +452,19 @@ export interface ExportJob {
   sheet?: (label: string, plan: PosePlan) => Uint8Array;
 }
 
+/** Next to the file; a part made from a recipe has no file, so it goes to ~/Layerwise. */
+export function defaultFolder(part: LoadedPart): string {
+  return part.path.startsWith(MADE_PREFIX) ? join(homedir(), 'Layerwise') : dirname(part.path);
+}
+
+/** A part's name as a file name on any system. */
+const fileStem = (name: string) =>
+  [...name]
+    .map((c) => (c.charCodeAt(0) < 32 ? '-' : c))
+    .join('')
+    .replace(/[<>:"/\\|?*]+/g, '-')
+    .trim() || 'part';
+
 /** Never overwrites: "hook-layerwise.3mf", then "hook-layerwise-2.3mf", and so on. */
 async function freePath(path: string): Promise<string> {
   const ext = extname(path);
@@ -426,7 +490,7 @@ async function writeTargets(
   job: ExportJob,
   bed: Bed,
 ): Promise<Written[]> {
-  const folder = job.folder ? resolve(job.folder) : dirname(part.path);
+  const folder = job.folder ? resolve(job.folder) : defaultFolder(part);
   await mkdir(folder, { recursive: true });
   const out: Written[] = [];
   for (const tg of targets) {
@@ -489,7 +553,7 @@ export async function exportWhole(
     o.part,
     [
       {
-        file: `${o.part.name}-layerwise`,
+        file: `${fileStem(o.part.name)}-layerwise`,
         label,
         mesh: { positions: o.part.analysis.positions },
         down: chosen.down,
@@ -513,7 +577,7 @@ export async function exportPieces(
   const sizes = split.dowels.length;
   const targets: Target[] = [
     ...split.pieces.map((p, i) => ({
-      file: `${part.name}-layerwise-piece-${i + 1}`,
+      file: `${fileStem(part.name)}-layerwise-piece-${i + 1}`,
       label: labels.piece(i + 1),
       mesh: { positions: p.positions },
       down: p.down,
@@ -521,7 +585,7 @@ export async function exportPieces(
       copies: 1,
     })),
     ...split.dowels.map((d) => ({
-      file: `${part.name}-layerwise-dowels${sizes > 1 ? `-${String(d.diameter).replace('.', '_')}mm` : ''}`,
+      file: `${fileStem(part.name)}-layerwise-dowels${sizes > 1 ? `-${String(d.diameter).replace('.', '_')}mm` : ''}`,
       label: labels.dowel(d),
       mesh: { positions: d.positions },
       down: [0, 0, -1] as Vec3,

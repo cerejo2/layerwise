@@ -35,7 +35,9 @@ export function PartCard({
       </p>
       <p className="tabular mt-1 font-mono text-xs text-fg-muted">
         {part.format !== 'fixture' && (
-          <span className="text-fg-subtle">{part.format.toUpperCase()} · </span>
+          <span className="text-fg-subtle">
+            {part.format === 'recipe' ? t('part.fromChat') : part.format.toUpperCase()} ·{' '}
+          </span>
         )}
         {t('part.info', {
           triangles: f.int(part.triangles),

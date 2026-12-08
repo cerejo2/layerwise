@@ -15,6 +15,7 @@ import {
   type RecogniseResult,
 } from '@layerwise/ai';
 import { isGoal, type FixtureId, type Goal, type Vec3 } from '@layerwise/core';
+import { readRecipeLink, type Recipe } from '@layerwise/cut/recipe';
 import {
   DEFAULT_PRINTER,
   chooseMaterial,
@@ -62,7 +63,11 @@ function loadPrices(): Record<MaterialId, number> {
 export type Step = 'ask' | 'result';
 /** What a click on the part does right now. */
 export type PickMode = 'load' | 'looks' | null;
-export type Source = { kind: 'fixture'; id: FixtureId } | { kind: 'file'; name: string };
+export type Source =
+  | { kind: 'fixture'; id: FixtureId }
+  | { kind: 'file'; name: string }
+  /** Made by Claude in the chat and opened from its link. */
+  | { kind: 'recipe'; name: string };
 
 export interface AnswerLoad {
   region: number;
@@ -130,6 +135,8 @@ export interface ToolState extends Answers {
   part: PartSummary | null;
   regions: RegionsView | null;
   partStatus: PartStatus;
+  /** The last link from the chat didn't hold a part I could read. */
+  linkBroken: boolean;
   step: Step;
   pickMode: PickMode;
   hovered: number | null;
@@ -157,6 +164,7 @@ const initial: ToolState = {
   part: null,
   regions: null,
   partStatus: { kind: 'empty' },
+  linkBroken: false,
   step: 'ask',
   pickMode: null,
   hovered: null,
@@ -201,6 +209,7 @@ async function loadPart(source: Source, load: () => Promise<PartSummary>): Promi
     ...NO_ANSWERS,
     source,
     partStatus: { kind: 'loading' },
+    linkBroken: false,
     step: 'ask',
     pickMode: null,
     hovered: null,
@@ -225,6 +234,23 @@ async function loadPart(source: Source, load: () => Promise<PartSummary>): Promi
 
 export const loadFixture = (id: FixtureId) =>
   loadPart({ kind: 'fixture', id }, () => getEngine().loadFixture(id));
+
+export const loadRecipe = (recipe: Recipe) =>
+  loadPart({ kind: 'recipe', name: recipe.name }, () => getEngine().loadRecipe(recipe));
+
+/**
+ * Opens the part in a link from the chat ("#make=…"). A broken link says so and leaves the part
+ * on screen; `orElse` runs first, so there is still a part when there was none.
+ */
+export function openRecipeLink(hash: string, orElse?: () => void): void {
+  const recipe = readRecipeLink(hash);
+  if (recipe) {
+    void loadRecipe(recipe);
+    return;
+  }
+  orElse?.();
+  set({ linkBroken: true });
+}
 
 export async function loadFile(file: File): Promise<void> {
   const bytes = await file.arrayBuffer();

@@ -454,6 +454,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | 4 | ✅ Bed size, estimates as ranges, the side-by-side comparison, where to cut (core), the cut and dowels (Manifold, `packages/cut`), each piece searched, the split card and the exploded view (257 tests). Done-when passes on 3 large parts × 3 beds, on my measures (below) | Nothing for "done when" as defined: "printable" means it passes the split check, not a slicer. The pieces now slice in all three slicers (Phase 5 below); printing them is owed. Dovetails come later |
 | 5 | ✅ The part as it will print, the 3MF with PrusaSlicer's and Bambu/Orca's per-object settings, the STL with a settings sheet (Cura's names, EN/PT), the PDF report, the export card (338 tests). Done-when passes: the 43 exported files open in PrusaSlicer 2.9.7, OrcaSlicer 2.5.3 and Bambu Studio 2.9.2 with the pose and settings kept, and slice with them (below) | Nothing for "done when". Checked through the slicers' command lines, not yet looked at in their windows; no print yet |
 | 5b | 🟡 `layerwise-mcp`: the five tools and the prompt over the same engine as the app, the bundle a chat app starts with `node`, setup for Claude Desktop, Claude Code, Cursor and VS Code (357 tests). The server side of done-when passes over stdio (below) | The chat itself: asking Claude Desktop to orient a part for strength (the owner's Pro plan). That runs in the owner's own Claude Desktop. Not on npm. The connector everyone can find is Phase 5c |
+| 5c | 🟡 First step built: the recipe (`packages/cut/src/recipe.ts`: checked, built with Manifold, carried in a link), `make_part` and the `make_this_part` prompt in the server, the app opening a part from the chat's link (`#make=`). Tested, and opened in the browser | The remote server, one-click sign-in (Supabase), saving parts to the account, the card in the chat (MCP App), hosting, and the directory submission |
 
 **Phase 1, what exists** (`packages/core`, `#debug` in the app):
 
@@ -546,6 +547,13 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 - In tests ([server.test.ts](../packages/mcp/src/server.test.ts), [stdio.test.ts](../packages/mcp/src/stdio.test.ts)): a client lists the tools and the prompt, gets the seven views, orients the hook for strength with a force (three options, reasons in words, the estimate), answers in Portuguese, writes the 3MF next to the part and reads it back, and turns a wrong path into an error the chat can read. Over stdio, the server started as a chat app starts it cuts the 220 mm rail into pieces and writes each one next to it.
 - By hand, the built bundle started from another folder: the hook analysed (7 views, 0.4 s), oriented for strength in Portuguese (191 poses, 36 ms), exported to a 3MF next to it; the rail split for a 220 mm bed.
 - Not checked yet: a real chat. Asking Claude Desktop on the free plan is the owner's step, in their own app.
+
+**Phase 5c, what exists so far:**
+
+- The recipe: `{ v: 1, name, steps }`, each step a box (optionally with rounded upright edges), cylinder or cone, sphere, extruded outline or revolved outline, turned, moved, repeated and mirrored, then added, cut away or kept as the overlap, in order. Millimetres and degrees; at most 200 steps, 500 solids, 1000 mm. `checkRecipe` says which step is wrong and why, in words the model can act on; `buildRecipe` builds it with Manifold and reports what still goes wrong (nothing left, pieces that don't touch).
+- The link: the recipe as URL-safe text after `#make=`, so it reaches the app without passing through any server. A hook of five steps is a link of about 600 characters.
+- `make_part` checks and builds the recipe, returns the size, volume, the seven views and a `part_id` (`made:…`) that the other tools take as a path, and the "Open in Layerwise" link (`LAYERWISE_APP_URL`, the local app until there is a public one). A part made in the chat exports to `~/Layerwise` unless given a folder.
+- The app: a `#make=` link builds the part in the engine worker and opens it in the questions screen, marked "Made in Claude"; from there it is the usual flow. A broken link says so and leaves the part on screen.
 
 **Known limits, on purpose for v0:**
 

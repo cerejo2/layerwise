@@ -52,19 +52,22 @@ claude mcp add layerwise -- node /path/to/layerwise/packages/mcp/dist/layerwise-
 }
 ```
 
-Then ask, for example: "Orient C:\parts\hook.stl for strength, it holds a bag hanging from the tip". Or pick the `print_this_part` prompt, which walks the chat through it.
+Then ask, for example: "Orient C:\parts\hook.stl for strength, it holds a bag hanging from the tip", or "Make me a hook for a backpack, M4 screw, 8 cm".
 
 ## Tools
 
 | Tool | What it does |
 |------|--------------|
+| `make_part` | Builds a new part from a recipe Claude writes: boxes, cylinders, spheres, extruded and revolved outlines, each added, cut away or kept as the overlap. Gives the size, the volume, seven views to check it, a `part_id` the other tools take in place of a path, and a link that opens it in the Layerwise app |
 | `analyse_part` | Reads an STL, OBJ or 3MF, repairs it in memory and gives the sizes, the repair report and seven views of the part, so the chat can see what it is and where the forces go |
 | `orient` | Searches about 200 orientations for the goal (strength, looks, speed, least material or balanced) and gives the top 3, each with support, height, bed contact, the reasons, and a range of filament, time and cost. The pose as loaded comes too, to compare |
 | `recommend_settings` | The slicer settings to start from for one of those options and the filament, each with its reason, and what to check before printing |
 | `split` | For a part bigger than the bed: where to cut, the pieces and the dowels |
 | `export` | Writes the 3MF (with PrusaSlicer's and Bambu Studio/OrcaSlicer's per-object settings) or an STL with a settings sheet, next to the part or in a folder you name. A part that doesn't fit the bed comes as one file per piece and one for the dowels. Nothing is overwritten: a second export gets `-2` |
 
-Every tool takes `lang: "pt"` for the reasons and settings in Portuguese.
+Every tool takes `lang: "pt"` for the reasons and settings in Portuguese. Two prompts walk the chat through it: `print_this_part` for a file on disk, `make_this_part` for a part described in words.
+
+The link points at `http://localhost:5173/` (the app run with `pnpm dev`) until the app has a public address; set `LAYERWISE_APP_URL` in the server's environment to change it. A part made in the chat has no file next to it, so `export` writes it to `~/Layerwise` unless you name a folder.
 
 ## What goes where
 

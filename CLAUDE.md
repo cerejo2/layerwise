@@ -10,7 +10,8 @@ apps/web/        Vite + React app (and later the landing page)
   src/debug/     the engine's debug view (#debug)
 packages/core/   the engine: pure TypeScript, no DOM
 packages/materials/  the filament table, the printer profile, "choose for me", the settings rules
-packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes, the split check
+packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes, the split check;
+                 the recipe Claude writes to make a part (recipe.ts: check, build, the #make= link)
 packages/export/ the part as it will print, the 3MF with each slicer's settings, the STL and sheet, the PDF report
 packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
 packages/mcp/    layerwise-mcp: the engine as MCP tools for the user's own chat, in Node;

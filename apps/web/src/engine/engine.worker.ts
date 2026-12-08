@@ -52,7 +52,14 @@ import {
   transformMesh,
   writeZipStored,
 } from '@layerwise/core';
-import { cutPart, loadManifold, maskFor, type CutResult } from '@layerwise/cut';
+import {
+  buildRecipe,
+  cutPart,
+  loadManifold,
+  maskFor,
+  type CutResult,
+  type Recipe,
+} from '@layerwise/cut';
 import { goalWeights, type MaterialId, type Setting } from '@layerwise/materials';
 import * as Comlink from 'comlink';
 
@@ -68,8 +75,8 @@ export interface PartSummary {
   invertedWinding: boolean;
   degenerateTriangles: number;
   loads: Load[] | undefined;
-  /** Where it came from: one of the fixture parts, or a file in one of these formats. */
-  format: MeshFormat | 'fixture';
+  /** Where it came from: one of the fixture parts, a file in one of these formats, or a recipe Claude wrote. */
+  format: MeshFormat | 'fixture' | 'recipe';
   /** Separate objects in the file (3MF build items). */
   objects: number;
   /** What repair did on the way in. */
@@ -228,7 +235,7 @@ let result: OrientResult | null = null;
 function load(
   name: string,
   mesh: Mesh,
-  source: { format: MeshFormat | 'fixture'; objects: number; loads?: Load[] },
+  source: { format: MeshFormat | 'fixture' | 'recipe'; objects: number; loads?: Load[] },
 ): PartSummary {
   const { mesh: fixed, report } = repairMesh(mesh);
   const analysis = analyse(fixed);
@@ -435,6 +442,18 @@ const api = {
   async loadFile(bytes: ArrayBuffer, name: string): Promise<PartSummary> {
     const { mesh, format, objects } = await loadMeshFile(name, bytes, inflateRaw);
     return load(name, mesh, { format, objects });
+  },
+
+  /** A part Claude made in the chat (WORKFLOW §3.5), built here with Manifold from its recipe. */
+  async loadRecipe(recipe: Recipe): Promise<PartSummary> {
+    const built = buildRecipe(await loadManifold(), recipe);
+    const errors = built.issues.filter((i) => i.level === 'error');
+    if (errors.length > 0) throw new Error(errors.map((i) => i.message).join(' '));
+    return load(
+      recipe.name,
+      { positions: built.positions },
+      { format: 'recipe', objects: built.bodies },
+    );
   },
 
   regions(): RegionsView {

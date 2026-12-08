@@ -36,6 +36,7 @@ import {
   changeResultGoal,
   loadFile,
   loadFixture,
+  openRecipeLink,
   runSearch,
   selectOption,
   useTool,
@@ -52,9 +53,22 @@ export default function ToolPage() {
   const { t } = useTranslation();
   const s = useTool();
 
-  // First visit: a sample part, so there is something to answer about.
+  // A part Claude made in the chat comes in the link; otherwise, on a first visit, a sample
+  // part, so there is something to answer about.
+  // A second link opened in the same tab only changes the hash, so that is watched too.
   useEffect(() => {
-    if (useTool.getState().partStatus.kind === 'empty') void loadFixture(FIRST_PART);
+    const fromLink = (): boolean => {
+      const { hash } = window.location;
+      if (!hash.startsWith('#make=')) return false;
+      window.history.replaceState(null, '', '#ask');
+      openRecipeLink(hash, () => {
+        if (useTool.getState().partStatus.kind === 'empty') void loadFixture(FIRST_PART);
+      });
+      return true;
+    };
+    if (!fromLink() && useTool.getState().partStatus.kind === 'empty') void loadFixture(FIRST_PART);
+    window.addEventListener('hashchange', fromLink);
+    return () => window.removeEventListener('hashchange', fromLink);
   }, []);
 
   const busy = s.partStatus.kind === 'loading' || s.searchStatus.kind === 'searching';
@@ -157,7 +171,7 @@ function PartPicker({ disabled }: { disabled: boolean }) {
           onChange={(e) => void loadFixture(e.target.value as FixtureId)}
           className="h-11 w-full cursor-pointer appearance-none rounded-md border border-border-strong bg-surface pr-9 pl-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {source?.kind === 'file' && (
+          {(source?.kind === 'file' || source?.kind === 'recipe') && (
             <option value="" disabled>
               {source.name}
             </option>
@@ -197,6 +211,7 @@ function SearchStatus() {
   const partStatus = useTool((s) => s.partStatus);
   const searchStatus = useTool((s) => s.searchStatus);
   const regions = useTool((s) => s.regions);
+  const linkBroken = useTool((s) => s.linkBroken);
   return (
     <p role="status" aria-live="polite" className="tabular min-h-5 text-sm text-fg-muted">
       {partStatus.kind === 'loading' && t('tool.loading')}
@@ -208,6 +223,7 @@ function SearchStatus() {
               total: f.int(searchStatus.total),
             })
           : t('tool.loading'))}
+      {linkBroken && <span className="text-danger">{t('tool.linkError')}</span>}
       {partStatus.kind === 'error' && (
         <span className="flex flex-col gap-1 text-danger">
           {t('tool.loadError')}

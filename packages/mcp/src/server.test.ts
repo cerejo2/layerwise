@@ -30,11 +30,18 @@ const textOf = (r: unknown): string =>
     .join('\n');
 
 describe('the MCP server', () => {
-  it('lists the five tools and the prompt', async () => {
+  it('lists the six tools and the two prompts', async () => {
     const tools = (await client.listTools()).tools.map((t) => t.name).sort();
-    expect(tools).toEqual(['analyse_part', 'export', 'orient', 'recommend_settings', 'split']);
+    expect(tools).toEqual([
+      'analyse_part',
+      'export',
+      'make_part',
+      'orient',
+      'recommend_settings',
+      'split',
+    ]);
     const prompts = (await client.listPrompts()).prompts.map((p) => p.name);
-    expect(prompts).toEqual(['print_this_part']);
+    expect(prompts.sort()).toEqual(['make_this_part', 'print_this_part']);
   });
 
   it('shows the part: numbers and seven views, each after its name', async () => {
@@ -98,6 +105,98 @@ describe('the MCP server', () => {
     });
     expect((r as { isError?: boolean }).isError).toBe(true);
     expect(textOf(r)).toMatch(/no file/);
+  });
+
+  it('makes a part from a recipe, with its views, an id and a link to the app', async () => {
+    const r = await client.callTool({
+      name: 'make_part',
+      arguments: {
+        name: 'Gancho: mochila',
+        lang: 'pt',
+        steps: [
+          { shape: 'box', size: [30, 4, 60], round: 1.5 },
+          {
+            shape: 'cylinder',
+            diameter: 4.5,
+            height: 10,
+            rotate: [90, 0, 0],
+            at: [0, 0, 18],
+            op: 'cut',
+          },
+          {
+            shape: 'cylinder',
+            diameter: 4.5,
+            height: 10,
+            rotate: [90, 0, 0],
+            at: [0, 0, -18],
+            op: 'cut',
+          },
+          { shape: 'box', size: [12, 40, 6], at: [0, 20, -27] },
+          { shape: 'box', size: [12, 6, 16], at: [0, 37, -19] },
+        ],
+      },
+    });
+    expect((r as { isError?: boolean }).isError).toBeFalsy();
+    expect(blocks(r).filter((b) => b.type === 'image')).toHaveLength(7);
+    const data = (r as { structuredContent: { part_id: string; link: string; bodies: number } })
+      .structuredContent;
+    expect(data.part_id).toMatch(/^made:[0-9a-f]{8}$/);
+    expect(data.bodies).toBe(1);
+    expect(data.link).toMatch(/^http:\/\/localhost:5173\/#make=/);
+    expect(textOf(r)).toMatch(/^Gancho: mochila: 30 × 42 × 60 mm, .* cm³, um sólido\./);
+
+    const o = await client.callTool({
+      name: 'orient',
+      arguments: { path: data.part_id, goal: 'strength' },
+    });
+    expect(textOf(o)).toMatch(/Option 1: /);
+
+    const out = join(dir, 'made');
+    const e = await client.callTool({
+      name: 'export',
+      arguments: { path: data.part_id, goal: 'strength', folder: out },
+    });
+    // The colon can't be in a file name on Windows.
+    expect(textOf(e)).toContain(join(out, 'Gancho- mochila-layerwise.3mf'));
+  });
+
+  it('says which step of a recipe is wrong', async () => {
+    const r = await client.callTool({
+      name: 'make_part',
+      arguments: {
+        name: 'Plate',
+        steps: [
+          { shape: 'box', size: [20, 20, 4] },
+          { shape: 'cylinder', height: 10, op: 'cut' },
+        ],
+      },
+    });
+    expect((r as { isError?: boolean }).isError).toBe(true);
+    expect(textOf(r)).toMatch(/step 2 \(cylinder\): diameter/);
+  });
+
+  it('says when the cuts leave nothing', async () => {
+    const r = await client.callTool({
+      name: 'make_part',
+      arguments: {
+        name: 'Gone',
+        steps: [
+          { shape: 'box', size: [10, 10, 10] },
+          { shape: 'box', size: [20, 20, 20], op: 'cut' },
+        ],
+      },
+    });
+    expect((r as { isError?: boolean }).isError).toBe(true);
+    expect(textOf(r)).toMatch(/Nothing is left/);
+  });
+
+  it('forgets nothing it was not given: an unknown part_id is an error', async () => {
+    const r = await client.callTool({
+      name: 'orient',
+      arguments: { path: 'made:00000000', goal: 'strength' },
+    });
+    expect((r as { isError?: boolean }).isError).toBe(true);
+    expect(textOf(r)).toMatch(/call make_part again/);
   });
 
   it('gives the prompt that walks the chat through it', async () => {

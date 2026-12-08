@@ -64,6 +64,7 @@
   "part": {
     "info": "{{triangles}} triangles · {{x}} × {{y}} × {{z}} mm",
     "inverted": "The file was inside out. I fixed it.",
+    "fromChat": "Made in Claude",
     "repairTitle": "I tidied the mesh first",
     "repairClean": "The mesh was closed and clean, nothing to fix",
     "repairDuplicates": "Duplicate triangles removed: {{n}}",
@@ -108,6 +109,7 @@
     "loading": "Loading…",
     "facesLoading": "Finding the faces you can click…",
     "loadError": "I couldn't read that file. Is it a valid STL, OBJ or 3MF?",
+    "linkError": "I couldn't read the part in this link. Ask Claude to make it again.",
     "search": "Find the best orientation",
     "searching": "Trying orientations: {{done}} of {{total}}",
     "searchError": "I couldn't finish the search",
