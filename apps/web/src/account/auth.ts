@@ -35,7 +35,8 @@ export interface AuthConfig {
 }
 
 /** What went wrong, as a key the screens turn into words. */
-export type AuthError = 'network' | 'tooMany' | 'badEmail' | 'linkOld' | 'otherBrowser' | 'failed';
+export type AuthError =
+  'network' | 'tooMany' | 'badEmail' | 'emailClosed' | 'linkOld' | 'otherBrowser' | 'failed';
 
 export class AuthFailure extends Error {
   constructor(readonly reason: AuthError) {
@@ -165,6 +166,9 @@ export function createAuth(c: AuthConfig) {
       });
       if (r.ok) return;
       if (r.status === 429) throw new AuthFailure('tooMany');
+      // Supabase's built-in mail only reaches the project's own team; anyone else gets this.
+      const body = (await r.json().catch(() => ({}))) as { error_code?: string };
+      if (body.error_code === 'email_address_not_authorized') throw new AuthFailure('emailClosed');
       if (r.status === 400 || r.status === 422) throw new AuthFailure('badEmail');
       throw new AuthFailure('failed');
     },

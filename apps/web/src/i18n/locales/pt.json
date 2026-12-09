@@ -631,6 +631,7 @@
       "network": "Não consegui chegar ao serviço de entrada. Vê a ligação e tenta outra vez.",
       "tooMany": "Demasiadas tentativas em pouco tempo. Espera uns minutos e tenta outra vez.",
       "badEmail": "Esse email não parece certo.",
+      "emailClosed": "Ainda não consigo enviar emails de entrada a toda a gente. Entra com o Google ou o GitHub.",
       "linkOld": "Este link já não é válido.",
       "otherBrowser": "Abre o link no mesmo browser onde o pediste.",
       "failed": "Não consegui iniciar a sessão. Tenta outra vez."
