@@ -1,6 +1,10 @@
 import { createRequire as __lwRequire } from 'node:module'; const require = (() => { try { return __lwRequire(import.meta.url); } catch { return __lwRequire('file:///layerwise-remote.mjs'); } })();
 import "./chunks/chunk-5LTEDMFG.mjs";
 import {
+  describeGeometry,
+  describeView
+} from "./chunks/chunk-C5L5SS3R.mjs";
+import {
   BED_MARGIN,
   DEFAULT_PRINTER,
   GOALS,
@@ -14,9 +18,7 @@ import {
   array,
   blocks,
   boolean,
-  describeGeometry,
   describePose,
-  describeView,
   discriminatedUnion,
   encodeUtf8,
   estimatePrint,
@@ -60,7 +62,7 @@ import {
   wantsSupportSplit,
   writeStlBinary,
   writeZipStored
-} from "./chunks/chunk-FTDTM5JJ.mjs";
+} from "./chunks/chunk-W6AEYTMU.mjs";
 import "./chunks/chunk-ZENIO2OS.mjs";
 
 // ../cut/src/cut.ts
@@ -19073,12 +19075,14 @@ var en_default = {
     escalated: "The fast model wasn't sure, so I asked the bigger one",
     settingsTitle: "Which AI should I use?",
     providers: {
+      free: "Free AI",
       none: "None",
       claude: "Claude",
       gemini: "Gemini",
       ollama: "Ollama"
     },
     providerHint: {
+      free: "No key: 20 analyses a day with your account",
       none: "You answer the questions. Nothing leaves the browser.",
       claude: "Anthropic, in the cloud, with your API key",
       gemini: "Google, in the cloud, with your API key",
@@ -19116,7 +19120,11 @@ var en_default = {
       direct: "It goes straight from your browser to {{host}} with your key. There is no Layerwise server in between.",
       cost: "Each request uses about 4,000 tokens, billed to your account",
       send: "Send",
-      cancel: "Not now"
+      cancel: "Not now",
+      freeIntro: "So the free AI can see the part, I send:",
+      freeVia: "It goes to the Layerwise server, with your sign-in, and from there to one free AI service: Google Gemini, Groq or OpenRouter, whichever has room. The server counts today's analyses for your account and keeps nothing else.",
+      freeTraining: "On their free plans, these services may keep what they receive and use it to improve their models. Don't use the free AI for a part you need to keep private.",
+      freeCost: "It's free for you: 20 analyses a day per account"
     },
     error: {
       auth: "{{provider}} didn't accept the key. Check it in the settings.",
@@ -19127,7 +19135,33 @@ var en_default = {
       refused: "The model declined to answer. Answer the questions yourself.",
       invalid: "The answer came back incomplete. Ask again or answer yourself.",
       aborted: "Cancelled",
-      server: "{{provider}} had a problem on its side. Try again shortly."
+      server: "{{provider}} had a problem on its side. Try again shortly.",
+      quota: "You've used today's free analyses. They come back at midnight UTC, or use your own key in the settings."
+    },
+    free: {
+      usage: "Free analyses left today",
+      left: "{{count}} of {{limit}} left",
+      resets: "Back to full at {{time}}",
+      none: "You've used today's analyses. More at {{time}}, or use your own key in the settings",
+      sends: "I'll send seven pictures of the part and a few measurements to the free AI, through Layerwise",
+      asking: "Asking the free AI\u2026",
+      off: "The free AI isn't switched on yet. Pick another AI in the settings, or answer the questions yourself.",
+      how: "No key needed. I send the views to the Layerwise server with your sign-in, and it asks a free AI service for you: Gemini first, then Groq or OpenRouter when one is busy.",
+      error: {
+        auth: "Your session ended. Reload the page and sign in again.",
+        network: "I couldn't reach the Layerwise server. Are you online?",
+        rate_limit: "The free AI asked me to slow down. Try again in a minute.",
+        server: "The free AI services are busy or out of quota right now. Try again in a few minutes, or pick another AI in the settings."
+      }
+    },
+    inClaude: {
+      title: "Layerwise in Claude",
+      body: "If you use Claude, add the Layerwise connector: you ask for a part in the chat, with its measures, Claude makes it and works out how to print it, and it opens here. It runs on your own Claude plan, with no key.",
+      address: "Connector address",
+      copy: "Copy",
+      copied: "Copied",
+      steps: "In Claude, add a custom connector with this address and sign in with this account. The parts you make there show up in",
+      parts: "My parts"
     }
   },
   fixtures: {
@@ -19542,7 +19576,7 @@ var en_default = {
   },
   privacy: {
     title: "Privacy",
-    updated: "Last updated on 8 December 2026",
+    updated: "Last updated on 9 December 2026",
     intro: "Layerwise is an open-source project. This page says what it keeps about you, where, and why. In short: files from your computer stay on your computer, and the account keeps only what you need to open the parts Claude makes for you.",
     filesTitle: "Files from your computer",
     filesBody: "When you open an STL, 3MF or OBJ, I read it in your browser. It isn't uploaded, saved to your account or sent anywhere, unless you pick a cloud AI provider (see below).",
@@ -19557,7 +19591,7 @@ var en_default = {
     deleteTitle: "Deleting your data",
     deleteBody: "You can delete any part in My parts. To delete the whole account, write to the address below from the email you sign in with, and I'll delete it with everything in it within 30 days. You unlink Claude in Claude's connector settings.",
     aiTitle: "Cloud AI providers in the app",
-    aiBody: "In the app you can ask Claude or Gemini about a part with your own API key. Only then do the seven rendered views and the geometry summary leave your browser, straight to the provider you picked, after you agree. Your key stays in your browser.",
+    aiBody: "In the app you can ask an AI about a part. Only then do the seven rendered views and the geometry summary leave your browser, and only after you agree. Never the file, its name or the mesh.\n\nThe free AI sends them to a Layerwise Edge Function with your sign-in, which passes them to one free AI service (Google Gemini, Groq or OpenRouter) and sends the answer back. It keeps nothing of the part; it counts how many analyses your account made each day (the date and a number), to keep to 20 a day. On their free plans, those services may keep what they receive and use it to improve their models, under their own policies.\n\nWith Claude or Gemini and your own API key, the views go straight from your browser to the provider you picked, and your key stays in your browser.",
     changesTitle: "Changes",
     changesBody: "If this page changes, the date above changes with it, and the history is public in the project's repository.",
     contactTitle: "Contact",
@@ -19768,12 +19802,14 @@ var pt_default = {
     escalated: "O modelo r\xE1pido n\xE3o tinha certeza, por isso perguntei ao maior",
     settingsTitle: "Que IA uso?",
     providers: {
+      free: "IA gratuita",
       none: "Nenhuma",
       claude: "Claude",
       gemini: "Gemini",
       ollama: "Ollama"
     },
     providerHint: {
+      free: "Sem chave: 20 an\xE1lises por dia com a tua conta",
       none: "Respondes tu \xE0s perguntas. Nada sai do browser.",
       claude: "Anthropic, na nuvem, com a tua chave da API",
       gemini: "Google, na nuvem, com a tua chave da API",
@@ -19811,7 +19847,11 @@ var pt_default = {
       direct: "Vai direto do teu browser para {{host}}, com a tua chave. N\xE3o h\xE1 nenhum servidor da Layerwise pelo meio.",
       cost: "Cada pedido usa cerca de 4000 tokens, pagos pela tua conta",
       send: "Enviar",
-      cancel: "Agora n\xE3o"
+      cancel: "Agora n\xE3o",
+      freeIntro: "Para a IA gratuita ver a pe\xE7a, envio:",
+      freeVia: "Vai para o servidor da Layerwise, com a tua sess\xE3o, e da\xED para um servi\xE7o de IA gratuito: Google Gemini, Groq ou OpenRouter, o que tiver vaga. O servidor conta as an\xE1lises de hoje da tua conta e n\xE3o guarda mais nada.",
+      freeTraining: "Nos planos gratuitos, estes servi\xE7os podem guardar o que recebem e us\xE1-lo para melhorar os modelos deles. N\xE3o uses a IA gratuita para uma pe\xE7a que tenha de ficar privada.",
+      freeCost: "\xC9 gr\xE1tis para ti: 20 an\xE1lises por dia por conta"
     },
     error: {
       auth: "O {{provider}} n\xE3o aceitou a chave. Confirma-a nas defini\xE7\xF5es.",
@@ -19822,7 +19862,33 @@ var pt_default = {
       refused: "O modelo n\xE3o quis responder. Responde tu \xE0s perguntas.",
       invalid: "A resposta veio incompleta. Pergunta outra vez ou responde tu.",
       aborted: "Cancelado",
-      server: "O {{provider}} teve um problema do lado dele. Tenta daqui a pouco."
+      server: "O {{provider}} teve um problema do lado dele. Tenta daqui a pouco.",
+      quota: "J\xE1 usaste as an\xE1lises gr\xE1tis de hoje. Voltam \xE0 meia-noite UTC, ou usa a tua chave nas defini\xE7\xF5es."
+    },
+    free: {
+      usage: "An\xE1lises gr\xE1tis que faltam hoje",
+      left: "Faltam {{count}} de {{limit}}",
+      resets: "Volta ao m\xE1ximo \xE0s {{time}}",
+      none: "J\xE1 usaste as an\xE1lises de hoje. H\xE1 mais \xE0s {{time}}, ou usa a tua chave nas defini\xE7\xF5es",
+      sends: "Vou enviar sete imagens da pe\xE7a e algumas medidas \xE0 IA gratuita, atrav\xE9s da Layerwise",
+      asking: "A perguntar \xE0 IA gratuita\u2026",
+      off: "A IA gratuita ainda n\xE3o est\xE1 ligada. Escolhe outra IA nas defini\xE7\xF5es, ou responde tu \xE0s perguntas.",
+      how: "N\xE3o precisas de chave. Envio as vistas ao servidor da Layerwise com a tua sess\xE3o, e ele pergunta por ti a um servi\xE7o de IA gratuito: primeiro o Gemini, depois o Groq ou o OpenRouter quando um estiver ocupado.",
+      error: {
+        auth: "A tua sess\xE3o terminou. Recarrega a p\xE1gina e entra outra vez.",
+        network: "N\xE3o consegui chegar ao servidor da Layerwise. Tens internet?",
+        rate_limit: "A IA gratuita pediu para abrandar. Tenta daqui a um minuto.",
+        server: "Os servi\xE7os de IA gratuitos est\xE3o ocupados ou sem quota de momento. Tenta daqui a uns minutos, ou escolhe outra IA nas defini\xE7\xF5es."
+      }
+    },
+    inClaude: {
+      title: "A Layerwise no Claude",
+      body: "Se usas o Claude, liga o conector da Layerwise: pedes a pe\xE7a no chat, com as medidas, o Claude faz a pe\xE7a e descobre como imprimi-la, e ela abre aqui. Usa o teu plano do Claude, sem chave.",
+      address: "Endere\xE7o do conector",
+      copy: "Copiar",
+      copied: "Copiado",
+      steps: "No Claude, adiciona um conector personalizado com este endere\xE7o e entra com esta conta. As pe\xE7as que fizeres l\xE1 aparecem em",
+      parts: "As minhas pe\xE7as"
     }
   },
   fixtures: {
@@ -20237,7 +20303,7 @@ var pt_default = {
   },
   privacy: {
     title: "Privacidade",
-    updated: "Atualizada a 8 de dezembro de 2026",
+    updated: "Atualizada a 9 de dezembro de 2026",
     intro: "O Layerwise \xE9 um projeto open source. Esta p\xE1gina diz o que guarda sobre ti, onde e porqu\xEA. Em resumo: os ficheiros do teu computador ficam no teu computador, e a conta guarda s\xF3 o que precisas para abrir as pe\xE7as que o Claude faz para ti.",
     filesTitle: "Ficheiros do teu computador",
     filesBody: "Quando abres um STL, 3MF ou OBJ, leio-o no teu browser. N\xE3o \xE9 enviado, nem guardado na tua conta, nem vai para lado nenhum, a menos que escolhas um fornecedor de IA na nuvem (ver abaixo).",
@@ -20252,7 +20318,7 @@ var pt_default = {
     deleteTitle: "Apagar os teus dados",
     deleteBody: "Podes apagar qualquer pe\xE7a em As minhas pe\xE7as. Para apagar a conta toda, escreve para o endere\xE7o abaixo a partir do email com que entras, e apago-a com tudo o que tem em 30 dias, no m\xE1ximo. Desligas o Claude nas defini\xE7\xF5es de conectores do Claude.",
     aiTitle: "Fornecedores de IA na nuvem, na app",
-    aiBody: "Na app podes perguntar ao Claude ou ao Gemini sobre uma pe\xE7a com a tua pr\xF3pria chave de API. S\xF3 a\xED as sete vistas desenhadas e o resumo da geometria saem do teu browser, diretamente para o fornecedor que escolheste, depois de aceitares. A tua chave fica no teu browser.",
+    aiBody: "Na app podes perguntar a uma IA sobre uma pe\xE7a. S\xF3 nesse caso as sete vistas e o resumo da geometria saem do teu browser, e s\xF3 depois de concordares. Nunca o ficheiro, o nome dele ou a malha.\n\nA IA gratuita envia-os para uma Edge Function da Layerwise com a tua sess\xE3o, que os passa a um servi\xE7o de IA gratuito (Google Gemini, Groq ou OpenRouter) e te devolve a resposta. N\xE3o guarda nada da pe\xE7a; conta quantas an\xE1lises a tua conta fez em cada dia (a data e um n\xFAmero), para manter o limite de 20 por dia. Nos planos gratuitos, esses servi\xE7os podem guardar o que recebem e us\xE1-lo para melhorar os modelos deles, segundo as pol\xEDticas deles.\n\nCom o Claude ou o Gemini e a tua chave da API, as vistas v\xE3o direto do teu browser para o fornecedor que escolheste, e a chave fica no teu browser.",
     changesTitle: "Altera\xE7\xF5es",
     changesBody: "Se esta p\xE1gina mudar, a data acima muda com ela, e o hist\xF3rico \xE9 p\xFAblico no reposit\xF3rio do projeto.",
     contactTitle: "Contacto",

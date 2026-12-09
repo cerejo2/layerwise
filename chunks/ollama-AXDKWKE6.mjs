@@ -3,13 +3,15 @@ import {
   OLLAMA_DEFAULT_URL
 } from "./chunk-5LTEDMFG.mjs";
 import {
+  buildPrompt
+} from "./chunk-C5L5SS3R.mjs";
+import {
   parseInsight,
   wireInsightJsonSchema
-} from "./chunk-WCMNDEJL.mjs";
+} from "./chunk-CYEAEV2Q.mjs";
 import {
-  AIError,
-  buildPrompt
-} from "./chunk-FTDTM5JJ.mjs";
+  AIError
+} from "./chunk-W6AEYTMU.mjs";
 import "./chunk-ZENIO2OS.mjs";
 
 // ../ai/src/providers/ollama.ts
