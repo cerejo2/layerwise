@@ -411,6 +411,9 @@ const MADE_TEXT = {
   },
 };
 
+/** The public app, where the logo lives. */
+const SITE = 'https://cerejo2.github.io/layerwise/';
+
 export function createServer(options: ServerOptions = { mode: 'local' }): McpServer {
   const remote = options.mode === 'remote';
   const appUrl = options.appUrl ?? LOCAL_APP_URL;
@@ -426,7 +429,18 @@ export function createServer(options: ServerOptions = { mode: 'local' }): McpSer
     return made.id;
   };
   const server = new McpServer(
-    { name: 'layerwise', version: VERSION },
+    {
+      name: 'layerwise',
+      title: 'Layerwise',
+      version: VERSION,
+      websiteUrl: SITE,
+      // The logo, for the chat app's list of connectors.
+      icons: [
+        { src: `${SITE}icon-512.png`, mimeType: 'image/png', sizes: ['512x512'] },
+        { src: `${SITE}icon-192.png`, mimeType: 'image/png', sizes: ['192x192'] },
+        { src: `${SITE}favicon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] },
+      ],
+    },
     {
       instructions: remote
         ? 'Layerwise makes parts to 3D print (FDM) and picks how to print them: the orientation, the slicer settings, where to cut a part too big for the bed. ' +

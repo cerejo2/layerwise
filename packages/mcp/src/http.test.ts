@@ -81,6 +81,9 @@ describe('the connector over HTTP', () => {
 
   it('offers no file tools: there is no disk behind it', async () => {
     const c = await clientFor('token-ana');
+    const info = c.getServerVersion();
+    expect(info?.title).toBe('Layerwise');
+    expect(info?.icons?.[0]).toMatchObject({ mimeType: 'image/png', sizes: ['512x512'] });
     const listed = (await c.listTools()).tools;
     const tools = listed.map((t) => t.name).sort();
     expect(tools).toEqual(['make_part', 'orient', 'recommend_settings', 'split']);
