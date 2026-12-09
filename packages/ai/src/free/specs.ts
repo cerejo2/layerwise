@@ -13,7 +13,7 @@ export const FREE_DEFAULTS = {
   gemini: {
     name: 'Gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    model: 'gemini-flash-latest',
+    model: 'gemini-3.8-flash',
     // Takes all seven views and a JSON Schema.
     images: 'views',
     json: 'schema',
