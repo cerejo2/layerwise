@@ -4,7 +4,7 @@
 
 **“Tell me what the part is for. I'll find the orientation, settings and cuts to get there, and tell you why.”**
 
-[Português](README.pt.md) · [Workflow](docs/WORKFLOW.md) · Status: phase 1, the engine (v0.2)
+**[Try it](https://cerejo2.github.io/layerwise/)** · [Português](README.pt.md) · [Workflow](docs/WORKFLOW.md) · Status: phase 1, the engine (v0.2)
 
 </div>
 
