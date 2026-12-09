@@ -631,6 +631,7 @@
       "network": "I couldn't reach the sign-in service. Check your connection and try again.",
       "tooMany": "Too many tries in a short time. Wait a few minutes and try again.",
       "badEmail": "That email doesn't look right.",
+      "emailClosed": "I can't send sign-in emails to everyone yet. Use Google or GitHub instead.",
       "linkOld": "This link is no longer valid.",
       "otherBrowser": "Open the link in the same browser where you asked for it.",
       "failed": "Signing in didn't work. Try again."

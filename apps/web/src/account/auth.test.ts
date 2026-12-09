@@ -124,6 +124,16 @@ describe('signing in', () => {
     await expect(auth.emailLink('ana', '#ask')).rejects.toEqual(new AuthFailure('badEmail'));
   });
 
+  it("says when the email link is closed to this address (Supabase's built-in mail)", async () => {
+    const { fetch } = fakeSupabase({
+      'POST /auth/v1/otp': () => json({ error_code: 'email_address_not_authorized' }, 400),
+    });
+    const auth = createAuth({ url: URL_, key: KEY, appUrl: APP, fetch, storage: memoryStorage() });
+    await expect(auth.emailLink('rui@example.com', '#ask')).rejects.toEqual(
+      new AuthFailure('emailClosed'),
+    );
+  });
+
   it('tells apart a link opened in another browser and an old one', async () => {
     const { fetch } = fakeSupabase({ 'POST /auth/v1/token': () => json({}, 400) });
     const storage = memoryStorage();
