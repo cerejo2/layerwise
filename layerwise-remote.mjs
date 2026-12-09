@@ -20799,7 +20799,14 @@ function createServer(options = { mode: "local" }) {
         steps: array(recipeStep).min(1).describe("The solids, in order; the first adds"),
         lang
       }),
-      annotations: { readOnlyHint: true, openWorldHint: false }
+      // In the connector the part is saved to the person's account, so it writes; locally it
+      // is only kept in memory.
+      annotations: remote ? {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false
+      } : { readOnlyHint: true, openWorldHint: false }
     },
     async ({ name, steps, lang: l }) => {
       const check = checkRecipe({ v: 1, name, steps });
