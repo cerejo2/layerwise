@@ -81,8 +81,17 @@ describe('the connector over HTTP', () => {
 
   it('offers no file tools: there is no disk behind it', async () => {
     const c = await clientFor('token-ana');
-    const tools = (await c.listTools()).tools.map((t) => t.name).sort();
+    const listed = (await c.listTools()).tools;
+    const tools = listed.map((t) => t.name).sort();
     expect(tools).toEqual(['make_part', 'orient', 'recommend_settings', 'split']);
+    // make_part saves to the account; the others only read it.
+    const readOnly = Object.fromEntries(listed.map((t) => [t.name, t.annotations?.readOnlyHint]));
+    expect(readOnly).toEqual({
+      make_part: false,
+      orient: true,
+      recommend_settings: true,
+      split: true,
+    });
     expect((await c.listPrompts()).prompts.map((p) => p.name)).toEqual(['make_this_part']);
     await c.close();
   });
