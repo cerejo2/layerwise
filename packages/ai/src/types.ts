@@ -86,8 +86,29 @@ export interface GeometrySummary {
 
 export type Locale = 'en' | 'pt';
 
+/**
+ * The seven views on one image, for models that take fewer images per request (the free AI's
+ * fallbacks). Each view keeps its own label, drawn in its top-left corner.
+ */
+export interface RenderedImage {
+  mediaType: RenderedView['mediaType'];
+  base64: string;
+  width: number;
+  height: number;
+}
+
+/** Where each view sits on the sheet, row by row. */
+export const SHEET_LAYOUT: readonly (readonly ViewName[])[] = [
+  ['front', 'back', 'left', 'right'],
+  ['top', 'bottom', 'iso'],
+];
+/** One view on the sheet, px: four across, two down, with a thin gap. */
+export const SHEET_CELL = 384;
+
 export interface RecogniseInput {
   views: readonly RenderedView[];
+  /** The same views on one image; only the free AI sends it. */
+  sheet?: RenderedImage;
   geometry: GeometrySummary;
   /** Language for `object`, `where` and `questions`. */
   locale: Locale;
@@ -104,7 +125,8 @@ export interface RecogniseResult {
   usage: { inputTokens: number; outputTokens: number };
 }
 
-export const PROVIDER_IDS = ['none', 'claude', 'gemini', 'ollama'] as const;
+/** In the order the settings list them: the free one first, nothing last. */
+export const PROVIDER_IDS = ['free', 'claude', 'gemini', 'ollama', 'none'] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
 export const CLAUDE_MODELS = {
@@ -118,9 +140,29 @@ export const CLAUDE_MODELS = {
 export const CLAUDE_MODES = ['auto', 'fast', 'best'] as const;
 export type ClaudeMode = (typeof CLAUDE_MODES)[number];
 
+/** Free analyses per account per day (UTC), so one person can't use up everyone's quota. */
+export const FREE_DAILY_LIMIT = 20;
+
+/** Where the account stands today with the free AI. */
+export interface FreeQuota {
+  used: number;
+  limit: number;
+  /** ISO time of the next reset (midnight UTC). */
+  resetsAt: string;
+}
+
 /** What the settings screen stores. The key never leaves the browser except to its provider. */
 export type ProviderConfig =
   | { id: 'none' }
+  | {
+      id: 'free';
+      /** The free AI's Edge Function. */
+      endpoint: string;
+      /** The signed-in person's access token, fresh; null when signed out. */
+      token: () => Promise<string | null>;
+      /** Told the account's usage after each answer (and when the day's analyses run out). */
+      onQuota?: (quota: FreeQuota) => void;
+    }
   | { id: 'claude'; apiKey: string; mode: ClaudeMode }
   | { id: 'gemini'; apiKey: string; model: string }
   | { id: 'ollama'; baseUrl: string; model: string };

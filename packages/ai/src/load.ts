@@ -8,6 +8,10 @@ export async function createProvider(cfg: ProviderConfig): Promise<AIProvider | 
   switch (cfg.id) {
     case 'none':
       return null;
+    case 'free': {
+      const { createFreeProvider } = await import('./providers/free');
+      return createFreeProvider({ endpoint: cfg.endpoint, token: cfg.token, onQuota: cfg.onQuota });
+    }
     case 'claude': {
       const { createClaudeProvider } = await import('./providers/claude');
       return createClaudeProvider({ apiKey: cfg.apiKey, mode: cfg.mode });

@@ -137,7 +137,7 @@ export interface ParsedInsight {
 }
 
 /** Strips a ```json fence and parses, for providers that answer in free text. */
-function fromText(raw: string): unknown {
+export function fromText(raw: string): unknown {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(raw);
   const body = (fenced ? fenced[1] : raw).trim();
   try {

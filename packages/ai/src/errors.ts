@@ -18,6 +18,8 @@ export const AI_ERROR_CODES = [
   'aborted',
   /** The provider had a problem on its side (5xx, overloaded). */
   'server',
+  /** The free AI: this account used today's analyses. */
+  'quota',
 ] as const;
 export type AIErrorCode = (typeof AI_ERROR_CODES)[number];
 

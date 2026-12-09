@@ -81,6 +81,8 @@ To ship a new version:
 
 `pnpm --filter layerwise-mcp check:edge` runs the bundle the way the function does, before you push.
 
+The same build writes `layerwise-ai.mjs` beside it: the free AI's Edge Function (`supabase/functions/ai`, code in `packages/ai/src/free`). It ships the same way, pinned to a `connector` commit in its own import, and the edge check runs it too, against simulated providers.
+
 ## What goes where
 
 The file is read and written on your computer. The chat app sees what the tools return: numbers, text and the seven small views from `analyse_part`. Those reach the model your chat app uses, the same as anything you paste into that chat.

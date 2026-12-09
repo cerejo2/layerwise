@@ -15,3 +15,4 @@ export {
   type PromptPart,
 } from './prompt';
 export { createProvider, listModels, OLLAMA_DEFAULT_URL } from './load';
+export { readFreeStatus, type FreeStatus } from './free/quota';

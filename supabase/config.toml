@@ -7,6 +7,10 @@ project_id = "layerwise"
 # Claude at the sign-in (RFC 9728).
 verify_jwt = false
 
+[functions.ai]
+# The free AI checks the person's token itself (Supabase Auth), like the connector.
+verify_jwt = false
+
 [auth.oauth_server]
 enabled = true
 authorization_url_path = "/oauth/consent"

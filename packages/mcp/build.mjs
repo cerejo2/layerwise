@@ -110,3 +110,16 @@ await writeFile(
 console.log(
   `supabase/functions/mcp/bundle/layerwise-remote.mjs, ${size(edge)} MB + Manifold's WASM`,
 );
+
+// The free AI's Edge Function (supabase/functions/ai) goes in the same folder, so the Pages
+// workflow publishes it to the `connector` branch with the connector. One file: the router,
+// the schema and zod; no provider SDK (it speaks the OpenAI format over fetch) and no Manifold.
+const ai = await build({
+  ...shared,
+  splitting: false,
+  banner: {},
+  entryPoints: ['../ai/src/free/edge.ts'],
+  outdir: edgeDir,
+  entryNames: 'layerwise-ai',
+});
+console.log(`supabase/functions/mcp/bundle/layerwise-ai.mjs, ${size(ai)} MB`);

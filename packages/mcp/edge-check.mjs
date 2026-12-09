@@ -59,3 +59,76 @@ console.log(text(made).split('\n').slice(0, 3).join('\n'));
 console.log('---');
 console.log(text(oriented).split('\n').slice(0, 3).join('\n'));
 await client.close();
+
+// The free AI's bundle (supabase/functions/ai): one simulated provider that runs out of quota,
+// one that answers, an account in memory. No real provider is called.
+const ai = await import(new URL('layerwise-ai.mjs', dir).href);
+const answer = {
+  object: 'wall hook (SIMULATED)',
+  confidence: 0.8,
+  loads: [],
+  cosmetic_faces: [],
+  functional_features: [],
+  environment_guess: 'indoors',
+  suggested_goal: 'strength',
+  suggested_material: 'PETG',
+  questions: [],
+};
+const spec = (id) => ({
+  id,
+  name: id,
+  baseUrl: `https://${id}.example/v1`,
+  model: `${id}-model`,
+  key: 'k',
+  images: 'views',
+  json: 'schema',
+});
+const freeHandler = ai.createFreeHandler({
+  specs: [spec('first'), spec('second')],
+  verify: async (t) => (t === 'token-ana' ? 'ana' : null),
+  usage: ai.memoryUsage(),
+  cooldowns: ai.memoryCooldowns(),
+  fetch: async (url) =>
+    String(url).includes('first')
+      ? new Response('{}', { status: 429 })
+      : new Response(
+          JSON.stringify({
+            model: 'second-model',
+            choices: [{ message: { content: JSON.stringify(answer) } }],
+          }),
+        ),
+});
+const views = ['top', 'bottom', 'front', 'back', 'left', 'right', 'iso'].map((name) => ({
+  name,
+  mediaType: 'image/png',
+  base64: 'iVBORw0KGgo=',
+  width: 512,
+  height: 512,
+}));
+const freeRes = await freeHandler(
+  new Request('https://abc.supabase.co/functions/v1/ai', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer token-ana' },
+    body: JSON.stringify({
+      locale: 'en',
+      geometry: {
+        sizeMm: [40, 20, 60],
+        volumeCm3: 8,
+        surfaceAreaCm2: 50,
+        triangles: 1200,
+        shells: 1,
+        closed: true,
+        centerOfMass: [0.5, 0.5, 0.4],
+        flatFaces: [],
+      },
+      views,
+    }),
+  }),
+);
+const freeBody = await freeRes.json();
+if (freeRes.status !== 200 || freeBody.provider !== 'second')
+  throw new Error(`free AI: ${freeRes.status} ${JSON.stringify(freeBody)}`);
+console.log('---');
+console.log(
+  `free AI: ${freeBody.provider} answered "${freeBody.answer.object}", ${freeBody.quota.used}/${freeBody.quota.limit} today`,
+);
