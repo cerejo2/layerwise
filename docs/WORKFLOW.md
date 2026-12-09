@@ -27,6 +27,7 @@
 | D14 | Toolchain | Node 26, pnpm 12 workspaces, Vite 8, React 19, Tailwind 4, Vitest 5, TypeScript pinned to 6.0 | TypeScript 7 (native) isn't supported by typescript-eslint yet (`<6.1`) |
 | D15 | Design tokens | Dark-first slate, "hot nozzle" orange accent, IBM Plex Sans + JetBrains Mono, self-hosted fonts ([design-system.md](design-system.md)) | From `ui-ux-pro-max`, checked for WCAG AA; self-hosting keeps fonts private and offline |
 | D16 | Layerwise in your chat | A **remote connector** in Claude's directory (Phase 5c, §3.5). Each person finds it, connects it to their Layerwise account, and asks Claude for a part: Claude makes it from a recipe, the result shows in the chat with the best orientation, and one button opens it in the app for the print. The local server (Phase 5b) stays for Claude Code, Cursor and files on disk | Only a remote connector is listed in the directory and works in Claude's chat (Desktop, web, phone); local servers load only in Claude Code and Cowork. It runs on each person's own Claude plan, so Layerwise pays for no AI. No file from the disk goes to the server: the part is born in the chat |
+| D17 | Free AI in the app | **A free AI comes picked, with no key**: the app sends the seven views to a Layerwise Edge Function (`ai`), which asks free tiers in turn (Gemini, then Groq, then OpenRouter's free models) with the owner's keys, moving on at a 429, a 5xx or a timeout and pausing a provider that ran out. 20 analyses a day per account; a consent dialog first. Bring-your-own-key and Ollama stay. Changed on 2026-12-09 (was: keys only, D5) | The owner's call: most people have no API key, and free tiers cost nothing. The account (D11) keeps the free quota fair; the keys never reach the browser |
 
 **Still open:** domain name, logo, reference laptop for the frame-rate budget, where the connector is hosted (§3.5).
 
@@ -214,16 +215,25 @@ These are templates in EN/PT. The AI may rephrase them, but never invents number
 
 The AI **recognises and asks**. Geometry decides; the AI never sets the final orientation.
 
-### 3.2 Providers (bring your own key)
+### 3.2 Providers (free, or bring your own key)
 
 | Provider | Use | Browser notes |
 |----------|-----|---------------|
+| Free AI (default, D17) | Recognition with no key: 20 analyses a day per account | The browser sends the views to the `ai` Edge Function with the person's sign-in; the server holds the free-tier keys and asks Gemini, Groq and OpenRouter in turn |
 | Claude (default) | Fast model for recognition, bigger model for hard parts | Direct browser calls need Anthropic's direct-browser-access header; the key stays in the user's browser |
 | Gemini | Free-tier alternative | Browser-callable |
 | Ollama (local) | Farms with client confidentiality | User sets `OLLAMA_ORIGINS` to allow the site |
 | None | Manual questions | Everything else still works |
 
 One interface, `AIProvider.recognise(views, geometry) → PartInsight`, so adding a provider is one file.
+
+**The free AI (D17), `packages/ai/src/free` and `supabase/functions/ai`:**
+
+- One request format for all of them: OpenAI chat completions, which Gemini, Groq and OpenRouter each accept. Gemini gets the seven views and a JSON Schema; the others take few images per request, so they get the same views on one sheet (4 × 2, each still labelled) and plain JSON mode or the prompt alone.
+- Fallback: each provider has 20 s. A 429 pauses it (for its `Retry-After`, or 5 minutes, at most a day) in the `ai_cooldowns` table, so the next requests skip it; a bad key or a missing model pauses it for an hour; a 5xx, a timeout or an answer that doesn't read as a PartInsight moves on without a pause. The answer is checked with the same schema before it goes back, and the app reads it again.
+- Limit: `ai_take` counts one analysis before the providers are asked, in one statement, so parallel requests can't pass 20; `ai_refund` gives it back when they all fail. Only the function (service role) may call either; a browser only reads its own day's count, for the usage bar.
+- Secrets: `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` (a provider without its key is left out); `GEMINI_MODEL`, `GROQ_MODEL`, `OPENROUTER_MODEL` and `AI_ORDER` change models and order without a deploy. Free tiers change often: check each console. One account per provider, never several to stretch a limit.
+- Tests: the router, the handler and the Supabase calls against fake fetches, the migration on a local Postgres, the bundle in the edge check. No provider is called from the repo.
 
 ### 3.3 Contract
 
@@ -254,6 +264,7 @@ One interface, `AIProvider.recognise(views, geometry) → PartInsight`, so addin
 - Loads land on a real face: the one nearest the model's `applied_at` that the force pushes into. Directions within 20° of that face's normal or an axis snap onto it. The user sees the arrow and can flip, turn or remove it.
 - Everything the AI fills in is marked "suggested" until the user touches it, and one button takes it all back.
 - What leaves the browser: seven 512 px views (six sides and a three-quarter view) and a few numbers (size, volume, area, triangle count, centre of mass, largest flat faces). Never the file, its name or the mesh. A dialog lists this before the first request to each cloud provider. Ollama sends nothing out.
+- The free AI sends the same views (and the sheet made from them) through Layerwise's Edge Function, which keeps nothing of the part, only the day's count per account. Its dialog says that free tiers may use what they receive to train their models, and not to use it for a part that must stay private.
 - Keys stay in the browser: in the tab's session unless the user ticks "remember on this device", and only ever sent to their own provider.
 
 ### 3.5 Layerwise in your chat: the connector (Phases 5b and 5c)
@@ -449,7 +460,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 |-------|-------|------------------------------|
 | 0 | ✅ Built: monorepo, tokens, EN/PT, CI. Public at [cerejo2/layerwise](https://github.com/cerejo2/layerwise) since 2026-12-07, CI green | Reference laptop not chosen |
 | 1 | 🟡 Engine v0, repair, STL/OBJ/3MF, 20 test parts and the debug viewer built and tested (101 tests). Benchmark and 1b **simulated** (below) | Run the 20 parts through real OrcaSlicer; the 1b prints at NERD; the 500k-triangle timing on the reference laptop |
-| 2 | 🟡 Questions screen (`#ask`), face picking, Claude/Gemini/Ollama adapters, built and tested (153 tests). Done-when check passes with **simulated** answers (below) | A check against a live model. Not planned: it costs API credits, and the project doesn't spend any. `pnpm ai:live` stays for anyone who runs it with their own key |
+| 2 | 🟡 Questions screen (`#ask`), face picking, the free AI (D17, picked by default) and the Claude/Gemini/Ollama adapters, built and tested (153 tests). Done-when check passes with **simulated** answers (below) | A check against a live model. Not planned: it costs API credits, and the project doesn't spend any. `pnpm ai:live` stays for anyone who runs it with their own key |
 | 3 | ✅ Filament table, printer profile, "choose for me", the filament in the search, and recommended settings with a reason each (205 tests). Done-when passes on the 20 parts (below) | Nothing for "done when". The values are datasheet starting points; the Phase 8 prints check them |
 | 4 | ✅ Bed size, estimates as ranges, the side-by-side comparison, where to cut (core), the cut and dowels (Manifold, `packages/cut`), each piece searched, the split card and the exploded view (257 tests). Done-when passes on 3 large parts × 3 beds, on my measures (below) | Nothing for "done when" as defined: "printable" means it passes the split check, not a slicer. The pieces now slice in all three slicers (Phase 5 below); printing them is owed. Dovetails come later |
 | 5 | ✅ The part as it will print, the 3MF with PrusaSlicer's and Bambu/Orca's per-object settings, the STL with a settings sheet (Cura's names, EN/PT), the PDF report, the export card (338 tests). Done-when passes: the 43 exported files open in PrusaSlicer 2.9.7, OrcaSlicer 2.5.3 and Bambu Studio 2.9.2 with the pose and settings kept, and slice with them (below) | Nothing for "done when". Checked through the slicers' command lines, not yet looked at in their windows; no print yet |

@@ -15,11 +15,12 @@ packages/materials/  the filament table, the printer profile, "choose for me", t
 packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes, the split check;
                  the recipe Claude writes to make a part (recipe.ts: check, build, the #make= link)
 packages/export/ the part as it will print, the 3MF with each slicer's settings, the STL and sheet, the PDF report
-packages/ai/     AI providers (Claude, Gemini, Ollama), the answer schema, the prompt
+packages/ai/     AI providers (the free AI, Claude, Gemini, Ollama), the answer schema, the prompt;
+                 src/free is the free AI's server side (the router, the `ai` Edge Function's handler)
 packages/mcp/    layerwise-mcp: the engine as MCP tools for the user's own chat, in Node;
                  the software view renderer (views.ts) lives here too; http.ts and remote.ts
                  are the connector (the same server over HTTP, signed in through Supabase)
-supabase/        the connector's Edge Function, the database migrations, config.toml
+supabase/        the Edge Functions (mcp: the connector; ai: the free AI), the migrations, config.toml
 scripts/         Node scripts: benchmark, slicer-check, ai-live
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
 ```
@@ -66,9 +67,11 @@ CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and bui
 - **Design gate:** before Phase 1b passes, design work means tokens and copy only. Skills per phase are in WORKFLOW §5.5; every UI phase ends with an `/unslop:unslop` check.
 - **Simulated is labelled simulated.** The benchmark opponent is a Tweaker-style auto-orient written here, not OrcaSlicer, and the 1b check is Tsai-Hill on paper. Never present those numbers as real runs or prints.
 - **Privacy:** user meshes never leave the browser unless the user picks a cloud AI provider. Even then only the seven rendered views and the geometry summary go, after the consent dialog.
+  The free AI (D17) is one of those: its views pass through the `ai` Edge Function, which keeps only each account's count for the day. Its provider keys live in Supabase's secrets, never in the repo or the browser.
   The MCP server reads and writes files on the user's computer only; the chat sees what the tools return (numbers, text, the seven views).
 - **Manifold loads on demand.** `@layerwise/cut` imports `manifold-3d` only inside `loadManifold()`, so the WASM reaches the browser only when a part is cut. Where to cut is decided in core, in plain TypeScript.
 - **AI providers load on demand.** `@layerwise/ai`'s index must not import a provider or zod statically: the SDKs only reach the browser when the user picks that provider (`load.ts`).
+- **The free AI is never called from here.** Its tests use fake fetches; a live request spends the shared free quota and needs the owner's keys, which only Supabase has.
 
 ## Versions and gotchas
 

@@ -24,7 +24,7 @@ Layerwise asks one question first, **what's the part for?**, and works backwards
 - **Explains every choice.** *"Flipped upside down: the large flat face sits on the bed, so supports drop by 38%."*
 - **Shows its thinking.** Your part prints itself in, layer by layer. Ghost copies sweep through hundreds of orientations while a sphere lights up with their scores. Then the part rotates to its best side as the supports melt away and the counter runs to *−38%*.
 - **Try it without a file.** A showroom of sample parts (a hook, a bracket, a clip, a gear) you can spin and run straight away.
-- **Recognises your part (optional AI).** It works out what the part is, where the load goes and which side must look good. Bring your own key (Claude, Gemini) or run fully local with Ollama. Without AI, you answer a few questions instead.
+- **Recognises your part (optional AI).** It works out what the part is, where the load goes and which side must look good. A free AI comes ready with your account (20 analyses a day), or bring your own key (Claude, Gemini), or run fully local with Ollama. Without AI, you answer a few questions instead.
 - **Picks the material, or lets you.** PLA, PETG, ABS, ASA, TPU, nylon, PC and carbon-fibre blends, chosen from your goal and where the part will live.
 - **Recommends settings.** Layer height, walls, infill density and pattern, supports, brim and temperatures, each with a one-line reason.
 - **Compares side by side.** The top 3 options with time, grams, cost, supports, strength and looks.

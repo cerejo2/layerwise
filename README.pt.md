@@ -24,7 +24,7 @@ O Layerwise começa por uma pergunta, **para que serve a peça?**, e trabalha a 
 - **Explica cada escolha.** *"Virada ao contrário: a face plana maior fica na cama e os suportes descem 38%."*
 - **Mostra o que está a pensar.** A peça imprime-se no ecrã, camada a camada. Cópias-fantasma passam por centenas de orientações enquanto uma esfera se acende com as pontuações de cada uma. Depois a peça roda para o melhor lado, os suportes desaparecem e o contador corre até *−38%*.
 - **Experimenta sem ficheiro.** Uma montra de peças de exemplo (um gancho, um suporte de parede, um clip, uma engrenagem) que podes rodar e testar logo.
-- **Reconhece a peça (IA opcional).** Percebe o que é, para onde vai a força e que lado tem de ficar bonito. Usas a tua chave (Claude, Gemini) ou corres tudo localmente com o Ollama. Sem IA, respondes a umas perguntas e pronto.
+- **Reconhece a peça (IA opcional).** Percebe o que é, para onde vai a força e que lado tem de ficar bonito. Tens uma IA gratuita com a tua conta (20 análises por dia), ou usas a tua chave (Claude, Gemini), ou corres tudo localmente com o Ollama. Sem IA, respondes a umas perguntas e pronto.
 - **Escolhe o material, ou deixa-te escolher.** PLA, PETG, ABS, ASA, TPU, nylon, PC e misturas com fibra de carbono, conforme o objetivo e o sítio onde a peça vai ficar.
 - **Recomenda definições.** Altura de camada, paredes, densidade e padrão de enchimento, suportes, brim e temperaturas, cada uma com o motivo numa linha.
 - **Compara lado a lado.** As 3 melhores opções com tempo, gramas, custo, suportes, resistência e acabamento.
