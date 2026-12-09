@@ -4,7 +4,7 @@
 
 **«Diz-me para que serve a peça. Eu encontro a orientação, as definições e os cortes para lá chegar, e explico-te porquê.»**
 
-[English](README.md) · [Workflow](docs/WORKFLOW.md) · Estado: fase 1, o motor (v0.2)
+**[Experimentar](https://cerejo2.github.io/layerwise/)** · [English](README.md) · [Workflow](docs/WORKFLOW.md) · Estado: fase 1, o motor (v0.2)
 
 </div>
 
