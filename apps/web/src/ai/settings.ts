@@ -11,6 +11,7 @@ import {
   type ProviderConfig,
   type ProviderId,
 } from '@layerwise/ai';
+import { accessToken, accountsOn, freeAIEndpoint } from '../account/index';
 
 export interface AISettings {
   provider: ProviderId;
@@ -23,8 +24,9 @@ export interface AISettings {
   consented: ProviderId[];
 }
 
+/** The free AI comes picked (D17); it still asks before the first request. */
 export const DEFAULT_AI_SETTINGS: AISettings = {
-  provider: 'none',
+  provider: 'free',
   claude: { apiKey: '', mode: 'auto' },
   gemini: { apiKey: '', model: '' },
   ollama: { baseUrl: OLLAMA_DEFAULT_URL, model: '' },
@@ -56,7 +58,7 @@ export function loadAISettings(): AISettings {
     const claude = (p.claude ?? {}) as Record<string, unknown>;
     const gemini = (p.gemini ?? {}) as Record<string, unknown>;
     const ollama = (p.ollama ?? {}) as Record<string, unknown>;
-    const provider = PROVIDER_IDS.find((id) => id === p.provider) ?? 'none';
+    const provider = PROVIDER_IDS.find((id) => id === p.provider) ?? DEFAULT_AI_SETTINGS.provider;
     const mode = CLAUDE_MODES.find((m) => m === claude.mode) ?? 'auto';
     return {
       provider,
@@ -115,6 +117,9 @@ export function providerConfig(s: AISettings): ProviderConfig | null {
   switch (s.provider) {
     case 'none':
       return null;
+    case 'free':
+      // It needs the account: without one there is no one to count the day's analyses for.
+      return accountsOn ? { id: 'free', endpoint: freeAIEndpoint, token: accessToken } : null;
     case 'claude':
       return s.claude.apiKey.trim()
         ? { id: 'claude', apiKey: s.claude.apiKey.trim(), mode: s.claude.mode }
@@ -135,4 +140,5 @@ export function providerConfig(s: AISettings): ProviderConfig | null {
 }
 
 /** Cloud providers see the views; Ollama runs on this computer. */
-export const sendsOutside = (id: ProviderId): boolean => id === 'claude' || id === 'gemini';
+export const sendsOutside = (id: ProviderId): boolean =>
+  id === 'free' || id === 'claude' || id === 'gemini';

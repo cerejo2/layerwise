@@ -200,12 +200,14 @@
     "escalated": "O modelo rápido não tinha certeza, por isso perguntei ao maior",
     "settingsTitle": "Que IA uso?",
     "providers": {
+      "free": "IA gratuita",
       "none": "Nenhuma",
       "claude": "Claude",
       "gemini": "Gemini",
       "ollama": "Ollama"
     },
     "providerHint": {
+      "free": "Sem chave: 20 análises por dia com a tua conta",
       "none": "Respondes tu às perguntas. Nada sai do browser.",
       "claude": "Anthropic, na nuvem, com a tua chave da API",
       "gemini": "Google, na nuvem, com a tua chave da API",
@@ -243,7 +245,11 @@
       "direct": "Vai direto do teu browser para {{host}}, com a tua chave. Não há nenhum servidor da Layerwise pelo meio.",
       "cost": "Cada pedido usa cerca de 4000 tokens, pagos pela tua conta",
       "send": "Enviar",
-      "cancel": "Agora não"
+      "cancel": "Agora não",
+      "freeIntro": "Para a IA gratuita ver a peça, envio:",
+      "freeVia": "Vai para o servidor da Layerwise, com a tua sessão, e daí para um serviço de IA gratuito: Google Gemini, Groq ou OpenRouter, o que tiver vaga. O servidor conta as análises de hoje da tua conta e não guarda mais nada.",
+      "freeTraining": "Nos planos gratuitos, estes serviços podem guardar o que recebem e usá-lo para melhorar os modelos deles. Não uses a IA gratuita para uma peça que tenha de ficar privada.",
+      "freeCost": "É grátis para ti: 20 análises por dia por conta"
     },
     "error": {
       "auth": "O {{provider}} não aceitou a chave. Confirma-a nas definições.",
@@ -254,7 +260,33 @@
       "refused": "O modelo não quis responder. Responde tu às perguntas.",
       "invalid": "A resposta veio incompleta. Pergunta outra vez ou responde tu.",
       "aborted": "Cancelado",
-      "server": "O {{provider}} teve um problema do lado dele. Tenta daqui a pouco."
+      "server": "O {{provider}} teve um problema do lado dele. Tenta daqui a pouco.",
+      "quota": "Já usaste as análises grátis de hoje. Voltam à meia-noite UTC, ou usa a tua chave nas definições."
+    },
+    "free": {
+      "usage": "Análises grátis que faltam hoje",
+      "left": "Faltam {{count}} de {{limit}}",
+      "resets": "Volta ao máximo às {{time}}",
+      "none": "Já usaste as análises de hoje. Há mais às {{time}}, ou usa a tua chave nas definições",
+      "sends": "Vou enviar sete imagens da peça e algumas medidas à IA gratuita, através da Layerwise",
+      "asking": "A perguntar à IA gratuita…",
+      "off": "A IA gratuita ainda não está ligada. Escolhe outra IA nas definições, ou responde tu às perguntas.",
+      "how": "Não precisas de chave. Envio as vistas ao servidor da Layerwise com a tua sessão, e ele pergunta por ti a um serviço de IA gratuito: primeiro o Gemini, depois o Groq ou o OpenRouter quando um estiver ocupado.",
+      "error": {
+        "auth": "A tua sessão terminou. Recarrega a página e entra outra vez.",
+        "network": "Não consegui chegar ao servidor da Layerwise. Tens internet?",
+        "rate_limit": "A IA gratuita pediu para abrandar. Tenta daqui a um minuto.",
+        "server": "Os serviços de IA gratuitos estão ocupados ou sem quota de momento. Tenta daqui a uns minutos, ou escolhe outra IA nas definições."
+      }
+    },
+    "inClaude": {
+      "title": "A Layerwise no Claude",
+      "body": "Se usas o Claude, liga o conector da Layerwise: pedes a peça no chat, com as medidas, o Claude faz a peça e descobre como imprimi-la, e ela abre aqui. Usa o teu plano do Claude, sem chave.",
+      "address": "Endereço do conector",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "steps": "No Claude, adiciona um conector personalizado com este endereço e entra com esta conta. As peças que fizeres lá aparecem em",
+      "parts": "As minhas peças"
     }
   },
   "fixtures": {
@@ -669,7 +701,7 @@
   },
   "privacy": {
     "title": "Privacidade",
-    "updated": "Atualizada a 8 de dezembro de 2026",
+    "updated": "Atualizada a 9 de dezembro de 2026",
     "intro": "O Layerwise é um projeto open source. Esta página diz o que guarda sobre ti, onde e porquê. Em resumo: os ficheiros do teu computador ficam no teu computador, e a conta guarda só o que precisas para abrir as peças que o Claude faz para ti.",
     "filesTitle": "Ficheiros do teu computador",
     "filesBody": "Quando abres um STL, 3MF ou OBJ, leio-o no teu browser. Não é enviado, nem guardado na tua conta, nem vai para lado nenhum, a menos que escolhas um fornecedor de IA na nuvem (ver abaixo).",
@@ -684,7 +716,7 @@
     "deleteTitle": "Apagar os teus dados",
     "deleteBody": "Podes apagar qualquer peça em As minhas peças. Para apagar a conta toda, escreve para o endereço abaixo a partir do email com que entras, e apago-a com tudo o que tem em 30 dias, no máximo. Desligas o Claude nas definições de conectores do Claude.",
     "aiTitle": "Fornecedores de IA na nuvem, na app",
-    "aiBody": "Na app podes perguntar ao Claude ou ao Gemini sobre uma peça com a tua própria chave de API. Só aí as sete vistas desenhadas e o resumo da geometria saem do teu browser, diretamente para o fornecedor que escolheste, depois de aceitares. A tua chave fica no teu browser.",
+    "aiBody": "Na app podes perguntar a uma IA sobre uma peça. Só nesse caso as sete vistas e o resumo da geometria saem do teu browser, e só depois de concordares. Nunca o ficheiro, o nome dele ou a malha.\n\nA IA gratuita envia-os para uma Edge Function da Layerwise com a tua sessão, que os passa a um serviço de IA gratuito (Google Gemini, Groq ou OpenRouter) e te devolve a resposta. Não guarda nada da peça; conta quantas análises a tua conta fez em cada dia (a data e um número), para manter o limite de 20 por dia. Nos planos gratuitos, esses serviços podem guardar o que recebem e usá-lo para melhorar os modelos deles, segundo as políticas deles.\n\nCom o Claude ou o Gemini e a tua chave da API, as vistas vão direto do teu browser para o fornecedor que escolheste, e a chave fica no teu browser.",
     "changesTitle": "Alterações",
     "changesBody": "Se esta página mudar, a data acima muda com ela, e o histórico é público no repositório do projeto.",
     "contactTitle": "Contacto",

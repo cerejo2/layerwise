@@ -3,12 +3,20 @@
  * what it filled; unsure, it shows its guess and fills nothing. The user confirms either way.
  */
 import type { Locale } from '@layerwise/ai';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { panel } from '../components/ui';
 import { providerConfig, sendsOutside } from '../ai/settings';
 import { AISettingsDialog, ConsentDialog, type DialogHandle } from './AIDialogs';
-import { acceptInsight, cancelRecognise, recognise, undoInsight, useTool } from './store';
+import { FreeUsage } from './FreeUsage';
+import {
+  acceptInsight,
+  cancelRecognise,
+  recognise,
+  refreshFreeStatus,
+  undoInsight,
+  useTool,
+} from './store';
 
 const button =
   'inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
@@ -22,6 +30,7 @@ export function InsightCard() {
   const settings = useTool((s) => s.settings);
   const ai = useTool((s) => s.ai);
   const hasPart = useTool((s) => s.part !== null);
+  const free = useTool((s) => s.free);
   const s = useTool();
   const settingsDialog = useRef<DialogHandle>(null);
   const consentDialog = useRef<DialogHandle>(null);
@@ -30,6 +39,14 @@ export function InsightCard() {
   const provider = settings.provider;
   const name = t(`ai.providers.${provider}`);
   const locale: Locale = i18n.resolvedLanguage === 'pt' ? 'pt' : 'en';
+  const isFree = cfg?.id === 'free';
+  // The free AI can't be asked when it isn't switched on yet or the day's analyses are used.
+  const freeOff = isFree && free !== null && !free.available;
+  const freeSpent = isFree && free !== null && free.quota.used >= free.quota.limit;
+
+  useEffect(() => {
+    if (isFree) void refreshFreeStatus();
+  }, [isFree]);
 
   const ask = () => {
     if (!cfg) return;
@@ -70,12 +87,25 @@ export function InsightCard() {
         </>
       )}
 
+      {isFree && free?.available && <FreeUsage quota={free.quota} />}
+
       {cfg && ai.kind === 'idle' && (
         <>
           <p className="text-sm text-fg-muted text-pretty">
-            {sendsOutside(cfg.id) ? t('ai.sendsCloud', { provider: name }) : t('ai.sendsLocal')}
+            {freeOff
+              ? t('ai.free.off')
+              : isFree
+                ? t('ai.free.sends')
+                : sendsOutside(cfg.id)
+                  ? t('ai.sendsCloud', { provider: name })
+                  : t('ai.sendsLocal')}
           </p>
-          <button type="button" onClick={ask} disabled={!hasPart} className={primary}>
+          <button
+            type="button"
+            onClick={ask}
+            disabled={!hasPart || freeOff || freeSpent}
+            className={primary}
+          >
             {t('ai.ask')}
           </button>
         </>
@@ -84,7 +114,11 @@ export function InsightCard() {
       {busy && (
         <div className="flex items-center justify-between gap-3">
           <p role="status" aria-live="polite" className="text-sm text-fg-muted">
-            {ai.kind === 'rendering' ? t('ai.rendering') : t('ai.asking', { provider: name })}
+            {ai.kind === 'rendering'
+              ? t('ai.rendering')
+              : isFree
+                ? t('ai.free.asking')
+                : t('ai.asking', { provider: name })}
           </p>
           <button type="button" onClick={cancelRecognise} className={quiet}>
             {t('ai.cancel')}
@@ -112,15 +146,25 @@ export function InsightCard() {
       {ai.kind === 'error' && (
         <div className="flex flex-col gap-3">
           <p role="alert" className="text-sm text-danger text-pretty">
-            {t(`ai.error.${ai.code}`, { provider: name })}
+            {t(
+              isFree ? [`ai.free.error.${ai.code}`, `ai.error.${ai.code}`] : `ai.error.${ai.code}`,
+              {
+                provider: name,
+              },
+            )}
           </p>
           {/* Technical detail, for bug reports. */}
           <p className="font-mono text-xs break-words text-fg-subtle">{ai.detail}</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={ask} className={secondary}>
-              {t('ai.again')}
-            </button>
-            {(ai.code === 'auth' || ai.code === 'model' || ai.code === 'unreachable') && (
+            {ai.code !== 'quota' && (
+              <button type="button" onClick={ask} className={secondary}>
+                {t('ai.again')}
+              </button>
+            )}
+            {(ai.code === 'auth' ||
+              ai.code === 'model' ||
+              ai.code === 'unreachable' ||
+              ai.code === 'quota') && (
               <button
                 type="button"
                 onClick={() => settingsDialog.current?.open()}

@@ -8,7 +8,9 @@ import {
   createProvider,
   isAIError,
   MAX_LOADS,
+  readFreeStatus,
   type AIErrorCode,
+  type FreeQuota,
   type Environment,
   type Locale,
   type MaterialId,
@@ -38,7 +40,8 @@ import {
   type SearchSummary,
   type SplitSummary,
 } from '../engine/client';
-import { captureViews } from './capture';
+import { accessToken, freeAIEndpoint } from '../account/index';
+import { captureViews, composeSheet } from './capture';
 
 const PRINTER_KEY = 'layerwise.printer';
 
@@ -142,6 +145,11 @@ export interface ToolState extends Answers {
   hovered: number | null;
   ai: AIStatus;
   settings: AISettings;
+  /**
+   * The free AI today: null until asked. available is false until the owner has set a
+   * provider's key.
+   */
+  free: { quota: FreeQuota; available: boolean } | null;
   /** Kept across parts and visits (localStorage). */
   printer: Printer;
   /** € per kg of each filament, for the cost estimate. Kept like the printer. */
@@ -170,6 +178,7 @@ const initial: ToolState = {
   hovered: null,
   ai: { kind: 'idle' },
   settings: loadAISettings(),
+  free: null,
   printer: loadPrinter(),
   prices: loadPrices(),
   search: null,
@@ -352,6 +361,17 @@ export function updateSettings(patch: Partial<AISettings>): void {
   set({ settings });
 }
 
+/** Asks the free AI how many of today's analyses are left, for the usage bar. */
+export async function refreshFreeStatus(): Promise<void> {
+  const token = await accessToken();
+  if (!token) return;
+  const status = await readFreeStatus({ endpoint: freeAIEndpoint, token });
+  if (status) set({ free: status });
+}
+
+const noteQuota = (quota: FreeQuota) =>
+  set((s) => ({ free: { available: s.free?.available ?? true, quota } }));
+
 export function cancelRecognise(): void {
   aiAbort?.abort();
   aiAbort = null;
@@ -371,11 +391,16 @@ export async function recognise(locale: Locale): Promise<void> {
     // Let the status paint before the renderer blocks for a moment.
     await new Promise((r) => requestAnimationFrame(() => r(null)));
     const views = captureViews();
+    // The free AI's fallbacks take fewer images: the same views on one sheet go too.
+    const sheet = cfg.id === 'free' ? await composeSheet(views) : undefined;
     const geometry = await getEngine().geometry();
-    const provider = await createProvider(cfg);
+    const provider = await createProvider(cfg.id === 'free' ? { ...cfg, onQuota: noteQuota } : cfg);
     if (!provider || id !== ticket || abort.signal.aborted) return;
     set({ ai: { kind: 'asking' } });
-    const result = await provider.recognise({ views, geometry, locale }, abort.signal);
+    const result = await provider.recognise(
+      { views, geometry, locale, ...(sheet ? { sheet } : {}) },
+      abort.signal,
+    );
     if (id !== ticket || abort.signal.aborted) return;
     const sure = result.insight !== null && result.insight.confidence >= CONFIDENCE_ASK;
     if (sure) await applyInsight(result, id);

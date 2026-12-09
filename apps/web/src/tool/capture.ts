@@ -4,7 +4,7 @@
  * one WebGL context. Only these images and a few numbers ever leave the browser, and only when
  * the user has picked a cloud provider and said yes.
  */
-import type { RenderedView } from '@layerwise/ai';
+import { SHEET_CELL, SHEET_LAYOUT, type RenderedImage, type RenderedView } from '@layerwise/ai';
 import { VIEW_NAMES, viewBasis, type ViewName } from '@layerwise/core';
 import * as THREE from 'three';
 
@@ -163,6 +163,49 @@ export function setViewCapture(fn: (() => RenderedView[]) | null): void {
 export function captureViews(): RenderedView[] {
   if (!capture) throw new Error('The 3D view is not ready.');
   return capture();
+}
+
+const SHEET_GAP = 4;
+
+/**
+ * The seven views on one image, for the free AI's fallback models, which take only a few
+ * images per request. Each view keeps its label; the server tells the model the layout.
+ */
+export async function composeSheet(views: readonly RenderedView[]): Promise<RenderedImage> {
+  const columns = Math.max(...SHEET_LAYOUT.map((row) => row.length));
+  const canvas = document.createElement('canvas');
+  canvas.width = columns * SHEET_CELL + (columns - 1) * SHEET_GAP;
+  canvas.height = SHEET_LAYOUT.length * SHEET_CELL + (SHEET_LAYOUT.length - 1) * SHEET_GAP;
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingQuality = 'high';
+  const byName = new Map(views.map((v) => [v.name, v]));
+  await Promise.all(
+    SHEET_LAYOUT.flatMap((row, r) =>
+      row.map(async (name, c) => {
+        const view = byName.get(name);
+        if (!view) return;
+        const image = new Image();
+        image.src = `data:${view.mediaType};base64,${view.base64}`;
+        await image.decode();
+        ctx.drawImage(
+          image,
+          c * (SHEET_CELL + SHEET_GAP),
+          r * (SHEET_CELL + SHEET_GAP),
+          SHEET_CELL,
+          SHEET_CELL,
+        );
+      }),
+    ),
+  );
+  const prefix = 'data:image/jpeg;base64,';
+  return {
+    mediaType: 'image/jpeg',
+    base64: canvas.toDataURL('image/jpeg', 0.88).slice(prefix.length),
+    width: canvas.width,
+    height: canvas.height,
+  };
 }
 
 // --- The report's pictures -------------------------------------------------------------------

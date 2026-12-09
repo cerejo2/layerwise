@@ -17,10 +17,20 @@ export const project = {
 };
 export const accountsOn = env.VITE_ACCOUNTS !== 'off' && env.MODE !== 'test';
 
+/** The free AI's Edge Function (supabase/functions/ai). */
+export const freeAIEndpoint = `${project.url}/functions/v1/ai`;
+
+/** The connector's address, for "Use Layerwise in Claude". */
+export const connectorUrl = `${project.url}/functions/v1/mcp`;
+
 /** The app's own address, where a sign-in comes back: origin plus the base path. */
 export const appUrl = `${window.location.origin}${env.BASE_URL}`;
 
 export const auth = createAuth({ ...project, appUrl, storage: window.localStorage });
+
+/** The signed-in person's access token, refreshed if needed; null when signed out. */
+export const accessToken = async (): Promise<string | null> =>
+  (await auth.session())?.accessToken ?? null;
 
 export function useSession(): Session | null {
   return useSyncExternalStore(auth.subscribe, auth.current, () => null);

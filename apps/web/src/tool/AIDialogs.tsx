@@ -6,7 +6,9 @@ import { CLAUDE_MODES, listModels, PROVIDER_IDS, type ProviderId } from '@layerw
 import { useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chevron } from '../components/ui';
+import { connectorUrl } from '../account/index';
 import { forgetAIKeys } from '../ai/settings';
+import { FreeUsage } from './FreeUsage';
 import { updateSettings, useTool } from './store';
 
 export interface DialogHandle {
@@ -190,6 +192,8 @@ export function AISettingsDialog({ ref }: { ref: Ref<DialogHandle> }) {
         </div>
       </fieldset>
 
+      {settings.provider === 'free' && <FreeDetails />}
+
       {settings.provider === 'claude' && (
         <>
           {keyField('claude')}
@@ -270,6 +274,8 @@ export function AISettingsDialog({ ref }: { ref: Ref<DialogHandle> }) {
         </label>
       )}
 
+      <InClaude />
+
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <button
           type="button"
@@ -308,8 +314,9 @@ export function ConsentDialog({
   const consented = useTool((s) => s.settings.consented);
   const id = useId();
   useImperativeHandle(ref, () => ({ open: () => dialog.current?.showModal() }), []);
-  if (provider !== 'claude' && provider !== 'gemini') return null;
+  if (provider !== 'claude' && provider !== 'gemini' && provider !== 'free') return null;
   const name = t(`ai.providers.${provider}`);
+  const isFree = provider === 'free';
 
   return (
     <Dialog dialogRef={dialog} labelledBy={`${id}-title`}>
@@ -317,17 +324,27 @@ export function ConsentDialog({
         {t('ai.consent.title')}
       </h2>
       <div className="flex flex-col gap-3 text-sm">
-        <p>{t('ai.consent.intro', { provider: name })}</p>
+        <p>{isFree ? t('ai.consent.freeIntro') : t('ai.consent.intro', { provider: name })}</p>
         <ul className="flex list-disc flex-col gap-1.5 pl-5 text-fg-muted">
           <li className="text-pretty">{t('ai.consent.views')}</li>
           <li className="text-pretty">{t('ai.consent.numbers')}</li>
           <li className="text-pretty">{t('ai.consent.language')}</li>
         </ul>
         <p className="text-pretty">{t('ai.consent.not')}</p>
-        <p className="text-fg-muted text-pretty">
-          {t('ai.consent.direct', { host: HOSTS[provider] })}
-        </p>
-        <p className="text-fg-muted text-pretty">{t('ai.consent.cost')}</p>
+        {isFree ? (
+          <>
+            <p className="text-fg-muted text-pretty">{t('ai.consent.freeVia')}</p>
+            <p className="text-fg-muted text-pretty">{t('ai.consent.freeTraining')}</p>
+            <p className="text-fg-muted text-pretty">{t('ai.consent.freeCost')}</p>
+          </>
+        ) : (
+          <>
+            <p className="text-fg-muted text-pretty">
+              {t('ai.consent.direct', { host: HOSTS[provider] })}
+            </p>
+            <p className="text-fg-muted text-pretty">{t('ai.consent.cost')}</p>
+          </>
+        )}
       </div>
       <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
         <button type="button" onClick={() => dialog.current?.close()} className={quiet}>
@@ -346,5 +363,64 @@ export function ConsentDialog({
         </button>
       </div>
     </Dialog>
+  );
+}
+
+/** The free AI in the settings: no key, the day's analyses, where the views go. */
+function FreeDetails() {
+  const { t } = useTranslation();
+  const free = useTool((s) => s.free);
+  return (
+    <div className="flex flex-col gap-3 rounded-md border border-border p-3">
+      {free?.available && <FreeUsage quota={free.quota} />}
+      <p className="text-xs text-fg-muted text-pretty">
+        {free && !free.available ? t('ai.free.off') : t('ai.free.how')}
+      </p>
+    </div>
+  );
+}
+
+/** The other way to use an AI: Claude calls Layerwise, on the person's own Claude plan. */
+function InClaude() {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const id = useId();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(connectorUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // No clipboard (an old browser, a denied permission): the address is there to select.
+    }
+  };
+  return (
+    <section
+      aria-labelledby={`${id}-claude`}
+      className="flex flex-col gap-3 border-t border-border pt-4"
+    >
+      <h3 id={`${id}-claude`} className="text-sm font-medium">
+        {t('ai.inClaude.title')}
+      </h3>
+      <p className="text-xs text-fg-muted text-pretty">{t('ai.inClaude.body')}</p>
+      <div className="flex gap-2">
+        <input
+          readOnly
+          aria-label={t('ai.inClaude.address')}
+          value={connectorUrl}
+          onFocus={(e) => e.currentTarget.select()}
+          className={`${input} font-mono text-xs`}
+        />
+        <button type="button" onClick={() => void copy()} className={secondary}>
+          {copied ? t('ai.inClaude.copied') : t('ai.inClaude.copy')}
+        </button>
+      </div>
+      <p className="text-xs text-fg-muted text-pretty">
+        {t('ai.inClaude.steps')}{' '}
+        <a href="#parts" className="text-fg underline underline-offset-4">
+          {t('ai.inClaude.parts')}
+        </a>
+      </p>
+    </section>
   );
 }
