@@ -20770,6 +20770,7 @@ var MADE_TEXT = {
     check: "Compara as vistas com o que foi pedido; se algo estiver mal, muda a receita e chama make_part outra vez."
   }
 };
+var SITE = "https://cerejo2.github.io/layerwise/";
 function createServer(options = { mode: "local" }) {
   const remote = options.mode === "remote";
   const appUrl = options.appUrl ?? LOCAL_APP_URL;
@@ -20784,7 +20785,18 @@ function createServer(options = { mode: "local" }) {
     return made2.id;
   };
   const server = new McpServer(
-    { name: "layerwise", version: VERSION2 },
+    {
+      name: "layerwise",
+      title: "Layerwise",
+      version: VERSION2,
+      websiteUrl: SITE,
+      // The logo, for the chat app's list of connectors.
+      icons: [
+        { src: `${SITE}icon-512.png`, mimeType: "image/png", sizes: ["512x512"] },
+        { src: `${SITE}icon-192.png`, mimeType: "image/png", sizes: ["192x192"] },
+        { src: `${SITE}favicon.svg`, mimeType: "image/svg+xml", sizes: ["any"] }
+      ]
+    },
     {
       instructions: remote ? 'Layerwise makes parts to 3D print (FDM) and picks how to print them: the orientation, the slicer settings, where to cut a part too big for the bed. To make a part from what the user describes, write a recipe and call make_part; check its views and fix the recipe until it is right. Then say what the part is for and where the forces go, ask the user what you cannot tell, and call orient with its part_id. The engine decides; you explain its reasons. Give the user the "Open in Layerwise" link: the app exports the file for their slicer.' : "Layerwise picks how to 3D print (FDM) a part: the orientation, the slicer settings, where to cut it when it is too big, and the files for the slicer. For a file on disk, start with analyse_part. To make a new part from what the user describes, write a recipe and call make_part; check its views and fix the recipe until it is right. Then say what the part is for and where the forces go, ask the user what you cannot tell, and call orient. The engine decides; you explain its reasons. Files are read and written on this computer only."
     }
