@@ -14,8 +14,8 @@ import {
   supabaseStore,
   supabaseVerify,
   useManifoldBinary,
-} from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@52f43afd3af6f4057fb8276ddce856d90e63c974/layerwise-remote.mjs';
-import wasm from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@52f43afd3af6f4057fb8276ddce856d90e63c974/manifold-wasm.mjs';
+} from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@a6458a3a6d307e6ea99f43813b0e98f539417efb/layerwise-remote.mjs';
+import wasm from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@a6458a3a6d307e6ea99f43813b0e98f539417efb/manifold-wasm.mjs';
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
 const key = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
