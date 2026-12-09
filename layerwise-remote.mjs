@@ -19504,6 +19504,7 @@ var en_default = {
       network: "I couldn't reach the sign-in service. Check your connection and try again.",
       tooMany: "Too many tries in a short time. Wait a few minutes and try again.",
       badEmail: "That email doesn't look right.",
+      emailClosed: "I can't send sign-in emails to everyone yet. Use Google or GitHub instead.",
       linkOld: "This link is no longer valid.",
       otherBrowser: "Open the link in the same browser where you asked for it.",
       failed: "Signing in didn't work. Try again."
@@ -20198,6 +20199,7 @@ var pt_default = {
       network: "N\xE3o consegui chegar ao servi\xE7o de entrada. V\xEA a liga\xE7\xE3o e tenta outra vez.",
       tooMany: "Demasiadas tentativas em pouco tempo. Espera uns minutos e tenta outra vez.",
       badEmail: "Esse email n\xE3o parece certo.",
+      emailClosed: "Ainda n\xE3o consigo enviar emails de entrada a toda a gente. Entra com o Google ou o GitHub.",
       linkOld: "Este link j\xE1 n\xE3o \xE9 v\xE1lido.",
       otherBrowser: "Abre o link no mesmo browser onde o pediste.",
       failed: "N\xE3o consegui iniciar a sess\xE3o. Tenta outra vez."
