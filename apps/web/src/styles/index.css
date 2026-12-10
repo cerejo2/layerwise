@@ -114,7 +114,7 @@
   background: linear-gradient(
     90deg,
     transparent,
-    color-mix(in oklab, var(--lw-accent) 35%, transparent),
+    color-mix(in oklab, var(--lw-fg) 16%, transparent),
     transparent
   );
   animation: lw-scan 1.8s var(--lw-ease-in-out) infinite both;

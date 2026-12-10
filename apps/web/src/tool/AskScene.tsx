@@ -26,7 +26,7 @@ import {
   type PickMode,
 } from './store';
 
-const TOKENS = ['--lw-part', '--lw-accent', '--lw-info', '--lw-dur-hero'] as const;
+const TOKENS = ['--lw-part', '--lw-accent', '--lw-info', '--lw-success', '--lw-dur-hero'] as const;
 type Tokens = Record<(typeof TOKENS)[number], string>;
 
 /** The patches over closed holes: one glow, or a still tint with reduced motion. */
@@ -172,8 +172,9 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
   }, [geometry, byRegion, tokens, cosmetic, hovered, pickMode, invalidate]);
 
   // Where repair closed holes (WORKFLOW §5.2, "mesh repair"): the patches are the mesh's last
-  // triangles. Once the part has printed in they glow once, seen through the part wherever
-  // they are, and fade. Reduced motion: a still tint for a moment.
+  // triangles. Once the part has printed in they light up once in the success green ("fixed";
+  // orange stays for the action and the best), seen through the part wherever they are, and
+  // fade. Reduced motion: a still tint for a moment.
   const added = part.repair.trianglesAdded;
   const patchGeometry = useMemo(() => {
     const triangles = positions.length / 9;
@@ -282,7 +283,7 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
             <mesh geometry={patchGeometry} renderOrder={10}>
               <meshBasicMaterial
                 ref={patchGlow}
-                color={tokens['--lw-accent']}
+                color={tokens['--lw-success']}
                 transparent
                 opacity={0}
                 depthTest={false}

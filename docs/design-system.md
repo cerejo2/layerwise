@@ -56,7 +56,7 @@ One graphite ramp with a hint of warmth for every surface, three text roles, one
 | `fg-subtle` | `#8F8B84` | `#6C675F` | Meta and captions only | 5.5 / 5.2 |
 | `accent` | `#F97316` | `#B93D0B` | Main action, selection, the best result | 6.6 / 5.2 |
 | `on-accent` | `#141312` | `#FFFFFF` | Text on accent | 6.6 / 5.6 |
-| `success` | `#4CC38A` | `#137638` | What a pose gains | 8.4 / 5.3 |
+| `success` | `#4CC38A` | `#137638` | What a pose gains; the holes repair closed (the pulse in the 3D view) | 8.4 / 5.3 |
 | `info` | `#56B6C9` | `#0D6E88` | Load direction | 7.9 / 5.4 |
 | `warning` | `#E5A33B` | `#A14A07` | What a pose costs | 8.5 / 5.6 |
 | `danger` | `#F2666A` | `#C53030` | Errors | 6.1 / 5.1 |
@@ -120,5 +120,7 @@ From the unslop pass (v1), checked on every screen before a UI phase closes (WOR
 - Badges are quiet text; counts and meta are mono and muted.
 - Copy follows the voice above.
 - Template check: swap "Layerwise" for another product's name. If the screen still fits, push the voice, the moment or the signature harder.
+
+**Phase 6 pass (2026-12-10),** over the screens and motion added in Phase 6 (the drop zone, the waits, the AI's steps, the Showroom, the sign-in page, the 3D moments): two things were orange that aren't the action, the selection or the best. The repair pulse is now `success` (what was fixed), and the sweep over the AI's views is the foreground at 16%. The nozzle in the loading graphic stays orange: it is the logo's layers, printing. The rest passed: the 4 px scale, equal cards at equal sizes, no gradients of hue, glows, glass or decorative grids, hover as a colour step, quiet badges, the voice. The loops that remain are live (a wait, the AI looking) or asked for by §5.3 and §5.4 (a part spinning while you point at it, the sign-in page's three parts).
 
 *The unslop rules are adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0.*
