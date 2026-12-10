@@ -18927,16 +18927,22 @@ var en_default = {
     skipToContent: "Skip to content"
   },
   home: {
-    eyebrow: "Work in progress \xB7 phase 5, export",
+    eyebrow: "Work in progress \xB7 phase 6, motion",
     title: "Tell me what the part is for",
     subtitle: "I'll find the orientation, settings and cuts to get there, and tell you why",
     dropTitle: "Show me the part: STL, 3MF or OBJ",
     dropHint: "Open it on the questions screen. I read it here, in your browser, and never send it anywhere.",
     start: "Start with a part",
     tryEngine: "See how I choose",
-    goalsLabel: "What matters most for this part?",
     openFile: "Choose a file",
     dropNow: "Drop it to open it"
+  },
+  showroom: {
+    title: "No file at hand? Try one of mine",
+    hint: "Each one turns to the pose I'd pick for it. Open one and I'll run the whole search on it.",
+    supportGone: "{{pose}} \xB7 no support, where it needed {{cm3}} cm\xB3",
+    because: "{{pose}} \xB7 {{reason}}",
+    alreadyRight: "Already the best way up, so I leave it as it is"
   },
   goals: {
     strength: "Strength",
@@ -19695,16 +19701,22 @@ var pt_default = {
     skipToContent: "Saltar para o conte\xFAdo"
   },
   home: {
-    eyebrow: "Ainda em obras \xB7 fase 5, a exporta\xE7\xE3o",
+    eyebrow: "Ainda em obras \xB7 fase 6, o movimento",
     title: "Diz-me para que serve a pe\xE7a",
     subtitle: "Eu encontro a orienta\xE7\xE3o, as defini\xE7\xF5es e os cortes para l\xE1 chegar, e explico-te porqu\xEA",
     dropTitle: "Mostra-me a pe\xE7a: STL, 3MF ou OBJ",
     dropHint: "Abre-a no ecr\xE3 das perguntas. Leio-a aqui, no teu browser, e nunca a envio para lado nenhum.",
     start: "Come\xE7ar com uma pe\xE7a",
     tryEngine: "V\xEA como eu escolho",
-    goalsLabel: "O que importa mais nesta pe\xE7a?",
     openFile: "Escolher ficheiro",
     dropNow: "Larga-a para a abrir"
+  },
+  showroom: {
+    title: "Sem ficheiro \xE0 m\xE3o? Experimenta uma das minhas",
+    hint: "Cada uma vira-se para a posi\xE7\xE3o que eu escolheria. Abre uma e eu fa\xE7o a pesquisa toda nela.",
+    supportGone: "{{pose}} \xB7 sem suporte, onde precisava de {{cm3}} cm\xB3",
+    because: "{{pose}} \xB7 {{reason}}",
+    alreadyRight: "J\xE1 est\xE1 na melhor posi\xE7\xE3o, por isso deixo-a como est\xE1"
   },
   goals: {
     strength: "Resist\xEAncia",
