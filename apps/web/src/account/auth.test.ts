@@ -285,3 +285,25 @@ describe('the connector consent and the parts', () => {
     expect(seen.at(-1)?.method).toBe('DELETE');
   });
 });
+
+describe('an anonymous session', () => {
+  it('signs up with an empty body and keeps the session', async () => {
+    const storage = memoryStorage();
+    const { fetch, seen } = fakeSupabase({
+      'POST /auth/v1/signup': () =>
+        json({ ...token(1), user: { id: 'anon-1', is_anonymous: true, user_metadata: {} } }),
+    });
+    const auth = createAuth({ url: URL_, key: KEY, appUrl: APP, fetch, storage });
+    const s = await auth.anonymous();
+    expect(seen[0].body).toEqual({});
+    expect(seen[0].headers.get('apikey')).toBe(KEY);
+    expect(s.account).toEqual({ id: 'anon-1', email: null, name: null });
+    expect(auth.current()?.accessToken).toBe('access-1');
+  });
+
+  it('says so when there are too many', async () => {
+    const { fetch } = fakeSupabase({ 'POST /auth/v1/signup': () => json({}, 429) });
+    const auth = createAuth({ url: URL_, key: KEY, appUrl: APP, fetch, storage: memoryStorage() });
+    await expect(auth.anonymous()).rejects.toEqual(new AuthFailure('tooMany'));
+  });
+});

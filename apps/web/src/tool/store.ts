@@ -313,8 +313,13 @@ export function openRecipeLink(hash: string, orElse?: () => void): void {
   set({ linkBroken: true });
 }
 
+/** The file opened from disk, as it was: what a shop's client sends (the engine has a copy). */
+let openedFile: File | null = null;
+export const currentFile = (): File | null => (get().source?.kind === 'file' ? openedFile : null);
+
 export async function loadFile(file: File): Promise<void> {
   const bytes = await file.arrayBuffer();
+  openedFile = file;
   return loadPart({ kind: 'file', name: file.name }, () =>
     getEngine().loadFile(transfer(bytes, [bytes]), file.name),
   );

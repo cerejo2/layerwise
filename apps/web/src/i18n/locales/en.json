@@ -822,7 +822,61 @@
     "quantity": "Copies",
     "fewer": "One copy fewer",
     "more": "One copy more",
-    "fileHint": "STL, OBJ or 3MF. I read it here, in your browser. It goes to the shop only if you send it, and I ask first."
+    "fileHint": "STL, OBJ or 3MF. I read it here, in your browser. It goes to the shop only if you send it, and I ask first.",
+    "send": "Send to {{shop}}",
+    "sendNeedsFile": "Open your own file to send it. The sample parts stay here.",
+    "consentTitle": "Send your part to {{shop}}",
+    "note": "Note for the shop",
+    "notePlaceholder": "Colour, when you need it, anything the shop should know",
+    "contact": "How the shop can reach you (optional)",
+    "contactHint": "An email or a phone number. Only the shop sees it",
+    "whatGoes": "What goes",
+    "whatGoesBody": "Your file ({{file}}, {{size}}), gzipped; your answers and the pose I chose; one picture of the part on the bed; your note and contact.",
+    "whoSees": "Who sees it",
+    "whoSeesBody": "Only {{shop}}. Layerwise keeps it in private storage that only the shop and this browser can open.",
+    "howLong": "How long it's kept",
+    "howLongBody": "Until the shop deletes the job, and at most 30 days after it's collected, declined or withdrawn.",
+    "howDelete": "How to delete it",
+    "howDeleteBody": "Withdraw the job on its status page until the shop accepts it: that deletes the file. After that, ask the shop. The status page works only in this browser.",
+    "step": {
+      "session": "Starting a session for this browser…",
+      "packing": "Packing the file…",
+      "sending": "Sending…"
+    },
+    "cancel": "Cancel",
+    "sendNow": "Send to {{shop}}",
+    "error": {
+      "slugTaken": "That link already exists. Try another.",
+      "clientLimit": "You've sent 10 jobs today, the most in a day. Try again tomorrow.",
+      "shopLimit": "This shop has had too many jobs today. Try again tomorrow.",
+      "tooBig": "The file is over 50 MB even packed. Ask the shop how to send it."
+    }
+  },
+  "job": {
+    "loading": "Loading the job…",
+    "missingTitle": "I can't find this job",
+    "missing": "The status page works only in the browser that sent the job. Ask the shop where it is.",
+    "summary_one": "{{count}} copy in {{material}}. Quoted {{quote}}.",
+    "summary_other": "{{count}} copies in {{material}}. Quoted {{quote}}.",
+    "where": "Where it is",
+    "status": {
+      "new": "Sent",
+      "accepted": "Accepted",
+      "acceptedAt": "Accepted at {{price}}",
+      "printing": "Printing",
+      "done": "Done: ready to collect",
+      "collected": "Collected",
+      "declined": "Declined",
+      "withdrawn": "You withdrew it. The file is deleted."
+    },
+    "notYet": "not yet",
+    "shopSays": "The shop says: {{note}}",
+    "thisBrowser": "I check every 30 seconds while this page is open. Keep its address: it works in this browser only.",
+    "canWithdraw": "The shop hasn't accepted it yet, so you can still withdraw it.",
+    "withdraw": "Withdraw the job",
+    "withdrawing": "Withdrawing…",
+    "confirmWithdraw": "Withdraw the job and delete its file? This can't be undone.",
+    "another": "Send another part to {{shop}}"
   },
   "privacy": {
     "title": "Privacy",

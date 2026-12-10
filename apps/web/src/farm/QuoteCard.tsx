@@ -3,18 +3,19 @@
  * range, with its parts and a quantity. The shop sets the final price when it accepts the job.
  */
 import { MAX_QUANTITY } from '@layerwise/farm';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { panel } from '../components/ui';
 import { useMaterialText } from '../tool/materialText';
 import { useTool } from '../tool/store';
 import { setQuantity, useOrder } from './order';
 import { useShopQuote } from './quoteLines';
+import { SendJob } from './SendJob';
 
 const step =
   'inline-flex size-11 items-center justify-center rounded-md border border-border-strong text-lg text-fg transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50';
 
-export function QuoteCard({ children }: { children?: ReactNode }) {
+export function QuoteCard() {
   const { t, i18n } = useTranslation();
   const text = useMaterialText();
   const shop = useTool((s) => s.shop);
@@ -71,7 +72,7 @@ export function QuoteCard({ children }: { children?: ReactNode }) {
               ? t('client.atMinimum', { minimum: money.format(shop.prices.minimum) })
               : t('client.finalPrice')}
           </p>
-          {children}
+          <SendJob />
         </>
       )}
     </section>

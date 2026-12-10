@@ -243,6 +243,20 @@ export function createAuth(c: AuthConfig) {
         await call('/logout?scope=local', { method: 'POST', token: s.accessToken }).catch(() => {});
     },
 
+    /**
+     * An anonymous session (a shop's client, docs/phase7-plan.md): no email and no form. Only
+     * when the client sends a job, so opening a shop's link creates no user.
+     */
+    async anonymous(captchaToken?: string): Promise<Session> {
+      const body = captchaToken ? { gotrue_meta_security: { captcha_token: captchaToken } } : {};
+      const r = await call('/signup', { method: 'POST', body: JSON.stringify(body) });
+      if (r.status === 429) throw new AuthFailure('tooMany');
+      if (!r.ok) throw new AuthFailure('failed');
+      const s = fromToken((await r.json()) as TokenResponse);
+      save(s);
+      return s;
+    },
+
     /** Calls the Auth API as the signed-in person (the connector's consent step). */
     async asUser(path: string, init: RequestInit = {}): Promise<Response> {
       const s = await this.session();

@@ -1,7 +1,18 @@
 import { DEFAULT_SHOP } from '@layerwise/farm';
 import { describe, expect, it } from 'vitest';
 import { createAuth } from '../account/auth';
-import { FarmFailure, myShop, saveShop, shopBySlug, shopLink } from './api';
+import {
+  FarmFailure,
+  jobFileName,
+  myShop,
+  readJob,
+  saveShop,
+  sendJob,
+  shopBySlug,
+  shopLink,
+  withdrawJob,
+  type NewJob,
+} from './api';
 
 const URL_ = 'https://abc.supabase.co';
 const KEY = 'sb_publishable_test';
@@ -20,7 +31,7 @@ function fake(answer: (s: Seen) => Response) {
       url: String(input),
       method: init.method ?? 'GET',
       headers: new Headers(init.headers),
-      body: init.body ? JSON.parse(String(init.body)) : null,
+      body: typeof init.body === 'string' ? JSON.parse(init.body) : (init.body ?? null),
     };
     seen.push(s);
     return answer(s);
@@ -111,5 +122,115 @@ describe('the shop', () => {
     expect(shopLink('https://example.com/app/', 'ana-prints')).toBe(
       'https://example.com/app/#s=ana-prints',
     );
+  });
+});
+
+const newJob: NewJob = {
+  shopId: 'shop-1',
+  partName: 'bracket.stl',
+  fileName: 'part.stl.gz',
+  quantity: 2,
+  material: 'PETG',
+  answers: { goal: 'balanced' },
+  pose: { down: [0, 0, -1] },
+  estimate: { grams: [10, 12] },
+  quote: { total: [5, 6], currency: 'EUR' },
+  note: '',
+  contact: null,
+};
+
+describe('a job', () => {
+  it('names the file after its kind', () => {
+    expect(jobFileName('Bracket v2.STL')).toBe('part.stl.gz');
+    expect(jobFileName('box.3mf')).toBe('part.3mf.gz');
+    expect(jobFileName('notes.txt')).toBeNull();
+  });
+
+  it('is sent as a row, then the file and the picture', async () => {
+    const { f, seen } = fake((s) =>
+      s.url.includes('/rest/v1/jobs') ? json([{ id: 'job-1' }], 201) : json({ Key: 'x' }),
+    );
+    const c = { url: URL_, key: KEY, fetch: f };
+    const id = await sendJob(c, signedIn(f), newJob, new Blob(['gz']), new Blob(['jpg']));
+    expect(id).toBe('job-1');
+    expect(seen.map((x) => `${x.method} ${x.url.slice(URL_.length)}`)).toEqual([
+      'POST /rest/v1/jobs?select=id',
+      'POST /storage/v1/object/jobs/shop-1/job-1/part.stl.gz',
+      'POST /storage/v1/object/jobs/shop-1/job-1/picture.jpg',
+    ]);
+    expect(seen[0].body).toMatchObject({ shop_id: 'shop-1', file_bytes: 2, quantity: 2 });
+    expect(seen[1].headers.get('Content-Type')).toBe('application/gzip');
+    expect(seen[2].headers.get('Content-Type')).toBe('image/jpeg');
+  });
+
+  it("says when the day's limit is reached", async () => {
+    const { f } = fake(() => json({ code: 'P0001', hint: 'client_limit' }, 400));
+    const c = { url: URL_, key: KEY, fetch: f };
+    await expect(sendJob(c, signedIn(f), newJob, new Blob(['gz']), null)).rejects.toEqual(
+      new FarmFailure('clientLimit'),
+    );
+  });
+
+  it("withdraws the job when its file doesn't arrive", async () => {
+    const { f, seen } = fake((s) =>
+      s.url.includes('/rest/v1/jobs')
+        ? json([{ id: 'job-1' }], 201)
+        : s.url.includes('/storage/v1/object/jobs/')
+          ? json({}, 500)
+          : json(null),
+    );
+    const c = { url: URL_, key: KEY, fetch: f };
+    await expect(sendJob(c, signedIn(f), newJob, new Blob(['gz']), null)).rejects.toEqual(
+      new FarmFailure('failed'),
+    );
+    expect(seen.map((x) => `${x.method} ${x.url.slice(URL_.length)}`)).toEqual([
+      'POST /rest/v1/jobs?select=id',
+      'POST /storage/v1/object/jobs/shop-1/job-1/part.stl.gz',
+      'POST /rest/v1/rpc/withdraw_job',
+      'DELETE /storage/v1/object/jobs',
+    ]);
+    expect(seen[3].body).toEqual({
+      prefixes: ['shop-1/job-1/part.stl.gz', 'shop-1/job-1/picture.jpg'],
+    });
+  });
+
+  it('reads a job with its shop', async () => {
+    const { f } = fake(() =>
+      json([
+        {
+          id: 'job-1',
+          shop_id: 'shop-1',
+          status: 'accepted',
+          part_name: 'bracket.stl',
+          file_name: 'part.stl.gz',
+          file_bytes: 2,
+          quantity: 2,
+          material: 'PETG',
+          answers: {},
+          pose: {},
+          estimate: {},
+          quote: { total: [5, 6] },
+          note: '',
+          contact: null,
+          final_price: 7.5,
+          shop_note: '',
+          created_at: '2026-12-10T10:00:00Z',
+          status_at: '2026-12-10T11:00:00Z',
+          shops: { name: 'Ana Prints', slug: 'ana-prints', currency: 'EUR', note: '' },
+        },
+      ]),
+    );
+    const job = await readJob({ url: URL_, key: KEY, fetch: f }, signedIn(f), 'job-1');
+    expect(job?.status).toBe('accepted');
+    expect(job?.finalPrice).toBe(7.5);
+    expect(job?.shop?.name).toBe('Ana Prints');
+  });
+
+  it('withdraws through the database, then deletes the files', async () => {
+    const { f, seen } = fake(() => json(null));
+    const c = { url: URL_, key: KEY, fetch: f };
+    await withdrawJob(c, signedIn(f), { id: 'job-1', shopId: 'shop-1', fileName: 'part.stl.gz' });
+    expect(seen[0].body).toEqual({ p_job: 'job-1' });
+    expect(seen[1].method).toBe('DELETE');
   });
 });

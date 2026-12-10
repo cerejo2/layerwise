@@ -21,6 +21,7 @@ const ClaudePage = lazy(() =>
 );
 const ShopPage = lazy(() => import('./farm/ShopPage').then((m) => ({ default: m.ShopPage })));
 const ClientPage = lazy(() => import('./farm/ClientPage').then((m) => ({ default: m.ClientPage })));
+const JobPage = lazy(() => import('./farm/JobPage').then((m) => ({ default: m.JobPage })));
 const PrivacyPage = lazy(() =>
   import('./account/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 );
@@ -94,6 +95,11 @@ export function App() {
   if (hash.startsWith('#s=')) {
     const slug = decodeURIComponent(hash.slice('#s='.length));
     return page(<ClientPage key={slug} slug={slug} />);
+  }
+  // A job's status, for the client who sent it (from this browser).
+  if (hash.startsWith('#job=')) {
+    const id = decodeURIComponent(hash.slice('#job='.length));
+    return page(<JobPage key={id} id={id} />);
   }
   // "#make=…" is a part Claude made in the chat, "#try=…" a sample from the shelf; the tool opens
   // it and moves to "#ask". The tool asks for an account (D11); the sign-in brings the person
