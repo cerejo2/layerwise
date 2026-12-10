@@ -19021,7 +19021,8 @@ var en_default = {
     overhang: "{{material}} needs support past {{deg}}\xB0 from vertical",
     bed: "Bed: {{bed}} mm",
     noFit: "It doesn't fit your bed ({{bed}} mm) in any position. These are the best ones anyway",
-    baselineNoFit: "As loaded, it doesn't fit your bed"
+    baselineNoFit: "As loaded, it doesn't fit your bed",
+    supportSaved: "less support than as you opened it"
   },
   tool: {
     title: "Tell me what the part is for",
@@ -19788,7 +19789,8 @@ var pt_default = {
     overhang: "O {{material}} precisa de suporte a partir de {{deg}}\xB0 da vertical",
     bed: "Mesa: {{bed}} mm",
     noFit: "N\xE3o cabe na tua mesa ({{bed}} mm) em nenhuma posi\xE7\xE3o. Estas s\xE3o as melhores na mesma",
-    baselineNoFit: "Assim como a carregaste, n\xE3o cabe na tua mesa"
+    baselineNoFit: "Assim como a carregaste, n\xE3o cabe na tua mesa",
+    supportSaved: "menos suporte do que como a abriste"
   },
   tool: {
     title: "Diz-me para que serve a pe\xE7a",
