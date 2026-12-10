@@ -19206,6 +19206,7 @@ var en_default = {
       none: "You've used today's analyses. More at {{time}}, or use your own key in the settings",
       sends: "I'll send seven pictures of the part and a few measurements to the free AI, through Layerwise",
       off: "The free AI isn't switched on yet. Pick another AI in the settings, or answer the questions yourself.",
+      account: "The free AI comes with a Layerwise account. Answer the questions yourself, or use your own key in the settings.",
       how: "No key needed. I send the views to the Layerwise server with your sign-in, and it asks a free AI service for you: Gemini first, then Groq or OpenRouter when one is busy.",
       error: {
         auth: "Your session ended. Reload the page and sign in again.",
@@ -20187,6 +20188,7 @@ var pt_default = {
       none: "J\xE1 usaste as an\xE1lises de hoje. H\xE1 mais \xE0s {{time}}, ou usa a tua chave nas defini\xE7\xF5es",
       sends: "Vou enviar sete imagens da pe\xE7a e algumas medidas \xE0 IA gratuita, atrav\xE9s da Layerwise",
       off: "A IA gratuita ainda n\xE3o est\xE1 ligada. Escolhe outra IA nas defini\xE7\xF5es, ou responde tu \xE0s perguntas.",
+      account: "A IA gratuita vem com uma conta Layerwise. Responde tu \xE0s perguntas, ou usa a tua chave nas defini\xE7\xF5es.",
       how: "N\xE3o precisas de chave. Envio as vistas ao servidor da Layerwise com a tua sess\xE3o, e ele pergunta por ti a um servi\xE7o de IA gratuito: primeiro o Gemini, depois o Groq ou o OpenRouter quando um estiver ocupado.",
       error: {
         auth: "A tua sess\xE3o terminou. Recarrega a p\xE1gina e entra outra vez.",
