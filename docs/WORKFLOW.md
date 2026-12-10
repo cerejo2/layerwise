@@ -465,7 +465,7 @@ Rough pace: evenings and weekends next to studies and work. Weeks are estimates.
 | **5b. MCP (local)** | `layerwise-mcp`: the engine as tools for the user's own chat (§3.5) | In Claude Desktop, asking to orient a part on disk for strength gives the top 3 with reasons and saves a 3MF next to it; the file never leaves the computer | 1 wk |
 | **5c. Connector + accounts** | `make_part` and the recipe, the remote server, one-click sign-in (Supabase Auth), the card in the chat, opening a part in the app; then the directory submission (§3.5) | Someone who has never seen Layerwise finds it in Claude's connectors, signs in with Google, asks for a hook in words, sees it in the chat with its best orientation, and opens it in the app ready to export the 3MF | 3–4 wks |
 | **6. UI + motion** | Screens, Showroom, the 3D sign-in page (§5.4), the §5.2 motion catalogue, landing page; skills 2–6 of §5.5 | Every budget in §5.6 met | 4 wks |
-| **7. Farm mode** | Shop link, quote, queue, on the accounts of 5c | A test shop owner signs in and takes a job from link to "done" | 3 wks |
+| **7. Farm mode** | Shop link, quote, queue, on the accounts of 5c ([the plan](phase7-plan.md), waiting for the owner's OK) | A test shop owner signs in and takes a job from link to "done" | 3 wks |
 | **8. Validation** | Full protocol at NERD (§7) | Weights tuned; results published in `docs/validation.md` | 2 wks |
 | **9. Launch** | v1.0 | Posted on r/3Dprinting, Printables, Show HN; case study on Upwork | 1 wk |
 
