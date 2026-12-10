@@ -27,6 +27,7 @@ import { PRINT_IN_OF_HERO, TURN_OF_HERO } from '../lib/motion';
 import { takeHandedOver, useFileDrop } from '../lib/fileDrop';
 import { SUMMARY_METRICS, useFormat } from '../lib/format';
 import { useCountUp } from '../lib/useCountUp';
+import { AdaptiveQuality } from './AdaptiveQuality';
 import { AskScene } from './AskScene';
 import { setRenderer } from './capture';
 import { CompareCard } from './CompareCard';
@@ -333,12 +334,13 @@ function Viewport() {
             frameloop="demand"
             dpr={[1, 2]}
             camera={{ fov: 35, near: 0.5, far: 5000, position: [120, 90, 160] }}
-            // The print-in clips the part while it builds up (tool/printIn.ts).
+            // The print-in clips the part while it builds up (AskScene).
             onCreated={({ gl }) => {
               gl.localClippingEnabled = true;
             }}
           >
             <RendererHandle />
+            <AdaptiveQuality />
             {pieces ? (
               <SplitScene split={pieces} />
             ) : showBed && s.pose ? (
@@ -417,6 +419,13 @@ function Viewport() {
             </span>
           </span>
         </div>
+      )}
+
+      {s.fps !== null && (
+        <p className={`${overlay} pointer-events-none absolute right-3 bottom-3 text-xs`}>
+          <span className="tabular">{t('tool.fps', { fps: s.fps })}</span>
+          {s.lowQuality && <span className="text-fg-muted"> · {t('tool.fpsLow')}</span>}
+        </p>
       )}
 
       {!pieces && showBed && current && baseline && (

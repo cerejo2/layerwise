@@ -468,7 +468,8 @@ function Question({
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const Label = htmlFor ? 'label' : 'h3';
+  // A heading of the questions panel, under its h1 (a field's label when it names one).
+  const Label = htmlFor ? 'label' : 'h2';
   return (
     <section>
       <div className="mb-2 flex items-baseline justify-between gap-2">

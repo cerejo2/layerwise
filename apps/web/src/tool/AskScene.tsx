@@ -36,6 +36,9 @@ const PATCH_STILL_MS = 2000;
 /** How long a chosen force arrow taps the face. */
 const TAP_MS = 1400;
 
+/** Above this the search's copies cost too much to draw (§5.6): the sphere alone. */
+const GHOST_MAX_TRIANGLES = 20_000;
+
 /** Bands drawn in the print-in: enough to read as layers at a glance. */
 const PRINT_LAYERS = 36;
 
@@ -53,6 +56,7 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
   const selectedLoad = useTool((s) => s.selectedLoad);
   const searching = useTool((s) => s.searchStatus.kind === 'searching');
   const searchPoses = useTool((s) => s.searchPoses);
+  const lowQuality = useTool((s) => s.lowQuality);
 
   const { positions, diagonal } = part;
   const center = useMemo(() => boxCenter(positions), [positions]);
@@ -239,6 +243,10 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
     else toggleCosmetic(region);
   };
 
+  // Copies of the part turn through the poses while it searches, unless motion is reduced, the
+  // part is heavy or frames have come slow; then the sphere alone, with the part.
+  const ghosts = printDuration > 0 && !lowQuality && positions.length / 9 <= GHOST_MAX_TRIANGLES;
+
   return (
     <>
       <CameraRig diagonal={d} />
@@ -252,14 +260,14 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
             geometry={geometry}
             center={center}
             radius={d * 0.6}
-            motion={printDuration > 0}
+            ghosts={ghosts}
           />
         )}
         {/* While the copies turn through the poses, they stand in for the part. */}
         <group
           ref={partGroup}
           position={[-center[0], -center[1], -center[2]]}
-          visible={!(searching && printDuration > 0 && searchPoses.length > 0)}
+          visible={!(searching && ghosts && searchPoses.length > 0)}
         >
           <mesh
             geometry={geometry}

@@ -8,6 +8,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '../components/Progress';
+import { whenIdle } from '../lib/whenIdle';
 import { durationMs, useCssVars } from '../lib/cssVars';
 import { shelfCaption, shelfEntry } from './caption';
 
@@ -25,6 +26,9 @@ export function Showcase() {
   const stages = useRef<(HTMLElement | null)[]>([]);
   const [shown, setShown] = useState(0);
   const [ready, setReady] = useState(false);
+  // The 3D waits for the form to paint: you can sign in before it arrives.
+  const [load, setLoad] = useState(false);
+  useEffect(() => whenIdle(() => setLoad(true)), []);
 
   // The next part, once this one has rested; never while the tab is hidden.
   const timer = useRef<number | undefined>(undefined);
@@ -94,16 +98,18 @@ export function Showcase() {
           ))}
         </ul>
       )}
-      <Suspense fallback={null}>
-        <SignInScene
-          entries={ENTRIES}
-          shown={motion ? shown : null}
-          stages={stages}
-          container={container}
-          onTurned={onTurned}
-          onReady={() => setReady(true)}
-        />
-      </Suspense>
+      {load && (
+        <Suspense fallback={null}>
+          <SignInScene
+            entries={ENTRIES}
+            shown={motion ? shown : null}
+            stages={stages}
+            container={container}
+            onTurned={onTurned}
+            onReady={() => setReady(true)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

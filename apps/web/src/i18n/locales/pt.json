@@ -176,7 +176,9 @@
     },
     "dropFile": "Larga aqui o ficheiro",
     "orChoose": "ou clica para o escolher",
-    "dropHere": "Larga-a para abrir a peça"
+    "dropHere": "Larga-a para abrir a peça",
+    "fps": "{{fps}} fps em movimento",
+    "fpsLow": "3D mais leve"
   },
   "ai": {
     "title": "Posso olhar para a peça",

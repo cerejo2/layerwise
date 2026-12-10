@@ -6,6 +6,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '../components/Progress';
+import { whenIdle } from '../lib/whenIdle';
 import { SHELF, shelfCaption } from './caption';
 import type { ShelfId } from './shelf';
 
@@ -18,22 +19,35 @@ export function Shelf() {
   const [active, setActive] = useState<ShelfId | null>(null);
   const [play, setPlay] = useState(false);
   const [ready, setReady] = useState(false);
+  const [load, setLoad] = useState(false);
 
-  // The parts turn once most of the shelf is in view.
+  // The 3D (three.js, most of a megabyte) loads once the shelf reaches the screen and the page
+  // has painted: on a phone it starts below the fold, and a visit that never scrolls there never
+  // pays for it (WORKFLOW §5.6). The parts turn once most of it is in view.
   useEffect(() => {
     const box = container.current;
     if (!box) return;
-    const observer = new IntersectionObserver(
+    let cancel = () => {};
+    const near = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      near.disconnect();
+      cancel = whenIdle(() => setLoad(true));
+    });
+    const seen = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting) {
-          setPlay(true);
-          observer.disconnect();
-        }
+        if (!entry?.isIntersecting) return;
+        seen.disconnect();
+        setPlay(true);
       },
       { threshold: 0.4 },
     );
-    observer.observe(box);
-    return () => observer.disconnect();
+    near.observe(box);
+    seen.observe(box);
+    return () => {
+      near.disconnect();
+      seen.disconnect();
+      cancel();
+    };
   }, []);
 
   return (
@@ -72,16 +86,18 @@ export function Shelf() {
             </li>
           ))}
         </ul>
-        <Suspense fallback={null}>
-          <ShelfScene
-            entries={SHELF}
-            stages={stages}
-            container={container}
-            active={active}
-            play={play}
-            onReady={() => setReady(true)}
-          />
-        </Suspense>
+        {load && (
+          <Suspense fallback={null}>
+            <ShelfScene
+              entries={SHELF}
+              stages={stages}
+              container={container}
+              active={active}
+              play={play}
+              onReady={() => setReady(true)}
+            />
+          </Suspense>
+        )}
       </div>
     </section>
   );

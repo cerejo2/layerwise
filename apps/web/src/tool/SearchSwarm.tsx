@@ -17,8 +17,6 @@ const TOKENS = [...HEAT, '--lw-part'] as const;
 const MAX_DOTS = 600;
 /** Copies of the part, newest first, fading. */
 const GHOSTS = [1, 0.4, 0.18];
-/** Above this the copies cost too much to draw (§5.6): the sphere alone. */
-const GHOST_MAX_TRIANGLES = 20_000;
 
 function quaternionFor(down: Vec3): THREE.Quaternion {
   const r = rotationToBed(down);
@@ -49,17 +47,16 @@ export function SearchSwarm({
   geometry,
   center,
   radius,
-  motion,
+  ghosts,
 }: {
   /** 4 numbers a pose: down x, y, z, support mm³. */
   poses: readonly number[];
   geometry: THREE.BufferGeometry;
   center: Vec3;
   radius: number;
-  /** Motion allowed: false with reduced motion. Heavy parts get no copies either way. */
-  motion: boolean;
+  /** Copies of the part turning through the poses; false: the sphere alone (AskScene decides). */
+  ghosts: boolean;
 }) {
-  const ghosts = motion && geometry.getAttribute('position').count / 3 <= GHOST_MAX_TRIANGLES;
   const tokens = useCssVars(TOKENS);
   const invalidate = useThree((s) => s.invalidate);
   const dots = useRef<THREE.InstancedMesh>(null);

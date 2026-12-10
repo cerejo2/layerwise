@@ -166,6 +166,10 @@ export interface ToolState extends Answers {
   split: SplitStatus;
   /** The 3D view shows the pieces apart instead of the whole part on the bed. */
   splitView: boolean;
+  /** Frames came slow: the 3D leaves out what it can (AdaptiveQuality, WORKFLOW §5.6). */
+  lowQuality: boolean;
+  /** Frames a second while the 3D moves, measured only with ?fps in the address. */
+  fps: number | null;
 }
 
 const initial: ToolState = {
@@ -192,6 +196,8 @@ const initial: ToolState = {
   searchPoses: [],
   split: { kind: 'idle' },
   splitView: false,
+  lowQuality: false,
+  fps: null,
 };
 
 export const useTool = create<ToolState>()(() => initial);
@@ -261,6 +267,9 @@ export async function trySample(id: FixtureId, waitMs: number): Promise<void> {
   if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
   if (opened === ticket) await runSearch();
 }
+
+export const setLowQuality = (lowQuality: boolean) => set({ lowQuality });
+export const setFps = (fps: number) => set({ fps });
 
 export const loadRecipe = (recipe: Recipe) =>
   loadPart({ kind: 'recipe', name: recipe.name }, () => getEngine().loadRecipe(recipe));
