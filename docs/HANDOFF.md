@@ -25,69 +25,42 @@ Para uma conversa nova do Claude Code que continua o Layerwise. Lê isto, depois
   - Pacotes: `core`, `materials`, `cut`, `export`, `ai`, `mcp` e agora `farm`.
 - **Supabase:** projeto `wpxzxobwkuydvpvlfghw` (Paris, plano grátis). O MCP do Supabase dá `apply_migration`, `execute_sql` e `get_advisors`.
 - **Estado das fases** (tabela completa em `docs/WORKFLOW.md` §6):
-  - **Fase 6** (UI e movimento) está feita em tudo o que não depende do dono: Showroom, página de login em 3D, orçamentos da §5.6, o catálogo de animações da §5.2 completo (incluindo o cartão de partilha), e a passagem de unslop.
-  - O que falta na Fase 6 é do dono: a landing page (espera pelas impressões 1b na NERD), os fps no portátil de referência, e os 5 testes com desconhecidos.
-  - **Fase 7** (modo farm): plano em `docs/phase7-plan.md`, **aprovado** pelo dono em 2026-12-10 com as seis recomendações.
-    - Tarefa 1 feita (2da03ac).
-    - Tarefa 2 feita (50f4db2).
-    - **A seguir: a tarefa 3.**
+  - **Fase 6** (UI e movimento) está feita em tudo o que não depende do dono. Falta a landing page (espera pelas impressões 1b na NERD), os fps no portátil de referência, e os 5 testes com desconhecidos.
+  - **Fase 7** (modo farm): plano em `docs/phase7-plan.md`, aprovado em 2026-12-10. **Tarefas 1 a 7 feitas, e a 8 quase toda.** O que falta depende do dono (abaixo).
 
-## Trabalho feito nesta conversa (para contexto)
+## O que a Fase 7 tem (para contexto)
 
-- **Commits:**
-  - Amostras do Showroom com as forças para que foram desenhadas (a501d0e). `pnpm showroom` regenera `shelf.json`, e a legenda do gancho fala das camadas ao longo da força.
-  - Antes → depois: as colunas de suporte da pose original encolhem enquanto a peça roda (ab74efd). Feito no `BedScene` de `apps/web/src/debug/PartView.tsx`, com o `opened` da store.
-  - Cartão de partilha (610be0c): um clip MP4/WebM de 5 s, ou um PNG com movimento reduzido. Ficheiros: `apps/web/src/tool/ShareCard.tsx`, `shareClip.ts` e `files.ts`.
-    - O canvas WebGL não guarda a imagem depois de mostrada, por isso cada frame é copiado com `addAfterEffect` do R3F.
-  - `packages/farm` (2da03ac):
-    - `quote.ts`: o orçamento em intervalo;
-    - `status.ts`: os estados e quem os move;
-    - `shop.ts`: `checkShop`, `slugFrom`, `parseShop`, `DEFAULT_SHOP`;
-    - 21 testes.
-  - Base de dados da farm (50f4db2), já aplicada no projeto real:
-    - `supabase/migrations/20261210120000_farm.sql` e três correções seguintes (`…130000`, `…140000`, `…150000`);
-    - tabelas `shops` (uma por conta; `slug` único; dono não anónimo) e `jobs` (cliente = `auth.uid()`, anónimo);
-    - a coluna `file_name` é `part.(stl|obj|3mf).gz`, e o caminho no bucket é `jobs/<shop_id>/<job_id>/<file_name>` mais `picture.jpg`;
-    - RPCs: `move_job(p_job, p_status, p_price, p_note)` para a loja e `withdraw_job(p_job)` para o cliente;
-    - os limites (10 trabalhos por dia por cliente, 100 por loja) dão erro com hint `client_limit` ou `shop_limit`;
-    - bucket privado `jobs`, 50 MB, só `application/gzip` e `image/jpeg`.
-- **Verificação da BD:** `supabase/tests/farm_policies.sql` tem 36 casos e corre numa transação revertida. Os resultados vêm no erro final, por isso nada fica na base de dados. Corre-o com `execute_sql` depois de mexeres nas regras.
-  - Lição: uma regra de `shops` que consulta `jobs`, e uma de `jobs` que consulta `shops`, dão recursão infinita. As funções `security definer` `farm_owns_shop` e `farm_shop_open` evitam isso.
+- **Código da app em `apps/web/src/farm/`:**
+  - `api.ts`: as chamadas ao Supabase com `fetch` simples (lojas, trabalhos, Storage, `move_job`, `withdraw_job`), testadas com um Supabase falso em `api.test.ts`;
+  - `ShopPage.tsx` (`#shop`): definições da loja, link, pré-visualização do orçamento, e `ShopQueue.tsx`, a fila (filtros, armazenamento usado, mover estados com preço e nota, abrir na ferramenta, apagar);
+  - `ClientPage.tsx` (`#s=<slug>`): a ferramenta em modo loja (`enterShop` na store), com `QuoteCard.tsx` e `SendJob.tsx` (consentimento, sessão anónima, ficheiro gzip e imagem);
+  - `JobPage.tsx` (`#job=<id>`): a cronologia e "retirar";
+  - `client.ts`: a sessão anónima do cliente fica à parte da conta (prefixo `layerwise.client.` no localStorage).
+- **Regras em `packages/farm`:** `quote.ts`, `status.ts`, `shop.ts`, `draft.ts` (o formulário da loja em texto).
+- **Supabase (tudo aplicado no projeto real):**
+  - migrações `20261210120000_farm.sql` a `…150000`, `20261210160000_farm_clean.sql` e `20261210170000_no_anonymous_accounts.sql`;
+  - Edge Function `farm-clean` (sem JWT), chamada pelo `pg_cron` às 03:17 UTC: apaga ficheiros e trabalhos fechados há mais de 30 dias e utilizadores anónimos sem nada;
+  - sessões anónimas não usam a IA grátis (`ai_take` devolve nada, e a Edge Function `ai`, já com deploy a partir do bundle `24495fc`, recusa-as) nem guardam peças (política restritiva em `parts`; o código do conector também as recusa, mas o `mcp` só o apanha no próximo deploy, que leva também as mudanças do motor desde o bundle `f2bdc6b`);
+  - `pg_net` está no schema `extensions`.
+- **Turnstile (CAPTCHA):** `apps/web/src/account/captcha.ts`. Desligado até haver chave de site; com ela, o link por email e o primeiro envio de um cliente levam o token, e o script da Cloudflare só carrega nesses momentos.
+- **Verificado:**
+  - ao vivo no projeto real com uma loja descartável: envio, retirar, segundo envio, aceitar com preço e nota, a imprimir, abrir na ferramenta, pronto, apagar; depois tudo limpo (0 lojas, 0 trabalhos, 0 ficheiros, 0 anónimos);
+  - axe sem nada nas quatro páginas novas, em tema escuro e claro; Lighthouse acessibilidade 100 nas quatro (tabela em `docs/phase7-plan.md`, no fim);
+  - `supabase/tests/farm_policies.sql`: 36 casos, corre numa transação revertida com `execute_sql`.
 
-## O que fazer agora: a Fase 7, tarefas 3 a 8 (pormenor em `docs/phase7-plan.md`)
+## O que fazer agora
 
-**Pergunta em aberto ao dono:** antes da tarefa 3, variantes no superdesign, ou construir já com os componentes existentes? Pergunta-lhe pela app. Se não responder, avança com os componentes existentes (`panel`, chips, o formulário da impressora) e deixa o superdesign para o polimento da tarefa 8.
+- **Se o dono tiver feito o teste ao vivo:** marca a Fase 7 como feita na tabela do `docs/WORKFLOW.md` §6 e no README (EN e PT).
+- **Se ele ligar o superdesign:** variantes do `#shop` (o skill precisa de `superdesign login`, de acesso de rede ao serviço e gasta créditos).
+- **Seguimentos pequenos, se houver tempo:**
+  - o cliente sem conta não tem IA grátis no link da loja (o cartão diz que vem com uma conta). Se o dono quiser, uma quota por loja seria o caminho;
+  - estado por email (Resend) e ligar o email do cliente à sessão anónima ficam para depois (secção "Not in v0" do plano).
+- Depois da Fase 7, a seguinte é a Fase 8 (impressões reais), que é do dono.
 
-**As tarefas:**
-- **Tarefa 3, `#shop`** (dono com sessão):
-  - abrir a loja: nome, link sugerido por `slugFrom`, nota, moeda, impressora, filamentos com €/kg, €/h, manuseamento, margem e mínimo;
-  - os erros de `checkShop` aparecem campo a campo, e um slug já usado (erro 23505) diz "esse link já existe";
-  - mostrar o link para copiar, a pré-visualização do orçamento de uma peça de exemplo, e o interruptor aberta/fechada.
-- **Tarefa 4, `#s=<slug>`:**
-  - a ferramenta em modo loja, sem página de login, com a impressora da loja e só os filamentos dela;
-  - um cartão de orçamento com `quote()` sobre as estimativas: soma das peças e cavilhas, como o total do `ExportCard`, com quantidade.
-- **Tarefa 5, envio e estado:**
-  - o passo de consentimento (o que vai, para quem, por quanto tempo, como apagar);
-  - sessão anónima só ao carregar em "Enviar": `POST /auth/v1/signup` com corpo `{}`;
-  - inserir o trabalho e depois enviar o ficheiro comprimido com o `CompressionStream('gzip')` nativo (não há fflate no repo) e uma imagem de 512 px (`renderViews` em `tool/capture.ts`);
-  - página `#job=<id>` com a cronologia e "retirar" enquanto o trabalho é novo.
-- **Tarefa 6, a fila no `#shop`:** atualiza a cada 30 s e ao voltar à janela. Mover estados por `move_job`, com preço ao aceitar; abrir o trabalho na ferramenta (descarregar, descomprimir, as mesmas respostas e pose); apagar (ficheiros primeiro, depois a linha).
-- **Tarefa 7, limpeza e privacidade:**
-  - Edge Function `farm-clean` com `pg_cron`: ficheiros 30 dias depois de fechados, e utilizadores anónimos sem trabalhos;
-  - página de privacidade, a regra de privacidade do `CLAUDE.md`, README.
-- **Tarefa 8, verificação final:**
-  - axe e Lighthouse nas páginas novas, e `/unslop:unslop`;
-  - o teste ao vivo: o lado do cliente consegues fazê-lo tu, com sessão anónima; o lado da loja precisa do login real do dono.
-
-**Como fazer as chamadas ao Supabase:**
-- Na app, usa `fetch` simples como em `apps/web/src/account/`: `createAuth` e `useSession` em `index.ts`, e o padrão de `connect.ts` (`listParts`, `deletePart`) para PostgREST.
-- Põe o código novo em `apps/web/src/farm/`.
-- Rotas novas em `apps/web/src/App.tsx`: `#shop`, `#s=`, `#job=`.
-- Tudo em EN e PT; `locales.test.ts` falha se as chaves diferirem.
-
-**Do lado do dono, antes da tarefa 5:**
-- ligar o **login anónimo** no Supabase (Authentication → Sign In / Providers → Anonymous sign-ins). Sem isso o cliente não consegue enviar; pede-lho pela app quando lá chegares;
-- antes de um link ser público, ativar o **CAPTCHA** (Turnstile).
+**Para verificar páginas com sessão no Lighthouse** (os scripts do scratchpad não passam para uma conversa nova):
+- faz um build com `VITE_SUPABASE_URL` a apontar para um servidor falso local (um `http.createServer` com CORS que responde a `/rest/v1/shops`, `/rest/v1/jobs` e `/storage/v1/object/sign/jobs`);
+- prepara um perfil do Chromium com o Playwright (`launchPersistentContext` com o `executablePath` `/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`), põe `lw-session` no localStorage e fecha;
+- corre o Lighthouse com `CHROME_PATH` a apontar para esse Chromium, `--chrome-flags="--headless=new --no-sandbox --user-data-dir=<perfil>"` e `--disable-storage-reset`. Ligar o Lighthouse a um Chromium aberto pelo Playwright com `--remote-debugging-port` encravou.
 
 ## Como verificar antes de cada commit
 
@@ -117,6 +90,8 @@ pnpm build
 - **StrictMode corre os efeitos duas vezes:** um ref posto a `true` no cleanup tem de ser reposto no corpo do efeito.
 - **Sem hex nos componentes:** só tokens (`bg-surface`, `text-fg-muted`, …).
 - **Voz:** primeira pessoa, sem pontos de exclamação, sem ponto final em títulos e etiquetas.
+- **CLS:** o `html` reserva o espaço da barra de deslocamento (`scrollbar-gutter: stable`). Sem isso, no Windows, uma página que cresce mexia-se 7 px para o lado, e o Playwright não o mostra (barras sobrepostas); só o Lighthouse com Chromium completo o apanhou.
+- **Sessões anónimas:** qualquer função ou Edge Function que aceite "um token válido" aceita também um anónimo. Verifica `is_anonymous` onde só contas devem entrar.
 
 ## Tarefas que só o dono pode fazer
 
@@ -124,4 +99,7 @@ pnpm build
 - O portátil de referência (`?fps` com um STL de 500k triângulos) e os 5 desconhecidos.
 - O template de email no Supabase; testar o cartão no Claude real; submeter o conector ao diretório.
 - Apagar as branches remotas `claude/…` e preencher o campo Website do repo.
-- Na Fase 7: o login anónimo, o CAPTCHA, e o lado da loja no teste final.
+- **Na Fase 7:**
+  - **o teste ao vivo:** entra com a tua conta, abre uma loja em `#shop`, copia o link, envia uma peça por ele numa janela privada, aceita-a com um preço, abre-a na ferramenta, exporta o 3MF e passa-a a "pronto"; a página de estado do cliente tem de mostrar "Done". Apaga a loja de teste no fim, se não a quiseres;
+  - **antes de partilhar um link em público, o CAPTCHA:** cria um widget Turnstile na Cloudflare (domínio `cerejo2.github.io`), põe a chave de site como variável do repositório `TURNSTILE_SITE_KEY` (Settings → Secrets and variables → Actions → Variables) e deixa o Pages publicar; só depois liga o CAPTCHA no Supabase (Authentication → Attack Protection) com a chave secreta. Por esta ordem: ao contrário, o link por email deixa de funcionar até o site ter a chave;
+  - nada a fazer pelo conector: a base de dados já trava as sessões anónimas; o próximo deploy do `mcp` (como diz `supabase/functions/mcp/index.ts`) leva também a recusa no código.
