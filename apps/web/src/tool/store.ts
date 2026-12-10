@@ -160,6 +160,8 @@ export interface ToolState extends Answers {
   ranking: RankSummary | null;
   selected: number;
   pose: PoseView | null;
+  /** The part as it was opened, with its support: the "before" of the before → after. */
+  opened: PoseView | null;
   searchStatus: SearchStatus;
   /** The poses tried so far while searching, 4 numbers each (down x, y, z, support mm³). */
   searchPoses: number[];
@@ -192,6 +194,7 @@ const initial: ToolState = {
   ranking: null,
   selected: 0,
   pose: null,
+  opened: null,
   searchStatus: { kind: 'idle' },
   searchPoses: [],
   split: { kind: 'idle' },
@@ -235,6 +238,7 @@ async function loadPart(source: Source, load: () => Promise<PartSummary>): Promi
     search: null,
     ranking: null,
     pose: null,
+    opened: null,
     searchStatus: { kind: 'idle' },
     searchPoses: [],
     ...noSplit(),
@@ -595,6 +599,7 @@ export async function runSearch(): Promise<void> {
     if (id !== ticket) return;
     const best = ranking.options[0]?.index ?? search.baselineIndex;
     const pose = await engine.pose(search.evaluations[best].down, angle);
+    const opened = await engine.pose([0, 0, -1], angle);
     if (id !== ticket) return;
     await replaySearch(search.evaluations, started, id);
     if (id !== ticket) return;
@@ -604,6 +609,7 @@ export async function runSearch(): Promise<void> {
       ranking,
       selected: best,
       pose,
+      opened,
       step: 'result',
       searchStatus: { kind: 'idle' },
       searchPoses: [],

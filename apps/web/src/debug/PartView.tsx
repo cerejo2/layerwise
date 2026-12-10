@@ -25,6 +25,11 @@ export interface PartViewProps {
   overhang: Uint8Array | null;
   /** Support pillars on the bed: x, y, bottom, top per pillar (z up). */
   supports: Float32Array | null;
+  /**
+   * The part as it was opened, with its support. When the part turns from there to its pose
+   * (the before → after), these columns stand under it, then shrink as it turns.
+   */
+  before?: { placement: { translation: Vec3 }; supports: Float32Array; supportCell: number } | null;
   supportCell: number;
 }
 
@@ -54,6 +59,7 @@ export function BedScene({
   overhang,
   supports,
   supportCell,
+  before = null,
 }: PartViewProps) {
   const tokens = useCssVars(TOKENS);
   const invalidate = useThree((s) => s.invalidate);
@@ -125,6 +131,9 @@ export function BedScene({
   // Supports grow up from the bed once the part has landed.
   const supportGroup = useRef<THREE.Group>(null);
   const grow = useRef<{ start: number; duration: number } | null>(null);
+  // The opened pose's support, shrinking down to the bed while the part turns away from it.
+  const beforeGroup = useRef<THREE.Group>(null);
+  const shrink = useRef<{ start: number; duration: number } | null>(null);
 
   useEffect(() => {
     const g = group.current;
@@ -181,6 +190,15 @@ export function BedScene({
         duration: hero,
       };
       grow.current = { start: start + hero, duration: durationMs(tokens['--lw-dur-base']) * 2 };
+      const bg = beforeGroup.current;
+      if (bg && before) {
+        // The support was measured for the part centred on the bed; it stands at startC here.
+        const t = before.placement.translation;
+        bg.position.set(startC.x - com.x - t[0], startC.y - com.y - t[1], -minZ - t[2]);
+        bg.scale.set(1, 1, 1);
+        bg.visible = true;
+        shrink.current = { start, duration: hero };
+      }
     } else if (isNew || duration === 0 || samePose) {
       // A new part, reduced motion, or nothing to move: no journey, just the pose.
       placedFor.current = positions;
@@ -207,9 +225,23 @@ export function BedScene({
     }
     supportGroup.current?.scale.set(1, 1, grow.current.duration > 0 ? 0.001 : 1);
     invalidate();
+    // `before` is read only when a new part arrives, with the pose it came with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placement, positions, com, tokens, invalidate]);
 
   useFrame(() => {
+    const sh = shrink.current;
+    const bg = beforeGroup.current;
+    if (sh && bg) {
+      // In step with the turn and the support saved counting up, faster at first.
+      const e = Math.min(1, Math.max(0, (performance.now() - sh.start) / sh.duration));
+      bg.scale.set(1, 1, Math.max(0.001, (1 - e) ** 2));
+      if (e < 1) invalidate();
+      else {
+        bg.visible = false;
+        shrink.current = null;
+      }
+    }
     const gr = grow.current;
     const sg = supportGroup.current;
     if (gr && sg) {
@@ -256,6 +288,15 @@ export function BedScene({
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group ref={group} visible={placement !== null}>
           <mesh geometry={geometry} material={plastic} />
+        </group>
+        <group ref={beforeGroup} visible={false}>
+          {before && before.supports.length > 0 && (
+            <Supports
+              data={before.supports}
+              cell={before.supportCell}
+              color={tokens['--lw-support']}
+            />
+          )}
         </group>
         <group ref={supportGroup}>
           {supports && supports.length > 0 && (

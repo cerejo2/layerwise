@@ -352,6 +352,7 @@ function Viewport() {
                 overhang={s.pose.overhang}
                 supports={s.pose.supports}
                 supportCell={s.pose.supportCell}
+                before={s.opened}
               />
             ) : (
               <AskScene part={s.part} regions={s.regions} />
