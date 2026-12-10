@@ -357,6 +357,10 @@ The goal is a tool people screenshot and share: full of movement and good-lookin
 | **Showroom + sign-in** | The first screen with sample parts (§5.3); the farm-owner sign-in page (§5.4) | High: live 3D scene; a decorative background is allowed (no user mesh competing for the GPU) |
 | **The tool** (Drop → Ask → Compare → Export) | Where the work happens | Purposeful: every animation shows the engine or the part; a single WebGL canvas |
 
+**Owner's notes for Phase 6 (2026-12-10):**
+- **Never a still, empty wait.** Whatever you do, you see it progressing: every wait shows what is happening and moves (steps, a count, a skeleton of what is coming), with a reduced-motion still. Already done: the part printing in while it loads, the AI card's steps, the search's count. Still plain text or blank today: the page-loading screen between routes ("A carregar…"), My parts loading, the sign-in waiting for the email, the cut (Manifold's first load), building the 3MF and the PDF, the connector's consent page. Phase 6 goes through each one.
+- **The landing page's reference is [antigravity.google](https://antigravity.google/)**: its scale, pacing and motion. It sets the feel, not the look: our own brand, copy and media, nothing copied from it.
+
 ### 5.2 Motion catalogue (the tool)
 
 Every item has a reduced-motion version: its final frame, or two still panels.
@@ -423,6 +427,7 @@ Order: design system → screens → components → motion → scroll → landin
 - **Bundle:** GSAP and React Bits load lazily, outside the tool's first load. Lenis never ships to the tool.
 - **Adaptive quality:** when the frame rate drops, effects step down (no ghosts, lower pixel ratio, no shadows) before interaction suffers.
 - **Reduced motion:** every §5.2 item has its still version, tested with the OS setting on.
+- **No blank wait:** anything that takes more than about 300 ms shows its progress, as in the notes under §5.1.
 - **Accessibility:** keyboard-usable, WCAG AA contrast, visible focus over 3D scenes, usable at 1366×768.
 - **Lighthouse:** ≥ 90 on the landing page and on the tool's first screen.
 - **People:** 5 strangers finish the flow unaided, and at least 4 of them can say *why* the part was flipped. That's how we know the motion did its job.
