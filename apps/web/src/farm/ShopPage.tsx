@@ -181,10 +181,21 @@ function ShopForm({
   const taken = failure === 'slugTaken';
 
   return (
-    <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+    // On a phone the link and the open/closed switch come first, and the quote preview after
+    // the form; side by side, both sit on the right and the preview stays in view.
+    <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start">
+      {shop && (
+        <div className="lg:col-start-2 lg:row-start-1">
+          <ShopStatus
+            shop={shop}
+            busy={busy}
+            onToggle={() => void save({ ...shopSettings(shop), open: !shop.open }, true)}
+          />
+        </div>
+      )}
       <form
         noValidate
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1"
         onSubmit={(e) => {
           e.preventDefault();
           void save(settings);
@@ -385,14 +396,9 @@ function ShopForm({
         </div>
       </form>
 
-      <aside className="flex flex-col gap-6 lg:sticky lg:top-6">
-        {shop && (
-          <ShopStatus
-            shop={shop}
-            busy={busy}
-            onToggle={() => void save({ ...shopSettings(shop), open: !shop.open }, true)}
-          />
-        )}
+      <aside
+        className={`lg:sticky lg:top-6 lg:col-start-2 ${shop ? 'lg:row-start-2' : 'lg:row-start-1'}`}
+      >
         <QuotePreview settings={settings} problems={problems} />
       </aside>
     </div>
@@ -448,7 +454,6 @@ function ShopStatus({ shop, busy, onToggle }: { shop: Shop; busy: boolean; onTog
           type="button"
           className={`${secondaryButton} mt-3`}
           disabled={busy}
-          aria-pressed={!shop.open}
           onClick={onToggle}
         >
           {shop.open ? t('shop.close') : t('shop.reopen')}
