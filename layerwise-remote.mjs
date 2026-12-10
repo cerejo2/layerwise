@@ -19664,7 +19664,7 @@ var en_default = {
   shop: {
     title: "Open a shop",
     intro: "Your clients send parts through your link. They answer the same questions, the search runs on your printer, and they see your quote before they send.",
-    introOpen: "Your shop's settings. Clients see the name, the note and the quote.",
+    introOpen: "The jobs your clients sent, and your shop's settings. Clients see the name, the note and the quote.",
     loading: "Loading your shop\u2026",
     about: "The shop",
     name: "Name",
@@ -19723,7 +19723,8 @@ var en_default = {
       handling: "Handling",
       margin: "Margin"
     },
-    atMinimum: "Your minimum raised this quote"
+    atMinimum: "Your minimum raised this quote",
+    settings: "Settings"
   },
   client: {
     loading: "Opening the shop\u2026",
@@ -19800,6 +19801,51 @@ var en_default = {
     withdrawing: "Withdrawing\u2026",
     confirmWithdraw: "Withdraw the job and delete its file? This can't be undone.",
     another: "Send another part to {{shop}}"
+  },
+  queue: {
+    title: "Jobs",
+    storage: "{{used}} MB of {{total}} MB of storage",
+    filter: "Which jobs",
+    filter_active: "Open ({{count}})",
+    filter_closed: "Closed ({{count}})",
+    filter_all: "All ({{count}})",
+    loading: "Loading the jobs\u2026",
+    empty: "No jobs yet",
+    emptyBody: "Share your link. Jobs show up here, and I check for new ones every 30 seconds while this page is open.",
+    noneClosed: "No closed jobs",
+    picture: "{{name}} on the bed",
+    line_one: "{{count}} copy in {{material}} \xB7 quoted {{quote}}",
+    line_other: "{{count}} copies in {{material}} \xB7 quoted {{quote}}",
+    price: "your price {{price}}",
+    contact: "Contact: {{contact}}",
+    yourNote: "Your note: {{note}}",
+    status: {
+      new: "New",
+      accepted: "Accepted",
+      printing: "Printing",
+      done: "Done",
+      collected: "Collected",
+      declined: "Declined",
+      withdrawn: "Withdrawn"
+    },
+    move: {
+      new_accepted: "Accept",
+      new_declined: "Decline",
+      accepted_printing: "Start printing",
+      accepted_declined: "Decline",
+      printing_done: "Done",
+      printing_accepted: "Back to accepted",
+      done_collected: "Collected",
+      done_printing: "Print it again"
+    },
+    finalPrice: "Your price, {{currency}}",
+    acceptNote: "A note for the client (optional)",
+    declineNote: "Why, for the client (optional)",
+    confirmAccept: "Accept at this price",
+    confirmDecline: "Decline the job",
+    open: "Open in the tool",
+    delete: "Delete",
+    confirmDelete: "Delete {{name}} and its file? The client's status page stops working. This can't be undone."
   },
   privacy: {
     title: "Privacy",
@@ -20595,7 +20641,7 @@ var pt_default = {
   shop: {
     title: "Abrir uma loja",
     intro: "Os teus clientes enviam pe\xE7as pelo teu link. Respondem \xE0s mesmas perguntas, a pesquisa corre na tua impressora, e veem o teu or\xE7amento antes de enviar.",
-    introOpen: "As defini\xE7\xF5es da tua loja. Os clientes veem o nome, a nota e o or\xE7amento.",
+    introOpen: "Os trabalhos que os teus clientes enviaram, e as defini\xE7\xF5es da loja. Os clientes veem o nome, a nota e o or\xE7amento.",
     loading: "A carregar a tua loja\u2026",
     about: "A loja",
     name: "Nome",
@@ -20654,7 +20700,8 @@ var pt_default = {
       handling: "Manuseamento",
       margin: "Margem"
     },
-    atMinimum: "O teu m\xEDnimo subiu este or\xE7amento"
+    atMinimum: "O teu m\xEDnimo subiu este or\xE7amento",
+    settings: "Defini\xE7\xF5es"
   },
   client: {
     loading: "A abrir a loja\u2026",
@@ -20731,6 +20778,51 @@ var pt_default = {
     withdrawing: "A retirar\u2026",
     confirmWithdraw: "Retirar o trabalho e apagar o ficheiro? N\xE3o d\xE1 para desfazer.",
     another: "Enviar outra pe\xE7a para {{shop}}"
+  },
+  queue: {
+    title: "Trabalhos",
+    storage: "{{used}} MB de {{total}} MB de espa\xE7o",
+    filter: "Que trabalhos",
+    filter_active: "Abertos ({{count}})",
+    filter_closed: "Fechados ({{count}})",
+    filter_all: "Todos ({{count}})",
+    loading: "A carregar os trabalhos\u2026",
+    empty: "Ainda n\xE3o h\xE1 trabalhos",
+    emptyBody: "Partilha o teu link. Os trabalhos aparecem aqui, e procuro novos a cada 30 segundos enquanto esta p\xE1gina est\xE1 aberta.",
+    noneClosed: "N\xE3o h\xE1 trabalhos fechados",
+    picture: "{{name}} na base",
+    line_one: "{{count}} c\xF3pia em {{material}} \xB7 or\xE7ado em {{quote}}",
+    line_other: "{{count}} c\xF3pias em {{material}} \xB7 or\xE7ado em {{quote}}",
+    price: "o teu pre\xE7o {{price}}",
+    contact: "Contacto: {{contact}}",
+    yourNote: "A tua nota: {{note}}",
+    status: {
+      new: "Novo",
+      accepted: "Aceite",
+      printing: "A imprimir",
+      done: "Pronto",
+      collected: "Levantado",
+      declined: "Recusado",
+      withdrawn: "Retirado"
+    },
+    move: {
+      new_accepted: "Aceitar",
+      new_declined: "Recusar",
+      accepted_printing: "Come\xE7ar a imprimir",
+      accepted_declined: "Recusar",
+      printing_done: "Pronto",
+      printing_accepted: "Voltar a aceite",
+      done_collected: "Levantado",
+      done_printing: "Imprimir outra vez"
+    },
+    finalPrice: "O teu pre\xE7o, {{currency}}",
+    acceptNote: "Uma nota para o cliente (opcional)",
+    declineNote: "Porqu\xEA, para o cliente (opcional)",
+    confirmAccept: "Aceitar por este pre\xE7o",
+    confirmDecline: "Recusar o trabalho",
+    open: "Abrir na ferramenta",
+    delete: "Apagar",
+    confirmDelete: "Apagar {{name}} e o ficheiro? A p\xE1gina de estado do cliente deixa de funcionar. N\xE3o d\xE1 para desfazer."
   },
   privacy: {
     title: "Privacidade",
