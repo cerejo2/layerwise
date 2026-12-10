@@ -20372,25 +20372,33 @@ async function askFree(o) {
       note("paused");
       continue;
     }
-    const timeout = AbortSignal.timeout(timeoutMs);
-    let res;
-    try {
-      res = await f(`${spec.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${spec.key}`,
-          ...spec.headers
-        },
-        body: JSON.stringify(requestBody(spec, o.input)),
-        signal: o.signal ? AbortSignal.any([o.signal, timeout]) : timeout
-      });
-    } catch (e) {
-      if (o.signal?.aborted) throw e;
-      const name = e instanceof Error || e instanceof DOMException ? e.name : "";
-      note(timeout.aborted || name === "TimeoutError" ? "timeout" : "network");
-      continue;
+    let timeout = AbortSignal.timeout(spec.timeoutMs ?? timeoutMs);
+    const call = async () => {
+      timeout = AbortSignal.timeout(spec.timeoutMs ?? timeoutMs);
+      try {
+        return await f(`${spec.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${spec.key}`,
+            ...spec.headers
+          },
+          body: JSON.stringify(requestBody(spec, o.input)),
+          signal: o.signal ? AbortSignal.any([o.signal, timeout]) : timeout
+        });
+      } catch (e) {
+        if (o.signal?.aborted) throw e;
+        const name = e instanceof Error || e instanceof DOMException ? e.name : "";
+        note(timeout.aborted || name === "TimeoutError" ? "timeout" : "network");
+        return null;
+      }
+    };
+    let res = await call();
+    if (res?.status === 503 && spec.retryMs !== void 0) {
+      await new Promise((r) => setTimeout(r, spec.retryMs));
+      res = await call();
     }
+    if (!res) continue;
     if (res.status === 429) {
       await pause(retryAfter(res.headers.get("retry-after"), now()) ?? DEFAULT_PAUSE);
       note("rate_limit", 429);
@@ -20413,8 +20421,9 @@ async function askFree(o) {
     let body;
     try {
       body = await res.json();
-    } catch {
-      note("invalid", res.status);
+    } catch (e) {
+      if (o.signal?.aborted) throw e;
+      note(timeout.aborted ? "timeout" : "invalid", res.status);
       continue;
     }
     const choice = body.choices?.[0];
@@ -20556,12 +20565,15 @@ var FREE_DEFAULTS = {
     model: "gemini-3.8-flash",
     // Takes all seven views and a JSON Schema.
     images: "views",
-    json: "schema"
+    json: "schema",
+    timeoutMs: 25e3,
+    // Its free tier is often busy for a second or two.
+    retryMs: 1500
   },
   groq: {
     name: "Groq",
     baseUrl: "https://api.groq.com/openai/v1",
-    model: "qwen/qwen3.6-27b",
+    model: "qwen/qwen3.8-27b",
     // Vision models there take a few images per request: the sheet.
     images: "sheet",
     json: "object"
@@ -20572,7 +20584,9 @@ var FREE_DEFAULTS = {
     // Its free router picks a free model that can read images.
     model: "openrouter/free",
     images: "sheet",
-    json: "prompt"
+    json: "prompt",
+    // The free models behind it are slower: 20 s cut answers off as they arrived.
+    timeoutMs: 45e3
   }
 };
 var IDS = Object.keys(FREE_DEFAULTS);
