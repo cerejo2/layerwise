@@ -124,7 +124,7 @@ export default function ToolPage() {
       <AppHeader wide account={!s.shop}>
         <a
           href="#debug"
-          className="hidden min-h-11 items-center rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:text-fg sm:inline-flex"
+          className="hidden min-h-11 items-center rounded-md px-3 text-sm whitespace-nowrap text-fg-muted transition-colors duration-150 hover:text-fg sm:inline-flex"
         >
           {t('tool.howIChoose')}
         </a>

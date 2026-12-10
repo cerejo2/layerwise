@@ -33,24 +33,23 @@ export function AppHeader({
 }) {
   const { t } = useTranslation();
   return (
+    // Below lg the account's links take a second row, so no word breaks in two.
     <header
-      className={`mx-auto flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 ${wide ? 'max-w-[1440px]' : 'max-w-6xl'}`}
+      className={`mx-auto flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4 sm:px-6 lg:flex-nowrap ${wide ? 'max-w-[1440px]' : 'max-w-6xl'}`}
     >
-      <a href={appHref('#')} className="flex min-h-11 items-center gap-2.5 rounded-md">
+      <a href={appHref('#')} className="mr-auto flex min-h-11 items-center gap-2.5 rounded-md">
         <LogoMark className="size-7" />
         <span className="text-base font-medium">{t('app.name')}</span>
       </a>
-      <div className="flex items-center gap-3">
-        {children}
-        {account && <AccountLinks />}
-        <SettingsBar />
-      </div>
+      {children}
+      {account && <AccountLinks />}
+      <SettingsBar />
     </header>
   );
 }
 
 const headerLink =
-  'inline-flex min-h-11 items-center rounded-md px-2 text-sm text-fg-muted transition-colors duration-150 ease-out hover:text-fg';
+  'inline-flex min-h-11 items-center rounded-md px-2 text-sm whitespace-nowrap text-fg-muted transition-colors duration-150 ease-out hover:text-fg';
 
 /** Sign in, or the account's parts and sign out. */
 function AccountLinks() {
@@ -65,7 +64,10 @@ function AccountLinks() {
     );
   }
   return (
-    <nav aria-label={session.account.email ?? undefined} className="flex items-center gap-1">
+    <nav
+      aria-label={session.account.email ?? undefined}
+      className="order-last -ml-2 flex w-full items-center gap-1 lg:order-none lg:ml-0 lg:w-auto"
+    >
       <a href={appHref('#parts')} className={headerLink}>
         {t('account.myParts')}
       </a>
