@@ -19,6 +19,17 @@ describe('repairMesh', () => {
     expect(analyse(mesh).volume).toBeCloseTo(6000, 3);
   });
 
+  it('puts the patches last, so a view can show where it closed a hole', () => {
+    const { mesh, report } = repairMesh(withTris(allTris(clean).slice(2)));
+    const all = allTris(mesh);
+    const patches = all.slice(all.length - report.trianglesAdded);
+    const bottom = Math.min(...all.flatMap((t) => [t[2], t[5], t[8]]));
+    expect(patches.length).toBeGreaterThan(0);
+    for (const t of patches) expect([t[2], t[5], t[8]]).toEqual([bottom, bottom, bottom]);
+    // The analysis keeps the order: the app paints from its positions.
+    expect(Array.from(analyse(mesh).positions)).toEqual(Array.from(mesh.positions));
+  });
+
   it('drops a repeated triangle and a collapsed one', () => {
     const t = allTris(clean);
     const sliver = [0, 0, 0, 0, 0, 0, 5, 5, 5];

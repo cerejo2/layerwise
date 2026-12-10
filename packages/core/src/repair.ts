@@ -30,6 +30,7 @@ export interface RepairReport {
   /** Edges shared by more than two triangles. */
   nonManifoldEdges: number;
   holesFilled: number;
+  /** The patches over those holes: always the mesh's last trianglesAdded triangles. */
   trianglesAdded: number;
   openEdgesAfter: number;
   /** No open and no non-manifold edges left. */

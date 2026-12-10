@@ -28,6 +28,10 @@ import {
 const TOKENS = ['--lw-part', '--lw-accent', '--lw-info', '--lw-dur-hero'] as const;
 type Tokens = Record<(typeof TOKENS)[number], string>;
 
+/** The patches over closed holes: one glow, or a still tint with reduced motion. */
+const PATCH_PULSE_MS = 1200;
+const PATCH_STILL_MS = 2000;
+
 /** How long a chosen force arrow taps the face. */
 const TAP_MS = 1400;
 
@@ -162,6 +166,39 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
     invalidate();
   }, [geometry, byRegion, tokens, cosmetic, hovered, pickMode, invalidate]);
 
+  // Where repair closed holes (WORKFLOW §5.2, "mesh repair"): the patches are the mesh's last
+  // triangles. Once the part has printed in they glow once, seen through the part wherever
+  // they are, and fade. Reduced motion: a still tint for a moment.
+  const added = part.repair.trianglesAdded;
+  const patchGeometry = useMemo(() => {
+    const triangles = positions.length / 9;
+    if (added <= 0 || added > triangles) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute(
+      'position',
+      new THREE.BufferAttribute(positions.slice((triangles - added) * 9), 3),
+    );
+    return g;
+  }, [positions, added]);
+  useEffect(() => () => patchGeometry?.dispose(), [patchGeometry]);
+  const patchGlow = useRef<THREE.MeshBasicMaterial>(null);
+  const patched = useRef<{ start: number; still: boolean } | null>(null);
+  useEffect(() => {
+    if (!patchGeometry) return;
+    patched.current = { start: performance.now() + printDuration, still: printDuration === 0 };
+    invalidate();
+  }, [patchGeometry, printDuration, invalidate]);
+  useFrame(() => {
+    const p = patched.current;
+    const m = patchGlow.current;
+    if (!p || !m) return;
+    const elapsed = performance.now() - p.start;
+    const e = Math.max(0, Math.min(1, elapsed / (p.still ? PATCH_STILL_MS : PATCH_PULSE_MS)));
+    m.opacity = elapsed < 0 || e >= 1 ? 0 : p.still ? 0.5 : Math.sin(Math.PI * e) * 0.75;
+    if (e >= 1) patched.current = null;
+    invalidate();
+  });
+
   // The AI's camera: the same renderer, drawing off-screen.
   useEffect(() => {
     setViewCapture(() => renderViews(gl, positions));
@@ -232,6 +269,20 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
           >
             <meshStandardMaterial vertexColors roughness={0.6} metalness={0.05} ref={plastic} />
           </mesh>
+          {patchGeometry && (
+            <mesh geometry={patchGeometry} renderOrder={10}>
+              <meshBasicMaterial
+                ref={patchGlow}
+                color={tokens['--lw-accent']}
+                transparent
+                opacity={0}
+                depthTest={false}
+                depthWrite={false}
+                side={THREE.DoubleSide}
+                toneMapped={false}
+              />
+            </mesh>
+          )}
           {regions &&
             loads.map((load, i) => (
               <LoadArrow
