@@ -13,6 +13,9 @@ const ConsentPage = lazy(() =>
   import('./account/ConsentPage').then((m) => ({ default: m.ConsentPage })),
 );
 const PartsPage = lazy(() => import('./account/PartsPage').then((m) => ({ default: m.PartsPage })));
+const ClaudePage = lazy(() =>
+  import('./account/ClaudePage').then((m) => ({ default: m.ClaudePage })),
+);
 const PrivacyPage = lazy(() =>
   import('./account/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 );
@@ -72,6 +75,7 @@ export function App() {
   if (finishing) return <PageLoading />;
   if (onConsentPath()) return page(<ConsentPage />);
   if (hash === '#privacy') return page(<PrivacyPage />);
+  if (hash === '#claude') return page(<ClaudePage />);
   if (hash === '#signin')
     return page(<SignInPage returnTo="#ask" failure={failure ?? undefined} />);
   if (hash === '#parts') {
@@ -163,6 +167,10 @@ function Home() {
           {t('footer.privacy')} ·{' '}
           <a href="#privacy" className="underline-offset-4 hover:text-fg hover:underline">
             {t('account.privacyLink')}
+          </a>{' '}
+          ·{' '}
+          <a href="#claude" className="underline-offset-4 hover:text-fg hover:underline">
+            {t('claude.title')}
           </a>
         </p>
         <p className="font-mono">{t('footer.license')}</p>

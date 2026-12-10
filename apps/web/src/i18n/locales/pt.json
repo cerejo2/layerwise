@@ -286,7 +286,8 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "steps": "No Claude, adiciona um conector personalizado com este endereço e entra com esta conta. As peças que fizeres lá aparecem em",
-      "parts": "As minhas peças"
+      "parts": "As minhas peças",
+      "guide": "Como funciona"
     }
   },
   "fixtures": {
@@ -721,5 +722,30 @@
     "changesBody": "Se esta página mudar, a data acima muda com ela, e o histórico é público no repositório do projeto.",
     "contactTitle": "Contacto",
     "contactBody": "Perguntas ou pedidos sobre os teus dados:"
+  },
+  "claude": {
+    "title": "A Layerwise no Claude",
+    "intro": "Pede uma peça ao Claude por palavras. Eu faço-a, descubro a melhor forma de a imprimir e mostro-a na conversa, e a app faz o ficheiro para o teu fatiador. Usa o teu plano do Claude: não há chave para configurar.",
+    "connectTitle": "Liga-a",
+    "connect1": "No Claude, abre as Definições e depois Conectores.",
+    "connect2": "Procura a Layerwise no diretório ou adiciona um conector personalizado com o endereço abaixo.",
+    "connect3": "Entra com o Google ou o GitHub quando o Claude pedir. É grátis, e é esta conta que guarda as peças que fazes.",
+    "askTitle": "Pede uma peça",
+    "askBody": "Diz para que serve a peça e dá as medidas que souberes. O Claude escreve a peça com sólidos simples, confere sete vistas dela e corrige o que não bater certo. Depois diz-lhe o que a peça tem de aguentar, e eu procuro entre cerca de 200 orientações a melhor para o teu objetivo.",
+    "example": {
+      "hook": "Faz-me um gancho para pendurar uma mochila numa porta, com dois furos para parafusos",
+      "bracket": "Um suporte de prateleira com reforço, 80 mm de cada lado. Imprime-o resistente",
+      "box": "Uma caixa de 80 × 50 × 30 mm com uma tampa de correr",
+      "settings": "Que definições devo usar em PETG?"
+    },
+    "cardTitle": "O que vês na conversa",
+    "cardBody": "Um cartão com a peça em 3D na base: arrasta-a para a rodar. Depois da procura mostra as três melhores posições. Escolhe uma e a peça roda para ela, com as minhas razões, o suporte de que precisa, a altura e uma estimativa de filamento, tempo e custo.",
+    "cardAlt": "O cartão na conversa: um gancho para mochila na base, três formas de o imprimir, as razões da melhor e uma estimativa",
+    "appTitle": "Abre-a na app",
+    "appBody": "“Abrir no Layerwise” abre aqui a peça, com a tua conta. Podes mudar o objetivo e o filamento, comparar as posições, cortá-la se for grande demais para a tua base e exportar um 3MF com as definições para o PrusaSlicer, o Bambu Studio ou o OrcaSlicer, ou um STL com uma folha de definições.",
+    "limitsTitle": "O que faz bem",
+    "limitsBody": "Peças funcionais: ganchos, suportes, caixas, tampas, espaçadores, adaptadores, botões. Formas orgânicas, como figuras, estão fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o Claude explica as razões. O tempo e o filamento são intervalos, não um fatiador: confere os números do fatiador antes de imprimir.",
+    "partsTitle": "As tuas peças",
+    "partsBody": "Cada peça feita na conversa fica na tua conta como receita, as formas e medidas de que é feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas peças e desligar o Claude nas definições do conector. O conector nunca vê a tua conversa, só o que o Claude passa às minhas ferramentas."
   }
 }

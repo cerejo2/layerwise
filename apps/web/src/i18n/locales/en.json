@@ -286,7 +286,8 @@
       "copy": "Copy",
       "copied": "Copied",
       "steps": "In Claude, add a custom connector with this address and sign in with this account. The parts you make there show up in",
-      "parts": "My parts"
+      "parts": "My parts",
+      "guide": "How it works"
     }
   },
   "fixtures": {
@@ -721,5 +722,30 @@
     "changesBody": "If this page changes, the date above changes with it, and the history is public in the project's repository.",
     "contactTitle": "Contact",
     "contactBody": "Questions or requests about your data:"
+  },
+  "claude": {
+    "title": "Layerwise in Claude",
+    "intro": "Ask Claude for a part in words. I build it, find the best way to print it and show it in the chat, and the app makes the file for your slicer. It uses your Claude plan: there's no key to set up.",
+    "connectTitle": "Connect it",
+    "connect1": "In Claude, open Settings, then Connectors.",
+    "connect2": "Find Layerwise in the directory, or add a custom connector with the address below.",
+    "connect3": "Sign in with Google or GitHub when Claude asks. It's free, and this account keeps the parts you make.",
+    "askTitle": "Ask for a part",
+    "askBody": "Say what the part is for and give the measures you know. Claude writes the part as simple solids, checks seven views of it and fixes what doesn't match. Then tell it what the part has to withstand, and I search about 200 orientations for your goal.",
+    "example": {
+      "hook": "Make me a hook to hang a backpack on a door, with two screw holes",
+      "bracket": "A shelf bracket with a brace, 80 mm on each side. Print it strong",
+      "box": "A box 80 × 50 × 30 mm with a lid that slides in",
+      "settings": "What settings should I use in PETG?"
+    },
+    "cardTitle": "What you see in the chat",
+    "cardBody": "A card with the part in 3D on the bed: drag it to turn it. After the search it shows the best three ways up. Pick one and the part turns onto it, with my reasons, the support it needs, its height and an estimate of filament, time and cost.",
+    "cardAlt": "The card in the chat: a backpack hook on the bed, three ways to print it, the reasons for the best one and an estimate",
+    "appTitle": "Open it in the app",
+    "appBody": "“Open in Layerwise” opens the part here, signed in. You can change the goal and the filament, compare the poses, cut it if it’s too big for your bed, and export a 3MF with the settings for PrusaSlicer, Bambu Studio or OrcaSlicer, or an STL with a settings sheet.",
+    "limitsTitle": "What it does well",
+    "limitsBody": "Functional parts: hooks, brackets, boxes, lids, spacers, adapters, knobs. Organic shapes such as figures are out of reach of a recipe; for those, open your own file in the app.\n\nThe engine decides how to print and Claude explains its reasons. Time and filament are ranges, not a slicer: check the slicer’s numbers before you print.",
+    "partsTitle": "Your parts",
+    "partsBody": "Each part made in the chat is kept in your account as its recipe, the shapes and measures it’s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink Claude in its connector settings. The connector never sees your chat, only what Claude passes to my tools."
   }
 }

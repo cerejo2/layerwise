@@ -420,6 +420,10 @@ function InClaude() {
         <a href="#parts" className="text-fg underline underline-offset-4">
           {t('ai.inClaude.parts')}
         </a>
+        {' · '}
+        <a href="#claude" className="text-fg underline underline-offset-4">
+          {t('ai.inClaude.guide')}
+        </a>
       </p>
     </section>
   );

@@ -48,7 +48,7 @@ Synced from the server. Each has a title and its annotations:
   > Works best for functional parts; organic shapes such as figures are out of reach of a recipe. Layerwise is open source. Parts you make are kept in your Layerwise account as their recipe; you can delete them at any time.
 
 - **Categories** (1 to 5): pick from the form's list the closest to design, making and productivity.
-- **Documentation URL**: `https://github.com/cerejo2/layerwise/blob/main/packages/mcp/README.md`
+- **Documentation URL**: `https://cerejo2.github.io/layerwise/#claude` (the app's own page, EN and PT: connecting, what to ask, the card, the app, limits, your parts). The technical side is in `packages/mcp/README.md`
 - **Privacy policy URL**: `https://cerejo2.github.io/layerwise/#privacy` (covers what is collected, where it is stored, sharing, retention, deletion and contact)
 - **Support contact**: the contact address on the privacy page
 - **Icon**: `https://cerejo2.github.io/layerwise/icon-512.png` (512 × 512 PNG)
