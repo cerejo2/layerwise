@@ -10,6 +10,6 @@
 // Secrets (Edge Functions → Secrets): GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY; a
 // provider without its key is left out. Optional: GEMINI_MODEL, GROQ_MODEL, OPENROUTER_MODEL,
 // AI_ORDER. Supabase gives the function its own URL and keys.
-import { freeHandlerFromEnv } from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@c3b84e3befa822b61171c1028525bcd99f1ca697/layerwise-ai.mjs';
+import { freeHandlerFromEnv } from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@7f5d2d5dd5a79f20ac4d14100d70c4e6b01c4888/layerwise-ai.mjs';
 
 Deno.serve(freeHandlerFromEnv((name) => Deno.env.get(name)));
