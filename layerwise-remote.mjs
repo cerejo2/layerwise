@@ -19625,7 +19625,8 @@ var en_default = {
       emailClosed: "I can't send sign-in emails to everyone yet. Use Google or GitHub instead.",
       linkOld: "This link is no longer valid.",
       otherBrowser: "Open the link in the same browser where you asked for it.",
-      failed: "Signing in didn't work. Try again."
+      failed: "Signing in didn't work. Try again.",
+      captcha: "I couldn't check that you're a person. Reload the page and try again."
     },
     wait: {
       open: "Waiting for you to open it",
@@ -19866,6 +19867,8 @@ var en_default = {
     whereBody: "The account, the parts, the shops, the jobs and their files are in a Supabase project in the European Union (Paris). The app is a static site on GitHub Pages; GitHub may keep standard server logs, such as IP addresses, for its own security.",
     neverTitle: "What I never do",
     neverBody: "No ads, no tracking, no analytics, and your data is never sold or shared. The app sets no cookies: your session, language and theme live in your browser's storage.",
+    captchaTitle: "Checking that you're a person",
+    captchaBody: "When you ask for the email link or press Send on a shop's link, Cloudflare Turnstile checks that you're a person. Its script loads only then, from Cloudflare, and may look at your browser and connection for that check, under Cloudflare's privacy policy. Supabase only receives its answer.",
     deleteTitle: "Deleting your data",
     deleteBody: "You can delete any part in My parts. To delete the whole account, write to the address below from the email you sign in with, and I'll delete it with everything in it, your shop and its jobs included, within 30 days. You unlink Claude in Claude's connector settings.\n\nA job you sent to a shop: withdraw it on its status page until the shop accepts it, or ask the shop to delete it.",
     aiTitle: "Cloud AI providers in the app",
@@ -20607,7 +20610,8 @@ var pt_default = {
       emailClosed: "Ainda n\xE3o consigo enviar emails de entrada a toda a gente. Entra com o Google ou o GitHub.",
       linkOld: "Este link j\xE1 n\xE3o \xE9 v\xE1lido.",
       otherBrowser: "Abre o link no mesmo browser onde o pediste.",
-      failed: "N\xE3o consegui iniciar a sess\xE3o. Tenta outra vez."
+      failed: "N\xE3o consegui iniciar a sess\xE3o. Tenta outra vez.",
+      captcha: "N\xE3o consegui confirmar que \xE9s uma pessoa. Recarrega a p\xE1gina e tenta outra vez."
     },
     wait: {
       open: "\xC0 espera que o abras",
@@ -20848,6 +20852,8 @@ var pt_default = {
     whereBody: "A conta, as pe\xE7as, as lojas, os trabalhos e os ficheiros deles est\xE3o num projeto Supabase na Uni\xE3o Europeia (Paris). A app \xE9 um site est\xE1tico no GitHub Pages; o GitHub pode guardar registos normais do servidor, como endere\xE7os IP, para a sua pr\xF3pria seguran\xE7a.",
     neverTitle: "O que nunca fa\xE7o",
     neverBody: "Sem an\xFAncios, sem rastreio, sem estat\xEDsticas, e os teus dados nunca s\xE3o vendidos nem partilhados. A app n\xE3o usa cookies: a sess\xE3o, a l\xEDngua e o tema ficam guardados no teu browser.",
+    captchaTitle: "Confirmar que \xE9s uma pessoa",
+    captchaBody: "Quando pedes o link por email ou carregas em Enviar no link de uma loja, o Cloudflare Turnstile confirma que \xE9s uma pessoa. O script dele s\xF3 carrega nesse momento, a partir da Cloudflare, e pode olhar para o teu browser e a tua liga\xE7\xE3o para essa verifica\xE7\xE3o, segundo a pol\xEDtica de privacidade da Cloudflare. O Supabase s\xF3 recebe a resposta.",
     deleteTitle: "Apagar os teus dados",
     deleteBody: "Podes apagar qualquer pe\xE7a em As minhas pe\xE7as. Para apagar a conta toda, escreve para o endere\xE7o abaixo a partir do email com que entras, e apago-a com tudo o que tem, incluindo a tua loja e os trabalhos dela, em 30 dias, no m\xE1ximo. Desligas o Claude nas defini\xE7\xF5es de conectores do Claude.\n\nUm trabalho que enviaste a uma loja: retira-o na p\xE1gina de estado at\xE9 a loja o aceitar, ou pede \xE0 loja que o apague.",
     aiTitle: "Fornecedores de IA na nuvem, na app",
