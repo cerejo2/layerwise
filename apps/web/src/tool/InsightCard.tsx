@@ -5,6 +5,7 @@
 import { FREE_DAILY_LIMIT, type Locale } from '@layerwise/ai';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSession } from '../account/index';
 import { panel } from '../components/ui';
 import { providerConfig, sendsOutside } from '../ai/settings';
 import { AISettingsDialog, ConsentDialog, type DialogHandle } from './AIDialogs';
@@ -42,7 +43,12 @@ export function InsightCard() {
   const locale: Locale = i18n.resolvedLanguage === 'pt' ? 'pt' : 'en';
   const isFree = cfg?.id === 'free';
   // The free AI can't be asked when it isn't switched on yet or the day's analyses are used.
-  const freeOff = isFree && free !== null && !free.available;
+  const session = useSession();
+  const inShop = useTool((st) => st.shop !== null);
+  // A shop's client has no Layerwise account (an anonymous session only sends jobs), and the
+  // free AI's daily count is per account.
+  const freeNoAccount = isFree && inShop && session === null;
+  const freeOff = isFree && ((free !== null && !free.available) || freeNoAccount);
   const freeSpent = isFree && free !== null && free.quota.used >= free.quota.limit;
 
   useEffect(() => {
@@ -93,24 +99,28 @@ export function InsightCard() {
       {cfg && ai.kind === 'idle' && (
         <>
           <p className="text-sm text-fg-muted text-pretty">
-            {freeOff
-              ? t('ai.free.off')
-              : isFree
-                ? t('ai.free.sends')
-                : sendsOutside(cfg.id)
-                  ? t('ai.sendsCloud', { provider: name })
-                  : t('ai.sendsLocal')}
+            {freeNoAccount
+              ? t('ai.free.account')
+              : freeOff
+                ? t('ai.free.off')
+                : isFree
+                  ? t('ai.free.sends')
+                  : sendsOutside(cfg.id)
+                    ? t('ai.sendsCloud', { provider: name })
+                    : t('ai.sendsLocal')}
           </p>
-          <button
-            type="button"
-            onClick={ask}
-            disabled={!hasPart || freeOff || freeSpent}
-            className={primary}
-          >
-            {isFree
-              ? t('ai.free.ask', { limit: free?.quota.limit ?? FREE_DAILY_LIMIT })
-              : t('ai.ask')}
-          </button>
+          {!freeNoAccount && (
+            <button
+              type="button"
+              onClick={ask}
+              disabled={!hasPart || freeOff || freeSpent}
+              className={primary}
+            >
+              {isFree
+                ? t('ai.free.ask', { limit: free?.quota.limit ?? FREE_DAILY_LIMIT })
+                : t('ai.ask')}
+            </button>
+          )}
         </>
       )}
 

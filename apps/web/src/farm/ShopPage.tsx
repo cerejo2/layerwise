@@ -21,7 +21,7 @@ import {
   type ShopSettings,
 } from '@layerwise/farm';
 import { MATERIAL_IDS, type MaterialId } from '@layerwise/materials';
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { auth, appUrl, project } from '../account/index';
 import { AccountShell, primaryButton, secondaryButton } from '../account/SignIn';
@@ -57,6 +57,11 @@ export function ShopPage() {
   const [shop, setShop] = useState<Shop | null | undefined>(undefined);
   const [draft, setDraft] = useState<ShopDraft | null>(null);
   const [error, setError] = useState<FarmError | null>(null);
+  // The page shows once the queue has its first list too, so nothing jumps down when it
+  // arrives. An account with no shop yet has no queue to wait for.
+  const [queueReady, setQueueReady] = useState(false);
+  const queueLoaded = useCallback(() => setQueueReady(true), []);
+  const ready = draft !== null && queueReady;
 
   useEffect(() => {
     let live = true;
@@ -65,6 +70,7 @@ export function ShopPage() {
         if (!live) return;
         setShop(s);
         setDraft(toDraft(s ?? DEFAULT_SHOP));
+        if (!s) setQueueReady(true);
       })
       .catch((err: unknown) => {
         if (live) setError(err instanceof FarmFailure ? err.reason : 'failed');
@@ -89,7 +95,7 @@ export function ShopPage() {
         </p>
       )}
 
-      {!draft && !error && (
+      {!ready && !error && (
         <div role="status" className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <span className="sr-only">{t('shop.loading')}</span>
           <Skeleton className="h-96 w-full rounded-lg" />
@@ -97,15 +103,19 @@ export function ShopPage() {
         </div>
       )}
 
-      {shop && <ShopQueue shop={shop} />}
-
       {shop && (
+        <div hidden={!ready}>
+          <ShopQueue shop={shop} onLoaded={queueLoaded} />
+        </div>
+      )}
+
+      {shop && ready && (
         <h2 className="mt-12 text-xl font-medium" id="shop-settings">
           {t('shop.settings')}
         </h2>
       )}
 
-      {draft && shop !== undefined && (
+      {draft && shop !== undefined && ready && (
         <ShopForm
           shop={shop}
           draft={draft}

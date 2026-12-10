@@ -283,6 +283,7 @@
       "none": "Já usaste as análises de hoje. Há mais às {{time}}, ou usa a tua chave nas definições",
       "sends": "Vou enviar sete imagens da peça e algumas medidas à IA gratuita, através da Layerwise",
       "off": "A IA gratuita ainda não está ligada. Escolhe outra IA nas definições, ou responde tu às perguntas.",
+      "account": "A IA gratuita vem com uma conta Layerwise. Responde tu às perguntas, ou usa a tua chave nas definições.",
       "how": "Não precisas de chave. Envio as vistas ao servidor da Layerwise com a tua sessão, e ele pergunta por ti a um serviço de IA gratuito: primeiro o Gemini, depois o Groq ou o OpenRouter quando um estiver ocupado.",
       "error": {
         "auth": "A tua sessão terminou. Recarrega a página e entra outra vez.",

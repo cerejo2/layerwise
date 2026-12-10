@@ -47,6 +47,12 @@
     background-color: var(--lw-bg);
   }
 
+  /* Room for the scrollbar from the start: where it takes space (Windows), a page that grows
+     taller (a list that loads) would otherwise move sideways when it appears. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-bg text-fg font-sans antialiased;
     min-height: 100dvh;

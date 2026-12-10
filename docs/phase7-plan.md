@@ -1,6 +1,6 @@
 # Phase 7: Farm mode, the plan
 
-Written 2026-12-10, for the owner's OK. Nothing here is built yet.
+Written 2026-12-10, for the owner's OK, and approved the same day. Issues 1–7 are built; the checks run so far are at the end.
 
 ```
 Phase 7: Farm mode
@@ -145,3 +145,20 @@ The package also holds:
 - `layerwise.app/s/<shop>` (it waits for the domain).
 - Live updates through Supabase Realtime (polling is enough for one shop).
 - Linking a client's email so the job follows them to another device.
+
+## Checked so far (2026-12-10)
+
+In a cloud container: headless Chromium, axe-core 4 through Playwright, Lighthouse 12 with its default throttling, a production build pointed at a fake Supabase (one open shop, three jobs). Not the reference laptop.
+
+| Page | axe (WCAG 2.1 A and AA), dark and light | Lighthouse accessibility | Lighthouse performance, desktop / phone |
+|---|---|---|---|
+| `#shop` (queue and settings) | nothing found | 100 | 99 / 92 |
+| `#s=<name>` (the client's tool) | nothing found | 100 | 99 / 63 |
+| `#job=<id>` (the status page) | nothing found | 100 | 100 / 92 |
+| `#privacy` | nothing found | 100 | 100 / 96 |
+
+- The client's tool on a phone scores like the tool itself (64 in Phase 6): the part is in 3D from the start, so three.js loads with it.
+- Best practices lose points to the fake server (its CORS wildcard, a 404 on the free AI, a large test picture), not to the app.
+- Fixed on the way: the whole page moved 7 px sideways when the queue made it tall enough for a scrollbar (CLS 0.87 on desktop, now none; the scrollbar's room is kept from the start, which helps every page on Windows); the settings no longer jump down when the queue arrives; a shop's client with no account was offered the free AI and then told their session had ended, and now reads that it comes with an account.
+- Live, on the real project, with a throwaway shop: a client's send, withdraw (the files deleted), a second send, the shop accepting at a price with a note, printing, opening the job in the tool, done, deleting; then everything removed. The shop's side ran with a session made for the test, not the owner's sign-in.
+

@@ -283,6 +283,7 @@
       "none": "You've used today's analyses. More at {{time}}, or use your own key in the settings",
       "sends": "I'll send seven pictures of the part and a few measurements to the free AI, through Layerwise",
       "off": "The free AI isn't switched on yet. Pick another AI in the settings, or answer the questions yourself.",
+      "account": "The free AI comes with a Layerwise account. Answer the questions yourself, or use your own key in the settings.",
       "how": "No key needed. I send the views to the Layerwise server with your sign-in, and it asks a free AI service for you: Gemini first, then Groq or OpenRouter when one is busy.",
       "error": {
         "auth": "Your session ended. Reload the page and sign in again.",

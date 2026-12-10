@@ -32,7 +32,7 @@ type Filter = 'active' | 'closed' | 'all';
 /** The free plan's Storage (docs/phase7-plan.md, Risks). */
 const STORAGE_BYTES = 1024 ** 3;
 
-export function ShopQueue({ shop }: { shop: Shop }) {
+export function ShopQueue({ shop, onLoaded }: { shop: Shop; onLoaded?: () => void }) {
   const { t, i18n } = useTranslation();
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [pictures, setPictures] = useState<Record<string, string>>({});
@@ -55,7 +55,8 @@ export function ShopQueue({ shop }: { shop: Shop }) {
     } catch (err) {
       setError(err instanceof FarmFailure ? err.reason : 'failed');
     }
-  }, [shop.id]);
+    onLoaded?.();
+  }, [shop.id, onLoaded]);
 
   usePolling(load);
 
@@ -336,7 +337,13 @@ function JobRow({
                 {t('queue.open')}
               </button>
             )}
-            <button type="button" disabled={busy} className={secondaryButton} onClick={remove}>
+            {/* Deleting is apart from the job's moves, and quieter. */}
+            <button
+              type="button"
+              disabled={busy}
+              className="ml-auto inline-flex min-h-11 items-center rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={remove}
+            >
               {t('queue.delete')}
             </button>
           </div>
