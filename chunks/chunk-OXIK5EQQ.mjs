@@ -22970,6 +22970,7 @@ export {
   perpendicularBasis,
   evaluate,
   repairMesh,
+  simplifyByClustering,
   wantsSupportSplit,
   halvesSupport,
   pieceRegions,

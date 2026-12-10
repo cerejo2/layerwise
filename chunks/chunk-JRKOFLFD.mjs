@@ -10,7 +10,7 @@ import {
   SIDES,
   external_exports,
   normalize
-} from "./chunk-W6AEYTMU.mjs";
+} from "./chunk-OXIK5EQQ.mjs";
 
 // ../ai/src/schema.ts
 var WireVec = external_exports.object({ x: external_exports.number(), y: external_exports.number(), z: external_exports.number() });

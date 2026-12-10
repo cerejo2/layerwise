@@ -2,7 +2,7 @@ import { createRequire as __lwRequire } from 'node:module'; const require = (() 
 import {
   VIEW_NAMES,
   viewBasis
-} from "./chunk-W6AEYTMU.mjs";
+} from "./chunk-OXIK5EQQ.mjs";
 
 // ../ai/src/prompt.ts
 var SYSTEM_PROMPT = `You look at a part someone wants to 3D print (FDM) and say what it is and how it will be used. A geometry engine picks the print orientation; you only tell it what the part is for. The user checks and edits everything you say.
