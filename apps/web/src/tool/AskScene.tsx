@@ -6,11 +6,11 @@
  */
 import { loadTargets, snapDirection, SNAP_DEG, type Vec3 } from '@layerwise/core';
 import { OrbitControls } from '@react-three/drei';
-import { useThree, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
-import { useCssVars } from '../lib/cssVars';
+import { durationMs, useCssVars } from '../lib/cssVars';
 import type { PartSummary, RegionsView } from '../engine/client';
 import { renderViews, setViewCapture } from './capture';
 import {
@@ -24,8 +24,11 @@ import {
   type PickMode,
 } from './store';
 
-const TOKENS = ['--lw-part', '--lw-accent', '--lw-info'] as const;
+const TOKENS = ['--lw-part', '--lw-accent', '--lw-info', '--lw-dur-hero'] as const;
 type Tokens = Record<(typeof TOKENS)[number], string>;
+
+/** Bands drawn in the print-in: enough to read as layers at a glance. */
+const PRINT_LAYERS = 36;
 
 /** How much of a highlight colour mixes into the plastic. */
 const MIX = { hover: 0.35, cosmetic: 0.6, cosmeticHover: 0.8 } as const;
@@ -43,6 +46,52 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
   const { positions, diagonal } = part;
   const center = useMemo(() => boxCenter(positions), [positions]);
   const d = Math.max(diagonal, 10);
+  // The part stands centred on the origin: its height runs from -h/2 to h/2 in world Y.
+  const height = useMemo(() => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let i = 2; i < positions.length; i += 3) {
+      lo = Math.min(lo, positions[i]);
+      hi = Math.max(hi, positions[i]);
+    }
+    return hi - lo;
+  }, [positions]);
+  // The print-in (WORKFLOW §5.2): a new part builds up from the bed, one band of layers at a
+  // time, the way the printer will build it. A plane clips the plastic while it rises (the
+  // canvas has localClippingEnabled). Reduced motion: the duration is 0, the part is whole.
+  const plastic = useRef<THREE.MeshStandardMaterial>(null);
+  const printIn = useRef<{ start: number; plane: THREE.Plane; duration: number } | null>(null);
+  const printDuration = durationMs(tokens['--lw-dur-hero']) * 1.2;
+  useEffect(() => {
+    const m = plastic.current;
+    if (!m) return;
+    if (printDuration > 0 && height > 0) {
+      // Keeps what is below the plane (-y + constant >= 0): nothing yet.
+      const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), -height / 2);
+      m.clippingPlanes = [plane];
+      printIn.current = { start: performance.now(), plane, duration: printDuration };
+    } else {
+      m.clippingPlanes = null;
+      printIn.current = null;
+    }
+    m.needsUpdate = true;
+    invalidate();
+  }, [positions, height, printDuration, invalidate]);
+  useFrame(() => {
+    const r = printIn.current;
+    if (!r) return;
+    const e = Math.min(1, (performance.now() - r.start) / r.duration);
+    if (e < 1) {
+      const k = 1 - (1 - e) ** 2; // quick off the bed, settling at the top
+      r.plane.constant =
+        -height / 2 + (height + 0.02) * (Math.ceil(k * PRINT_LAYERS) / PRINT_LAYERS);
+    } else if (plastic.current) {
+      plastic.current.clippingPlanes = null;
+      plastic.current.needsUpdate = true;
+      printIn.current = null;
+    }
+    invalidate();
+  });
 
   const geometry = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -161,7 +210,7 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
             onPointerOut={() => setHovered(null)}
             onClick={onClick}
           >
-            <meshStandardMaterial vertexColors roughness={0.6} metalness={0.05} />
+            <meshStandardMaterial vertexColors roughness={0.6} metalness={0.05} ref={plastic} />
           </mesh>
           {regions &&
             loads.map((load, i) => (

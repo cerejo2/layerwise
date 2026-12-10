@@ -22,8 +22,10 @@ import { PartCard } from '../components/PartCard';
 import { PrintingLayers } from '../components/PrintingLayers';
 import { Chevron, Field, chip, chipOff, chipOn, overlay, panel } from '../components/ui';
 import { BedScene } from '../debug/PartView';
+import { durationMs, useCssVars } from '../lib/cssVars';
 import { takeHandedOver, useFileDrop } from '../lib/fileDrop';
 import { SUMMARY_METRICS, useFormat } from '../lib/format';
+import { useCountUp } from '../lib/useCountUp';
 import { AskScene } from './AskScene';
 import { setRenderer } from './capture';
 import { CompareCard } from './CompareCard';
@@ -237,7 +239,7 @@ function SearchStatus() {
   const regions = useTool((s) => s.regions);
   const linkBroken = useTool((s) => s.linkBroken);
   return (
-    <p role="status" aria-live="polite" className="tabular min-h-5 text-sm text-fg-muted">
+    <div role="status" aria-live="polite" className="tabular min-h-5 text-sm text-fg-muted">
       {partStatus.kind === 'loading' && t('tool.loading')}
       {partStatus.kind === 'ready' && !regions && t('tool.facesLoading')}
       {searchStatus.kind === 'searching' &&
@@ -266,7 +268,7 @@ function SearchStatus() {
           <span className="font-mono text-xs text-fg-muted">{searchStatus.message}</span>
         </span>
       )}
-    </p>
+    </div>
   );
 }
 
@@ -314,6 +316,10 @@ function Viewport() {
             frameloop="demand"
             dpr={[1, 2]}
             camera={{ fov: 35, near: 0.5, far: 5000, position: [120, 90, 160] }}
+            // The print-in clips the part while it builds up (tool/printIn.ts).
+            onCreated={({ gl }) => {
+              gl.localClippingEnabled = true;
+            }}
           >
             <RendererHandle />
             {pieces ? (
@@ -394,6 +400,14 @@ function Viewport() {
             </span>
           </span>
         </div>
+      )}
+
+      {!pieces && showBed && current && baseline && (
+        <SupportSaved
+          key={s.selected}
+          now={current.metrics.supportVolume}
+          before={baseline.metrics.supportVolume}
+        />
       )}
 
       {searching && (
@@ -530,3 +544,31 @@ function Results() {
     </section>
   );
 }
+
+/**
+ * How much support the chosen pose saves against the one the part was opened in, counting up
+ * while the part turns on the bed (the before → after of WORKFLOW §5.2).
+ */
+function SupportSaved({ now, before }: { now: number; before: number }) {
+  const { t, i18n } = useTranslation();
+  const hero = durationMs(useCssVars(HERO)['--lw-dur-hero']) * 1.6;
+  const saved = before > 0 && now < before ? 1 - now / before : 0;
+  // The bed scene waits 350 ms before the turn; the count runs with it.
+  const shown = useCountUp(saved, hero, 350);
+  if (saved < 0.01) return null;
+  const pct = new Intl.NumberFormat(i18n.resolvedLanguage, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  });
+  return (
+    <p className={`${overlay} pointer-events-none absolute bottom-3 left-3 text-sm`}>
+      <span className="sr-only">{pct.format(saved)} </span>
+      <span aria-hidden="true" className="tabular font-medium text-accent">
+        {pct.format(shown)}
+      </span>{' '}
+      <span className="text-fg-muted">{t('results.supportSaved')}</span>
+    </p>
+  );
+}
+
+const HERO = ['--lw-dur-hero'] as const;

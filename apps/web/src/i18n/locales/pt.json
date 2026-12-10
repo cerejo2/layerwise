@@ -98,7 +98,8 @@
     "overhang": "O {{material}} precisa de suporte a partir de {{deg}}° da vertical",
     "bed": "Mesa: {{bed}} mm",
     "noFit": "Não cabe na tua mesa ({{bed}} mm) em nenhuma posição. Estas são as melhores na mesma",
-    "baselineNoFit": "Assim como a carregaste, não cabe na tua mesa"
+    "baselineNoFit": "Assim como a carregaste, não cabe na tua mesa",
+    "supportSaved": "menos suporte do que como a abriste"
   },
   "tool": {
     "title": "Diz-me para que serve a peça",

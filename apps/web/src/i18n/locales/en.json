@@ -98,7 +98,8 @@
     "overhang": "{{material}} needs support past {{deg}}° from vertical",
     "bed": "Bed: {{bed}} mm",
     "noFit": "It doesn't fit your bed ({{bed}} mm) in any position. These are the best ones anyway",
-    "baselineNoFit": "As loaded, it doesn't fit your bed"
+    "baselineNoFit": "As loaded, it doesn't fit your bed",
+    "supportSaved": "less support than as you opened it"
   },
   "tool": {
     "title": "Tell me what the part is for",

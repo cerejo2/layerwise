@@ -13,6 +13,7 @@ const TOKENS = [
   '--lw-support',
   '--lw-dur-slow',
   '--lw-dur-base',
+  '--lw-dur-hero',
 ] as const;
 
 export interface PartViewProps {
@@ -120,10 +121,34 @@ export function BedScene({
       .clone()
       .applyQuaternion(toQ)
       .add(new THREE.Vector3(...placement.translation));
+    // Already on its way there (the effect runs again with the same pose): let it finish.
+    const going = anim.current;
+    if (going && going.toQ.angleTo(toQ) < 1e-3 && going.toC.distanceTo(toC) < 1e-3) return;
     const duration = durationMs(tokens['--lw-dur-slow']) * 1.5;
     const fromC = com.clone().applyQuaternion(g.quaternion).add(g.position);
     const samePose = g.quaternion.angleTo(toQ) < 1e-3 && fromC.distanceTo(toC) < 1e-3;
-    if (placedFor.current !== positions || duration === 0 || samePose) {
+    const isNew = placedFor.current !== positions;
+    const hero = durationMs(tokens['--lw-dur-hero']) * 1.6;
+    if (isNew && hero > 0 && toQ.angleTo(new THREE.Quaternion()) > 1e-3) {
+      // Before → after (WORKFLOW §5.2): from the pose it was opened in, standing on the bed,
+      // to the one the engine chose, after a beat to see where it started.
+      placedFor.current = positions;
+      let minZ = Infinity;
+      for (let i = 2; i < positions.length; i += 3) minZ = Math.min(minZ, positions[i]);
+      const startC = new THREE.Vector3(toC.x, toC.y, com.z - minZ);
+      g.quaternion.identity();
+      g.position.copy(startC).sub(com);
+      const start = performance.now() + 350;
+      anim.current = {
+        fromQ: new THREE.Quaternion(),
+        toQ,
+        fromC: startC,
+        toC,
+        start,
+        duration: hero,
+      };
+      grow.current = { start: start + hero, duration: durationMs(tokens['--lw-dur-base']) * 2 };
+    } else if (isNew || duration === 0 || samePose) {
       // A new part, reduced motion, or nothing to move: no journey, just the pose.
       placedFor.current = positions;
       anim.current = null;
@@ -166,7 +191,7 @@ export function BedScene({
     const a = anim.current;
     const g = group.current;
     if (!a || !g) return;
-    const e = Math.min(1, (performance.now() - a.start) / a.duration);
+    const e = Math.min(1, Math.max(0, (performance.now() - a.start) / a.duration));
     const k = e < 0.5 ? 4 * e * e * e : 1 - (-2 * e + 2) ** 3 / 2; // ease in-out cubic
     g.quaternion.slerpQuaternions(a.fromQ, a.toQ, k);
     const c = new THREE.Vector3().lerpVectors(a.fromC, a.toC, k);
