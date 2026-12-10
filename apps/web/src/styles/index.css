@@ -195,3 +195,12 @@
     opacity: 0.4;
   }
 }
+
+/* Press: a tiny scale down on buttons and the file pickers that look like them
+   (design-system.md → Rules). None with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled):active,
+  label:has(> input[type='file']:not(:disabled)):active {
+    transform: scale(0.98);
+  }
+}
