@@ -19209,7 +19209,8 @@ var en_default = {
       copy: "Copy",
       copied: "Copied",
       steps: "In Claude, add a custom connector with this address and sign in with this account. The parts you make there show up in",
-      parts: "My parts"
+      parts: "My parts",
+      guide: "How it works"
     }
   },
   fixtures: {
@@ -19644,6 +19645,31 @@ var en_default = {
     changesBody: "If this page changes, the date above changes with it, and the history is public in the project's repository.",
     contactTitle: "Contact",
     contactBody: "Questions or requests about your data:"
+  },
+  claude: {
+    title: "Layerwise in Claude",
+    intro: "Ask Claude for a part in words. I build it, find the best way to print it and show it in the chat, and the app makes the file for your slicer. It uses your Claude plan: there's no key to set up.",
+    connectTitle: "Connect it",
+    connect1: "In Claude, open Settings, then Connectors.",
+    connect2: "Find Layerwise in the directory, or add a custom connector with the address below.",
+    connect3: "Sign in with Google or GitHub when Claude asks. It's free, and this account keeps the parts you make.",
+    askTitle: "Ask for a part",
+    askBody: "Say what the part is for and give the measures you know. Claude writes the part as simple solids, checks seven views of it and fixes what doesn't match. Then tell it what the part has to withstand, and I search about 200 orientations for your goal.",
+    example: {
+      hook: "Make me a hook to hang a backpack on a door, with two screw holes",
+      bracket: "A shelf bracket with a brace, 80 mm on each side. Print it strong",
+      box: "A box 80 \xD7 50 \xD7 30 mm with a lid that slides in",
+      settings: "What settings should I use in PETG?"
+    },
+    cardTitle: "What you see in the chat",
+    cardBody: "A card with the part in 3D on the bed: drag it to turn it. After the search it shows the best three ways up. Pick one and the part turns onto it, with my reasons, the support it needs, its height and an estimate of filament, time and cost.",
+    cardAlt: "The card in the chat: a backpack hook on the bed, three ways to print it, the reasons for the best one and an estimate",
+    appTitle: "Open it in the app",
+    appBody: "\u201COpen in Layerwise\u201D opens the part here, signed in. You can change the goal and the filament, compare the poses, cut it if it\u2019s too big for your bed, and export a 3MF with the settings for PrusaSlicer, Bambu Studio or OrcaSlicer, or an STL with a settings sheet.",
+    limitsTitle: "What it does well",
+    limitsBody: "Functional parts: hooks, brackets, boxes, lids, spacers, adapters, knobs. Organic shapes such as figures are out of reach of a recipe; for those, open your own file in the app.\n\nThe engine decides how to print and Claude explains its reasons. Time and filament are ranges, not a slicer: check the slicer\u2019s numbers before you print.",
+    partsTitle: "Your parts",
+    partsBody: "Each part made in the chat is kept in your account as its recipe, the shapes and measures it\u2019s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink Claude in its connector settings. The connector never sees your chat, only what Claude passes to my tools."
   }
 };
 
@@ -19936,7 +19962,8 @@ var pt_default = {
       copy: "Copiar",
       copied: "Copiado",
       steps: "No Claude, adiciona um conector personalizado com este endere\xE7o e entra com esta conta. As pe\xE7as que fizeres l\xE1 aparecem em",
-      parts: "As minhas pe\xE7as"
+      parts: "As minhas pe\xE7as",
+      guide: "Como funciona"
     }
   },
   fixtures: {
@@ -20371,6 +20398,31 @@ var pt_default = {
     changesBody: "Se esta p\xE1gina mudar, a data acima muda com ela, e o hist\xF3rico \xE9 p\xFAblico no reposit\xF3rio do projeto.",
     contactTitle: "Contacto",
     contactBody: "Perguntas ou pedidos sobre os teus dados:"
+  },
+  claude: {
+    title: "A Layerwise no Claude",
+    intro: "Pede uma pe\xE7a ao Claude por palavras. Eu fa\xE7o-a, descubro a melhor forma de a imprimir e mostro-a na conversa, e a app faz o ficheiro para o teu fatiador. Usa o teu plano do Claude: n\xE3o h\xE1 chave para configurar.",
+    connectTitle: "Liga-a",
+    connect1: "No Claude, abre as Defini\xE7\xF5es e depois Conectores.",
+    connect2: "Procura a Layerwise no diret\xF3rio ou adiciona um conector personalizado com o endere\xE7o abaixo.",
+    connect3: "Entra com o Google ou o GitHub quando o Claude pedir. \xC9 gr\xE1tis, e \xE9 esta conta que guarda as pe\xE7as que fazes.",
+    askTitle: "Pede uma pe\xE7a",
+    askBody: "Diz para que serve a pe\xE7a e d\xE1 as medidas que souberes. O Claude escreve a pe\xE7a com s\xF3lidos simples, confere sete vistas dela e corrige o que n\xE3o bater certo. Depois diz-lhe o que a pe\xE7a tem de aguentar, e eu procuro entre cerca de 200 orienta\xE7\xF5es a melhor para o teu objetivo.",
+    example: {
+      hook: "Faz-me um gancho para pendurar uma mochila numa porta, com dois furos para parafusos",
+      bracket: "Um suporte de prateleira com refor\xE7o, 80 mm de cada lado. Imprime-o resistente",
+      box: "Uma caixa de 80 \xD7 50 \xD7 30 mm com uma tampa de correr",
+      settings: "Que defini\xE7\xF5es devo usar em PETG?"
+    },
+    cardTitle: "O que v\xEAs na conversa",
+    cardBody: "Um cart\xE3o com a pe\xE7a em 3D na base: arrasta-a para a rodar. Depois da procura mostra as tr\xEAs melhores posi\xE7\xF5es. Escolhe uma e a pe\xE7a roda para ela, com as minhas raz\xF5es, o suporte de que precisa, a altura e uma estimativa de filamento, tempo e custo.",
+    cardAlt: "O cart\xE3o na conversa: um gancho para mochila na base, tr\xEAs formas de o imprimir, as raz\xF5es da melhor e uma estimativa",
+    appTitle: "Abre-a na app",
+    appBody: "\u201CAbrir no Layerwise\u201D abre aqui a pe\xE7a, com a tua conta. Podes mudar o objetivo e o filamento, comparar as posi\xE7\xF5es, cort\xE1-la se for grande demais para a tua base e exportar um 3MF com as defini\xE7\xF5es para o PrusaSlicer, o Bambu Studio ou o OrcaSlicer, ou um STL com uma folha de defini\xE7\xF5es.",
+    limitsTitle: "O que faz bem",
+    limitsBody: "Pe\xE7as funcionais: ganchos, suportes, caixas, tampas, espa\xE7adores, adaptadores, bot\xF5es. Formas org\xE2nicas, como figuras, est\xE3o fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o Claude explica as raz\xF5es. O tempo e o filamento s\xE3o intervalos, n\xE3o um fatiador: confere os n\xFAmeros do fatiador antes de imprimir.",
+    partsTitle: "As tuas pe\xE7as",
+    partsBody: "Cada pe\xE7a feita na conversa fica na tua conta como receita, as formas e medidas de que \xE9 feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas pe\xE7as e desligar o Claude nas defini\xE7\xF5es do conector. O conector nunca v\xEA a tua conversa, s\xF3 o que o Claude passa \xE0s minhas ferramentas."
   }
 };
 
