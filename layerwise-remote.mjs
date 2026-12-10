@@ -19582,6 +19582,18 @@ var en_default = {
     zipNoteGlue: "One ZIP, one file per piece",
     dowel: "Dowel \xD8{{d}} \xD7 {{l}} mm"
   },
+  share: {
+    title: "Share the difference",
+    intro: "I record 5 seconds of the part turning to its pose, with the support it saves, as a video to post",
+    introStill: "I save a picture of the part in its pose, with the support it saves, to post",
+    record: "Record the clip",
+    saveStill: "Save the picture",
+    recording_one: "Recording, {{count}} second left",
+    recording_other: "Recording, {{count}} seconds left",
+    note: "It plays in the 3D view while I record. Made here, nothing is sent",
+    noteStill: "Made here, nothing is sent",
+    error: "I couldn't record it in this browser"
+  },
   account: {
     signIn: "Sign in",
     myParts: "My parts",
@@ -20359,6 +20371,18 @@ var pt_default = {
     introPiecesGlue_other: "As {{count}} pe\xE7as, cada uma virada como vai imprimir, com as suas defini\xE7\xF5es",
     zipNoteGlue: "Um ZIP, com um ficheiro por pe\xE7a",
     dowel: "Cavilha \xD8{{d}} \xD7 {{l}} mm"
+  },
+  share: {
+    title: "Partilha a diferen\xE7a",
+    intro: "Gravo 5 segundos da pe\xE7a a virar para a pose, com o suporte que poupa, num v\xEDdeo para publicar",
+    introStill: "Guardo uma imagem da pe\xE7a na pose, com o suporte que poupa, para publicar",
+    record: "Gravar o clip",
+    saveStill: "Guardar a imagem",
+    recording_one: "A gravar, falta {{count}} segundo",
+    recording_other: "A gravar, faltam {{count}} segundos",
+    note: "Passa na vista 3D enquanto gravo. Feito aqui, nada \xE9 enviado",
+    noteStill: "Feito aqui, nada \xE9 enviado",
+    error: "N\xE3o consegui gravar neste navegador"
   },
   account: {
     signIn: "Entrar",
