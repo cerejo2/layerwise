@@ -1,16 +1,26 @@
 /**
  * The pieces of a split, apart (WORKFLOW §2.9): each in the part's own frame, moved away from
- * the planes that cut it, with the dowels in the gaps between them. A still drawing: nothing
- * moves but the camera, so there is no reduced-motion version to keep.
+ * the planes that cut it, with the dowels in the gaps between them.
+ *
+ * As it appears (§5.2, "split"), the part stands whole for a moment, the pieces slide apart
+ * along the cuts, and then the dowels grow in the gaps: where it was cut and how it goes back
+ * together. Reduced motion: the pieces apart with their dowels, still.
  */
 import { OrbitControls } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { SplitSummary } from '../engine/client';
-import { useCssVars } from '../lib/cssVars';
+import { durationMs, useCssVars } from '../lib/cssVars';
 
-const TOKENS = ['--lw-part', '--lw-cut'] as const;
+const TOKENS = ['--lw-part', '--lw-cut', '--lw-dur-hero'] as const;
+/** The part stands whole this long before the pieces move. */
+const HOLD_MS = 250;
+/** The dowels grow in a share of the hero duration, once the pieces are apart. */
+const DOWELS_OF_HERO = 0.45;
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
 /** The camera's field of view, degrees (the canvas sets it). */
 const FOV = 35;
 const VIEW_FROM = new THREE.Vector3(1.3, 1.05, 1.75).normalize();
@@ -68,6 +78,38 @@ export function SplitScene({ split }: { split: SplitSummary }) {
   }, [camera, frame, invalidate]);
   useEffect(() => invalidate(), [geometries, invalidate]);
 
+  // The pieces slide apart, then the dowels grow. Nothing moves with reduced motion.
+  const hero = durationMs(tokens['--lw-dur-hero']);
+  const pieces = useRef<(THREE.Mesh | null)[]>([]);
+  const dowels = useRef<THREE.Group>(null);
+  const apart = useRef<{ start: number } | null>(null);
+  useEffect(() => {
+    if (hero <= 0) return;
+    for (const m of pieces.current) m?.position.set(0, 0, 0);
+    for (const d of dowels.current?.children ?? []) d.scale.setScalar(1e-3);
+    apart.current = { start: performance.now() + HOLD_MS };
+    invalidate();
+  }, [split, hero, invalidate]);
+  useFrame(() => {
+    const a = apart.current;
+    if (!a) return;
+    const t = performance.now() - a.start;
+    const slide = easeInOut(Math.min(1, Math.max(0, t / hero)));
+    split.pieces.forEach((p, i) => {
+      pieces.current[i]?.position.set(
+        p.explode[0] * slide,
+        p.explode[1] * slide,
+        p.explode[2] * slide,
+      );
+    });
+    const grow = Math.min(1, Math.max(0, (t - hero) / (hero * DOWELS_OF_HERO)));
+    // Each one grows about its own centre, in its gap.
+    for (const d of dowels.current?.children ?? [])
+      d.scale.setScalar(Math.max(1e-3, easeOut(grow)));
+    if (grow >= 1) apart.current = null;
+    invalidate();
+  });
+
   const d = frame.radius * 2;
   const c = frame.center;
   return (
@@ -79,13 +121,22 @@ export function SplitScene({ split }: { split: SplitSummary }) {
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group position={[-c.x, -c.y, -c.z]}>
           {split.pieces.map((p, i) => (
-            <mesh key={i} geometry={geometries[i]} position={p.explode}>
+            <mesh
+              key={i}
+              ref={(m) => {
+                pieces.current[i] = m;
+              }}
+              geometry={geometries[i]}
+              position={p.explode}
+            >
               <meshStandardMaterial vertexColors roughness={0.6} metalness={0.05} />
             </mesh>
           ))}
-          {split.dowels.map((dw, i) => (
-            <Dowel key={i} {...dw} color={tokens['--lw-cut']} />
-          ))}
+          <group ref={dowels}>
+            {split.dowels.map((dw, i) => (
+              <Dowel key={i} {...dw} color={tokens['--lw-cut']} />
+            ))}
+          </group>
         </group>
       </group>
       <OrbitControls makeDefault target={[0, 0, 0]} />
