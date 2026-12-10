@@ -4,7 +4,14 @@
  * the settings, the cuts and the files. A part comes from a file on disk, or the chat makes it
  * from a recipe (make_part). Nothing leaves the computer except what the chat itself is shown.
  */
-import { GOALS, SIDES, VIEW_NAMES, type Vec3 } from '@layerwise/core';
+import {
+  GOALS,
+  rotationToBed,
+  SIDES,
+  simplifyByClustering,
+  VIEW_NAMES,
+  type Vec3,
+} from '@layerwise/core';
 import { describeGeometry, describeView, summariseGeometry } from '@layerwise/ai';
 import { blocks, MATERIAL_IDS, type Estimate } from '@layerwise/materials';
 import { sheetBytes, writeSheet, CURA_PINNED, type Sheet } from '@layerwise/export';
@@ -17,6 +24,11 @@ import {
   recipeLink,
   type Recipe,
 } from '@layerwise/cut';
+import {
+  registerAppResource,
+  RESOURCE_MIME_TYPE,
+  RESOURCE_URI_META_KEY,
+} from '@modelcontextprotocol/ext-apps/server';
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import {
@@ -35,6 +47,14 @@ import {
   type Split,
   type Written,
 } from './engine';
+import {
+  CARD_MAX_TRIANGLES,
+  CARD_URI,
+  encodeMesh,
+  type CardData,
+  type CardOption,
+} from './card/data';
+import { CARD_HTML } from './card/html';
 import { LANGS, textFor, type Text } from './text';
 import { renderViewsNode } from './views';
 
@@ -260,9 +280,7 @@ function notesLines(tx: Text, plan: PosePlan, answers: Answers): string[] {
 
 function orientationText(tx: Text, o: Orientation): string {
   const L = LABELS[tx.lang];
-  const figures = (m: Orientation['asLoaded']['metrics']) =>
-    `${L.support} ${tx.metric('supportVolume', m.supportVolume)}, ${L.height} ${tx.metric('buildHeight', m.buildHeight)}, ` +
-    `${tx.metric('contactArea', m.contactArea)} ${L.contact}`;
+  const figures = (m: Orientation['asLoaded']['metrics']) => figuresLine(tx, m);
   const lines = [
     `${o.part.name} · ${tx.goal(o.answers.goal)} · ${tx.materialName(o.answers.material)} · ${o.answers.bed.x} × ${o.answers.bed.y} × ${o.answers.bed.z} mm`,
     L.poses(o.poses, Math.round(o.elapsedMs)),
@@ -284,6 +302,30 @@ function orientationText(tx: Text, o: Orientation): string {
   if (!o.fits) lines.push('', L.needsSplit);
   return lines.join('\n');
 }
+
+function figuresLine(tx: Text, m: Orientation['asLoaded']['metrics']): string {
+  const L = LABELS[tx.lang];
+  return (
+    `${L.support} ${tx.metric('supportVolume', m.supportVolume)}, ${L.height} ${tx.metric('buildHeight', m.buildHeight)}, ` +
+    `${tx.metric('contactArea', m.contactArea)} ${L.contact}`
+  );
+}
+
+/** The best three as the card shows them, in the user's language. */
+function cardOptions(tx: Text, o: Orientation): CardOption[] {
+  return o.options.map((opt) => ({
+    option: opt.rank,
+    title: tx.pose(opt.pose),
+    figures: figuresLine(tx, opt.metrics),
+    reasons: opt.reasons.map((r) => tx.reason(r)),
+    estimate: estimateLine(tx, opt.plan.estimate),
+    fits: opt.fits,
+    rotation: rotationToBed(opt.down),
+  }));
+}
+
+/** Ties a tool to the card; the second key is the older spelling some chat apps still read. */
+const CARD_META = { ui: { resourceUri: CARD_URI }, [RESOURCE_URI_META_KEY]: CARD_URI };
 
 function orientationData(o: Orientation) {
   return {
@@ -418,12 +460,20 @@ export function createServer(options: ServerOptions = { mode: 'local' }): McpSer
   const remote = options.mode === 'remote';
   const appUrl = options.appUrl ?? LOCAL_APP_URL;
   const path = remote ? remotePath : localPath;
+  /** The "Open in Layerwise" link of each part made here, for the card after orient. */
+  const links = new Map<string, string>();
+  const keepLink = (id: string, link: string) => {
+    links.delete(id);
+    links.set(id, link);
+    if (links.size > 200) links.delete(links.keys().next().value as string);
+  };
   /** The id the engine knows: a file path, or a made part rebuilt from the user's account. */
   const resolvePart = async (p: string): Promise<string> => {
     if (options.mode === 'local' || p.startsWith(MADE_PREFIX)) return p;
     const recipe = await options.store.get(p);
     if (!recipe)
       throw new Error(`There is no part ${p} in this account: make it again with make_part`);
+    keepLink(p, recipeLink(appUrl, recipe));
     const made = await makePart(recipe);
     if (!made.id) throw new Error(made.built.issues.map((i) => i.message).join(' '));
     return made.id;
@@ -454,6 +504,17 @@ export function createServer(options: ServerOptions = { mode: 'local' }): McpSer
     },
   );
 
+  // The card in the chat: the part in 3D, the best three poses, and "Open in Layerwise".
+  registerAppResource(
+    server,
+    'Layerwise part',
+    CARD_URI,
+    { description: 'The part in 3D with its best poses, shown in the chat' },
+    async () => ({
+      contents: [{ uri: CARD_URI, mimeType: RESOURCE_MIME_TYPE, text: CARD_HTML }],
+    }),
+  );
+
   server.registerTool(
     'make_part',
     {
@@ -468,6 +529,7 @@ export function createServer(options: ServerOptions = { mode: 'local' }): McpSer
         steps: z.array(recipeStep).min(1).describe('The solids, in order; the first adds'),
         lang,
       }),
+      _meta: CARD_META,
       // In the connector the part is saved to the person's account, so it writes; locally it
       // is only kept in memory.
       annotations: remote
@@ -506,6 +568,8 @@ export function createServer(options: ServerOptions = { mode: 'local' }): McpSer
       const b = out.built;
       const size = b.size.map((v) => tx.one(v)).join(' × ');
       const link = recipeLink(appUrl, check.recipe);
+      keepLink(partId, link);
+      const card: CardData = { lang: l, name, size: b.size };
       return {
         content: [
           text(
@@ -529,6 +593,7 @@ export function createServer(options: ServerOptions = { mode: 'local' }): McpSer
           triangles: b.triangles,
           warnings: b.issues.map((i) => i.message),
           ...(remote ? {} : { folder: defaultFolder(out.part) }),
+          card,
         },
       };
     },
@@ -584,11 +649,53 @@ export function createServer(options: ServerOptions = { mode: 'local' }): McpSer
         "Searches about 200 orientations for the user's goal and returns the top 3, each with its support, height, bed contact, reasons and an estimate of filament, time and cost, plus the pose as loaded for comparison.",
       inputSchema: z.object({ path, ...answerFields, lang }),
       annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: CARD_META,
     },
     async (a) => {
       const o = await orientPart(await resolvePart(a.path), answersFrom(a));
       const tx = textFor(a.lang);
-      return { content: [text(orientationText(tx, o))], structuredContent: orientationData(o) };
+      const card: CardData = {
+        lang: a.lang,
+        name: o.part.name,
+        options: cardOptions(tx, o),
+        fits: o.fits,
+      };
+      const link = links.get(a.path);
+      return {
+        content: [text(orientationText(tx, o))],
+        structuredContent: {
+          ...orientationData(o),
+          part_id: a.path,
+          ...(link ? { link } : {}),
+          card,
+        },
+      };
+    },
+  );
+
+  // Only the card calls this (the chat app hides it from the model): the triangles to draw.
+  server.registerTool(
+    'part_mesh',
+    {
+      title: 'The part, for the card',
+      description:
+        "The part's triangles for the card in the chat to draw, simplified past " +
+        `${CARD_MAX_TRIANGLES} triangles. Only the card uses it.`,
+      inputSchema: z.object({ part_id: path }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      _meta: { ui: { resourceUri: CARD_URI, visibility: ['app'] } },
+    },
+    async ({ part_id }) => {
+      const part = await loadPart(await resolvePart(part_id));
+      const { mesh, cell } = simplifyByClustering(
+        { positions: part.analysis.positions },
+        CARD_MAX_TRIANGLES,
+      );
+      const card = encodeMesh(mesh.positions);
+      return {
+        content: [text(`${card.triangles} triangles for the card.`)],
+        structuredContent: { mesh: card, simplified: cell > 0 },
+      };
     },
   );
 

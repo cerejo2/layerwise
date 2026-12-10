@@ -15,7 +15,29 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 
+// The card in the chat (src/card): one HTML file with its script and the app's design tokens
+// inside, so it loads nothing from outside. Both servers carry it as __LW_CARD_HTML__.
+const cardJs = await build({
+  entryPoints: ['src/card/main.ts'],
+  bundle: true,
+  format: 'esm',
+  platform: 'browser',
+  target: 'es2022',
+  minify: true,
+  write: false,
+  legalComments: 'none',
+  logLevel: 'warning',
+});
+const tokens = await readFile('../../apps/web/src/styles/tokens.css', 'utf8');
+const cardHtml = (await readFile('src/card/card.html', 'utf8'))
+  .replace('/*TOKENS*/', () => tokens)
+  .replace('/*CARD*/', () => cardJs.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
+await mkdir('dist', { recursive: true });
+await writeFile('dist/card.html', cardHtml);
+console.log(`dist/card.html, ${(cardHtml.length / 1024).toFixed(0)} KB`);
+
 const shared = {
+  define: { __LW_CARD_HTML__: JSON.stringify(cardHtml) },
   chunkNames: 'chunks/[name]-[hash]',
   outExtension: { '.js': '.mjs' },
   splitting: true,

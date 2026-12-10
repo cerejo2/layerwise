@@ -24,6 +24,7 @@
     "@layerwise/cut": "workspace:*",
     "@layerwise/export": "workspace:*",
     "@layerwise/materials": "workspace:*",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
     "@modelcontextprotocol/server": "^2.5.0",
     "manifold-3d": "^3.5.5",
     "zod": "^4.6.7"

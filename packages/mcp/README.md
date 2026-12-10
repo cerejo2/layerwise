@@ -65,6 +65,8 @@ Then ask, for example: "Orient C:\parts\hook.stl for strength, it holds a bag ha
 | `split` | For a part bigger than the bed: where to cut, the pieces and the dowels |
 | `export` | Writes the 3MF (with PrusaSlicer's and Bambu Studio/OrcaSlicer's per-object settings) or an STL with a settings sheet, next to the part or in a folder you name. A part that doesn't fit the bed comes as one file per piece and one for the dowels. Nothing is overwritten: a second export gets `-2` |
 
+In a chat app that shows MCP Apps (Claude does), `make_part` and `orient` also show a card: the part in 3D on the bed, the best three poses with their reasons and estimate, and "Open in Layerwise". The card's page is `ui://layerwise/part.html` (`src/card`, bundled by `build.mjs` with the app's design tokens) and it gets the triangles from `part_mesh`, a tool the chat app hides from the model.
+
 Every tool takes `lang: "pt"` for the reasons and settings in Portuguese. Two prompts walk the chat through it: `print_this_part` for a file on disk, `make_this_part` for a part described in words.
 
 The link points at `http://localhost:5173/` (the app run with `pnpm dev`) until the app has a public address; set `LAYERWISE_APP_URL` in the server's environment to change it. A part made in the chat has no file next to it, so `export` writes it to `~/Layerwise` unless you name a folder.

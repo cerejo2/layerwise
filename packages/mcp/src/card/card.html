@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layerwise</title>
+    <style>
+      /*TOKENS*/
+      html,
+      body {
+        margin: 0;
+        background: transparent;
+      }
+      body {
+        color: var(--lw-fg);
+        font: 14px/1.45 var(--font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
+      }
+      .card {
+        background: var(--lw-surface);
+        border: 1px solid var(--lw-border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px 10px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .size,
+      .figures,
+      .estimate {
+        color: var(--lw-fg-muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .view {
+        position: relative;
+        height: 260px;
+        background: var(--lw-viewport);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        touch-action: none;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      .status {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        margin: 0;
+        color: var(--lw-fg-muted);
+      }
+      .hint {
+        position: absolute;
+        left: 12px;
+        bottom: 8px;
+        margin: 0;
+        color: var(--lw-fg-subtle);
+        font-size: 12px;
+        pointer-events: none;
+      }
+      .options {
+        display: flex;
+        gap: 6px;
+        padding: 12px 14px 0;
+      }
+      .options button {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        gap: 2px;
+        padding: 7px 9px;
+        text-align: left;
+        font: inherit;
+        color: var(--lw-fg);
+        background: var(--lw-surface-2);
+        border: 1px solid var(--lw-border);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: border-color var(--lw-dur-fast, 0.12s) var(--lw-ease-out, ease-out);
+      }
+      .options button:hover {
+        border-color: var(--lw-border-strong);
+      }
+      .options button[aria-pressed='true'] {
+        border-color: var(--lw-accent);
+        box-shadow: inset 0 0 0 1px var(--lw-accent);
+      }
+      .options .n {
+        font-size: 12px;
+        color: var(--lw-fg-muted);
+      }
+      .options .t {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .detail {
+        padding: 8px 14px 0;
+      }
+      .detail p {
+        margin: 4px 0;
+      }
+      .detail ul {
+        margin: 6px 0;
+        padding-left: 18px;
+      }
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px 14px;
+      }
+      .note {
+        margin: 0;
+        color: var(--lw-fg-muted);
+        font-size: 13px;
+      }
+      .open {
+        flex: none;
+        padding: 8px 14px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--lw-on-accent);
+        background: var(--lw-accent);
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--lw-ring);
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <header>
+        <h1 id="name">Layerwise</h1>
+        <span id="size" class="size"></span>
+      </header>
+      <div class="view">
+        <canvas id="view" role="img" aria-label="Layerwise"></canvas>
+        <p id="status" class="status" hidden></p>
+        <p id="hint" class="hint" hidden></p>
+      </div>
+      <div id="options" class="options" role="group" hidden></div>
+      <section id="detail" class="detail" aria-live="polite" hidden></section>
+      <footer>
+        <p id="note" class="note"></p>
+        <button id="open" class="open" type="button" hidden></button>
+      </footer>
+    </main>
+    <script type="module">
+      /*CARD*/
+    </script>
+  </body>
+</html>

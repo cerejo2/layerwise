@@ -86,12 +86,13 @@ describe('the connector over HTTP', () => {
     expect(info?.icons?.[0]).toMatchObject({ mimeType: 'image/png', sizes: ['512x512'] });
     const listed = (await c.listTools()).tools;
     const tools = listed.map((t) => t.name).sort();
-    expect(tools).toEqual(['make_part', 'orient', 'recommend_settings', 'split']);
+    expect(tools).toEqual(['make_part', 'orient', 'part_mesh', 'recommend_settings', 'split']);
     // make_part saves to the account; the others only read it.
     const readOnly = Object.fromEntries(listed.map((t) => [t.name, t.annotations?.readOnlyHint]));
     expect(readOnly).toEqual({
       make_part: false,
       orient: true,
+      part_mesh: true,
       recommend_settings: true,
       split: true,
     });

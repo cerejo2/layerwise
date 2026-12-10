@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { fixture, writeStlBinary } from '@layerwise/core';
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server';
+import { CARD_URI, decodeMesh, type CardData, type CardMesh } from './card/data';
 import { createServer } from './server';
 
 const dir = mkdtempSync(join(tmpdir(), 'layerwise-mcp-server-'));
@@ -30,13 +32,26 @@ const textOf = (r: unknown): string =>
     .join('\n');
 
 describe('the MCP server', () => {
-  it('lists the six tools and the two prompts', async () => {
+  it('ties make_part and orient to the card, and hides part_mesh from the model', async () => {
+    const listed = (await client.listTools()).tools;
+    const ui = (name: string) =>
+      (listed.find((t) => t.name === name)?._meta as { ui?: Record<string, unknown> })?.ui;
+    expect(ui('make_part')?.resourceUri).toBe(CARD_URI);
+    expect(ui('orient')?.resourceUri).toBe(CARD_URI);
+    expect(ui('part_mesh')?.visibility).toEqual(['app']);
+    expect(ui('export')).toBeUndefined();
+    const page = await client.readResource({ uri: CARD_URI });
+    expect(page.contents[0]).toMatchObject({ uri: CARD_URI, mimeType: RESOURCE_MIME_TYPE });
+  });
+
+  it("lists the six tools, the card's own tool and the two prompts", async () => {
     const tools = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(tools).toEqual([
       'analyse_part',
       'export',
       'make_part',
       'orient',
+      'part_mesh',
       'recommend_settings',
       'split',
     ]);
@@ -150,6 +165,28 @@ describe('the MCP server', () => {
       arguments: { path: data.part_id, goal: 'strength' },
     });
     expect(textOf(o)).toMatch(/Option 1: /);
+
+    // The card gets the poses in words, the turn that puts each on the bed, and the link.
+    const card = (
+      o as {
+        structuredContent: { part_id: string; link: string; card: CardData };
+      }
+    ).structuredContent;
+    expect(card.part_id).toBe(data.part_id);
+    expect(card.link).toBe(data.link);
+    expect(card.card.lang).toBe('en');
+    expect(card.card.options?.length).toBeGreaterThan(0);
+    const best = card.card.options![0];
+    expect(best.option).toBe(1);
+    expect(best.reasons.length).toBeGreaterThan(0);
+    expect(best.rotation).toHaveLength(9);
+    expect(best.estimate).toMatch(/€/);
+
+    const m = await client.callTool({ name: 'part_mesh', arguments: { part_id: data.part_id } });
+    const mesh = (m as { structuredContent: { mesh: CardMesh } }).structuredContent.mesh;
+    expect(mesh.triangles).toBeGreaterThan(10);
+    expect(decodeMesh(mesh).length).toBe(mesh.triangles * 9);
+    expect(mesh.max[2] - mesh.min[2]).toBeCloseTo(60, 1);
 
     const out = join(dir, 'made');
     const e = await client.callTool({
