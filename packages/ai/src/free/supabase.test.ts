@@ -52,6 +52,16 @@ describe('the free AI and Supabase', () => {
       fetch: fakeSupabase({ 'GET /auth/v1/user': () => json({}, 401) }).fetch,
     });
     expect(await refused('tok')).toBeNull();
+
+    const anonymous = supabaseUser({
+      url: URL_,
+      publicKey: 'p',
+      secretKey: 's',
+      fetch: fakeSupabase({
+        'GET /auth/v1/user': () => json({ id: 'client', is_anonymous: true }),
+      }).fetch,
+    });
+    expect(await anonymous('tok')).toBeNull();
   });
 
   it('counts through the functions, with the secret key in apikey only', async () => {

@@ -33,7 +33,10 @@ function claimsOf(token: string): Claims {
   }
 }
 
-/** Asks Supabase Auth who the token is; null when it refuses it. */
+/**
+ * Asks Supabase Auth who the token is; null when it refuses it, and for an anonymous session
+ * (a farm-mode client sending a job): the connector's parts are for accounts.
+ */
 export function supabaseVerify(c: SupabaseConfig): (token: string) => Promise<Caller | null> {
   const f = c.fetch ?? fetch;
   return async (token) => {
@@ -41,8 +44,8 @@ export function supabaseVerify(c: SupabaseConfig): (token: string) => Promise<Ca
       headers: { apikey: c.key, Authorization: `Bearer ${token}` },
     });
     if (!res.ok) return null;
-    const user = (await res.json()) as { id?: string };
-    if (!user.id) return null;
+    const user = (await res.json()) as { id?: string; is_anonymous?: boolean };
+    if (!user.id || user.is_anonymous) return null;
     const claims = claimsOf(token);
     return {
       userId: user.id,

@@ -25,3 +25,8 @@ content_path = "./supabase/templates/sign-in.html"
 [auth.email.template.confirmation]
 subject = "O teu link para entrar · Your sign-in link"
 content_path = "./supabase/templates/sign-in.html"
+
+[functions.farm-clean]
+# Only deletes what is already due (farm mode's 30 days), so it takes calls without a key:
+# pg_cron calls it once a day without one.
+verify_jwt = false

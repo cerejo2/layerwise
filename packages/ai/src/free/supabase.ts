@@ -25,6 +25,10 @@ function adminHeaders(key: string): Record<string, string> {
   };
 }
 
+/**
+ * Who a token belongs to; null when Auth refuses it, and for an anonymous session (a farm-mode
+ * client sending a job): the free AI's daily count is for accounts.
+ */
 export function supabaseUser(c: FreeSupabaseConfig): (token: string) => Promise<string | null> {
   const f = c.fetch ?? fetch;
   return async (token) => {
@@ -32,7 +36,8 @@ export function supabaseUser(c: FreeSupabaseConfig): (token: string) => Promise<
       headers: { apikey: c.publicKey, Authorization: `Bearer ${token}` },
     });
     if (!res.ok) return null;
-    const user = (await res.json()) as { id?: string };
+    const user = (await res.json()) as { id?: string; is_anonymous?: boolean };
+    if (user.is_anonymous) return null;
     return user.id ?? null;
   };
 }

@@ -157,6 +157,10 @@ describe('the Supabase calls', () => {
     });
     const refused = supabaseVerify(cfg(fake(() => new Response(null, { status: 401 }))));
     expect(await refused('t')).toBeNull();
+    const anonymous = supabaseVerify(
+      cfg(fake(() => Response.json({ id: 'client', is_anonymous: true }))),
+    );
+    expect(await anonymous('t')).toBeNull();
   });
 
   it('keeps and reads parts through the caller’s own token', async () => {
