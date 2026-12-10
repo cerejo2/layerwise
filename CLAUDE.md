@@ -11,6 +11,8 @@ apps/web/        Vite + React app (and later the landing page)
                  step (/oauth/consent), My parts (#parts), the privacy page (#privacy)
   src/debug/     the engine's debug view (#debug)
   src/showroom/  the first screen's shelf of sample parts (#try=<part> opens one in the tool)
+  src/farm/      farm mode: #shop (the shop's settings and queue), #s=<shop> (the tool for its
+                 clients, with the quote and Send), #job=<id> (the client's status page); plain fetch
 packages/core/   the engine: pure TypeScript, no DOM
 packages/materials/  the filament table, the printer profile, "choose for me", the settings rules
 packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes, the split check;
@@ -21,8 +23,10 @@ packages/ai/     AI providers (the free AI, Claude, Gemini, Ollama), the answer 
 packages/mcp/    layerwise-mcp: the engine as MCP tools for the user's own chat, in Node;
                  the software view renderer (views.ts) lives here too; http.ts and remote.ts
                  are the connector (the same server over HTTP, signed in through Supabase)
-packages/farm/   farm mode's rules: the shop's quote, the job statuses, the shop settings' checks
-supabase/        the Edge Functions (mcp: the connector; ai: the free AI), the migrations, config.toml
+packages/farm/   farm mode's rules: the shop's quote, the job statuses, the shop settings' checks;
+                 DOM-free, tests first
+supabase/        the Edge Functions (mcp: the connector; ai: the free AI; farm-clean: farm mode's
+                 daily clean-up), the migrations, tests/farm_policies.sql, config.toml
 scripts/         Node scripts: benchmark, slicer-check, ai-live
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
 ```
@@ -73,6 +77,7 @@ CI (`.github/workflows/ci.yml`) runs format:check, lint, typecheck, test and bui
 - **Privacy:** user meshes never leave the browser unless the user picks a cloud AI provider. Even then only the seven rendered views and the geometry summary go, after the consent dialog.
   The free AI (D17) is one of those: its views pass through the `ai` Edge Function, which keeps only each account's count for the day. Its provider keys live in Supabase's secrets, never in the repo or the browser.
   The MCP server reads and writes files on the user's computer only; the chat sees what the tools return (numbers, text, the seven views).
+  Farm mode (D18) is the one exception for files: through a shop's link, after the consent step, the client's file goes gzipped to the private `jobs` bucket, with one picture. Only that shop and the client's browser can read it; `farm-clean` deletes it at the latest 30 days after the job closes. Clients get an anonymous session, which can't use the free AI or keep parts.
 - **Manifold loads on demand.** `@layerwise/cut` imports `manifold-3d` only inside `loadManifold()`, so the WASM reaches the browser only when a part is cut. Where to cut is decided in core, in plain TypeScript.
 - **AI providers load on demand.** `@layerwise/ai`'s index must not import a provider or zod statically: the SDKs only reach the browser when the user picks that provider (`load.ts`).
 - **The free AI is never called from here.** Its tests use fake fetches; a live request spends the shared free quota and needs the owner's keys, which only Supabase has.

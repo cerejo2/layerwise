@@ -5,6 +5,8 @@ import { AccountShell } from './SignIn';
 export const CONTACT = 'sigmaswk@gmail.com';
 const SECTIONS = [
   'files',
+  'shops',
+  'shopOwners',
   'account',
   'connector',
   'where',

@@ -30,8 +30,8 @@ O Layerwise começa por uma pergunta, **para que serve a peça?**, e trabalha a 
 - **Compara lado a lado.** As 3 melhores opções com tempo, gramas, custo, suportes, resistência e acabamento.
 - **Divide peças grandes ou com muito desperdício.** Planos de corte com pinos ou cauda de andorinha, mas só quando dividir poupa mesmo tempo ou plástico.
 - **Funciona com qualquer slicer.** Exporta um 3MF já orientado com definições para o Bambu Studio, o OrcaSlicer e o PrusaSlicer, ou um STL orientado com uma folha de definições para o Cura e os outros.
-- **Modo para serviços de impressão.** Um link de loja onde o cliente carrega a peça e responde às perguntas do objetivo, com orçamento imediato e fila de trabalhos. Os donos das lojas entram numa página com exemplos 3D ao vivo. É o único sítio do Layerwise com contas.
-- **Privado por defeito.** Sem conta e sem uploads. Corre tudo no browser. Os ficheiros não saem do teu computador, a não ser que escolhas uma IA na cloud.
+- **Modo para serviços de impressão.** A loja define uma vez a impressora, os filamentos e os preços, e partilha o seu link. Os clientes abrem lá a peça, respondem às mesmas perguntas, recebem um orçamento em intervalo e enviam o trabalho, sem conta. A loja recebe-o numa fila (aceitar com um preço, imprimir, pronto, levantado) e abre cada trabalho na ferramenta com as respostas do cliente.
+- **Conta num clique, ficheiros privados.** Entras com o Google, o GitHub ou um link por email, sem palavra-passe. Um ficheiro que abres corre no browser e não sai do teu computador, a não ser que escolhas uma IA na cloud ou o envies a uma loja pelo link dela, depois de um passo de consentimento que diz o que vai e por quanto tempo.
 - **Português e inglês.**
 
 ## Como funciona
@@ -81,7 +81,7 @@ Catálogo de animações, página de entrada e limites de performance: [WORKFLOW
 - [ ] Fase 5: exportação
 - [ ] Fase 5b: um servidor MCP local, para o teu próprio chat do Claude usar o motor em qualquer plano, mesmo o gratuito
 - [ ] Fase 6: interface, animações, montra e landing page
-- [ ] Fase 7: modo para serviços de impressão (com a página de entrada em 3D)
+- [ ] Fase 7: modo para serviços de impressão. *Feito: a página da loja (`#shop`) com as definições, o link, a pré-visualização do orçamento e a fila; o link da loja (`#s=<loja>`), onde a ferramenta usa a impressora e os filamentos da loja e dá o orçamento; o envio de um trabalho (o ficheiro comprimido, uma imagem, depois de um passo de consentimento) e a página de estado; uma limpeza diária 30 dias depois de o trabalho fechar. Testado ao vivo com uma loja descartável. A seguir: o teste do dono do link até "pronto", as verificações de acessibilidade e o CAPTCHA antes de um link ser público.*
 - [ ] Fase 8: validação com impressões reais
 - [ ] Fase 9: lançamento da v1.0
 
