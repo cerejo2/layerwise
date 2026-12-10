@@ -24,6 +24,10 @@ export interface FreeSpec {
   /** How the JSON is asked for: a schema, plain JSON mode, or the prompt alone. */
   json: 'schema' | 'object' | 'prompt';
   headers?: Record<string, string>;
+  /** Overrides the call's timeout: some free routers take longer to answer. */
+  timeoutMs?: number;
+  /** After a 503 (the model is overloaded), wait this long and ask once more. */
+  retryMs?: number;
 }
 
 export type FreeInput = RecogniseInput;
@@ -203,25 +207,34 @@ export async function askFree(o: AskFreeOptions): Promise<FreeAnswer> {
       continue;
     }
 
-    const timeout = AbortSignal.timeout(timeoutMs);
-    let res: Response;
-    try {
-      res = await f(`${spec.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${spec.key}`,
-          ...spec.headers,
-        },
-        body: JSON.stringify(requestBody(spec, o.input)),
-        signal: o.signal ? AbortSignal.any([o.signal, timeout]) : timeout,
-      });
-    } catch (e) {
-      if (o.signal?.aborted) throw e;
-      const name = e instanceof Error || e instanceof DOMException ? e.name : '';
-      note(timeout.aborted || name === 'TimeoutError' ? 'timeout' : 'network');
-      continue;
+    let timeout = AbortSignal.timeout(spec.timeoutMs ?? timeoutMs);
+    const call = async (): Promise<Response | null> => {
+      timeout = AbortSignal.timeout(spec.timeoutMs ?? timeoutMs);
+      try {
+        return await f(`${spec.baseUrl.replace(/\/+$/, '')}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            authorization: `Bearer ${spec.key}`,
+            ...spec.headers,
+          },
+          body: JSON.stringify(requestBody(spec, o.input)),
+          signal: o.signal ? AbortSignal.any([o.signal, timeout]) : timeout,
+        });
+      } catch (e) {
+        if (o.signal?.aborted) throw e;
+        const name = e instanceof Error || e instanceof DOMException ? e.name : '';
+        note(timeout.aborted || name === 'TimeoutError' ? 'timeout' : 'network');
+        return null;
+      }
+    };
+    let res = await call();
+    // An overloaded model often answers a moment later.
+    if (res?.status === 503 && spec.retryMs !== undefined) {
+      await new Promise((r) => setTimeout(r, spec.retryMs));
+      res = await call();
     }
+    if (!res) continue;
 
     if (res.status === 429) {
       await pause(retryAfter(res.headers.get('retry-after'), now()) ?? DEFAULT_PAUSE);
@@ -246,8 +259,10 @@ export async function askFree(o: AskFreeOptions): Promise<FreeAnswer> {
     let body: ChatBody;
     try {
       body = (await res.json()) as ChatBody;
-    } catch {
-      note('invalid', res.status);
+    } catch (e) {
+      if (o.signal?.aborted) throw e;
+      // Cut off while the answer was still arriving.
+      note(timeout.aborted ? 'timeout' : 'invalid', res.status);
       continue;
     }
     const choice = body.choices?.[0];

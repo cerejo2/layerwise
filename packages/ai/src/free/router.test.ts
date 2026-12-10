@@ -203,6 +203,23 @@ describe('askFree: the free AI tries each provider in turn', () => {
     expect((await cooldowns.active(NOW)).size).toBe(0);
   });
 
+  it('asks an overloaded model once more before moving on', async () => {
+    const { fetch, seen } = fakeFetch({
+      a: [() => status(503), () => chat(SIMULATED_ANSWERS.hook)],
+      b: [() => status(503), () => chat(SIMULATED_ANSWERS.hook)],
+    });
+    const r = await askFree({
+      specs: [spec('a', { retryMs: 1 }), spec('b')],
+      input,
+      cooldowns: memoryCooldowns(),
+      fetch,
+      now: () => NOW,
+    });
+    expect(r.provider).toBe('a');
+    expect(r.attempts.map((a) => a.outcome)).toEqual(['ok']);
+    expect(seen).toHaveLength(2);
+  });
+
   it('leaves out providers with no key, and sheet providers when there is no sheet', async () => {
     const { fetch, seen } = fakeFetch({ c: [() => chat(SIMULATED_ANSWERS.hook)] });
     const r = await askFree({

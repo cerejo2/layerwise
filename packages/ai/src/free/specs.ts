@@ -17,11 +17,14 @@ export const FREE_DEFAULTS = {
     // Takes all seven views and a JSON Schema.
     images: 'views',
     json: 'schema',
+    timeoutMs: 25_000,
+    // Its free tier is often busy for a second or two.
+    retryMs: 1500,
   },
   groq: {
     name: 'Groq',
     baseUrl: 'https://api.groq.com/openai/v1',
-    model: 'qwen/qwen3.6-27b',
+    model: 'qwen/qwen3.8-27b',
     // Vision models there take a few images per request: the sheet.
     images: 'sheet',
     json: 'object',
@@ -33,6 +36,8 @@ export const FREE_DEFAULTS = {
     model: 'openrouter/free',
     images: 'sheet',
     json: 'prompt',
+    // The free models behind it are slower: 20 s cut answers off as they arrived.
+    timeoutMs: 45_000,
   },
 } as const satisfies Record<string, Omit<FreeSpec, 'id' | 'key'>>;
 
