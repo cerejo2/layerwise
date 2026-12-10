@@ -5,6 +5,8 @@
  */
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AuthFailure } from '../account/auth';
+import { captchaSiteKey, captchaToken } from '../account/captcha';
 import { primaryButton, secondaryButton } from '../account/SignIn';
 import { getEngine } from '../engine/client';
 import { renderShot } from '../tool/capture';
@@ -26,6 +28,7 @@ export function SendJob() {
   const { t, i18n } = useTranslation();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const captchaBox = useRef<HTMLDivElement>(null);
   const s = useTool();
   const order = useOrder();
   const sq = useShopQuote();
@@ -64,7 +67,10 @@ export function SendJob() {
     setFailure(null);
     try {
       setStep('session');
-      await clientSession();
+      const box = captchaBox.current;
+      await clientSession(
+        captchaSiteKey && box ? () => captchaToken(box, i18n.resolvedLanguage ?? 'en') : undefined,
+      );
       setStep('packing');
       const [packed, shot] = await Promise.all([gzip(file), picture()]);
       setStep('sending');
@@ -107,7 +113,7 @@ export function SendJob() {
       dialog.current?.close();
       window.location.assign(`#job=${jobId}`);
     } catch (err) {
-      setFailure(err instanceof FarmFailure ? err.reason : 'failed');
+      setFailure(err instanceof FarmFailure || err instanceof AuthFailure ? err.reason : 'failed');
     } finally {
       setStep('idle');
     }
@@ -210,6 +216,9 @@ export function SendJob() {
               <dd className="mt-1 text-fg-muted text-pretty">{t('client.howDeleteBody')}</dd>
             </div>
           </dl>
+
+          {/* Turnstile draws here only when Cloudflare wants a click (account/captcha.ts). */}
+          {captchaSiteKey && <div ref={captchaBox} className="empty:hidden" />}
 
           <p role="status" className="min-h-5 text-sm text-fg-muted">
             {failure ? (

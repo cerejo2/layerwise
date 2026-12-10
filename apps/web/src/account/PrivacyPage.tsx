@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { captchaSiteKey } from './captcha';
 import { AccountShell } from './SignIn';
 
 /** The privacy policy, in the app's two languages. The contact is the owner's. */
@@ -11,6 +12,7 @@ const SECTIONS = [
   'connector',
   'where',
   'never',
+  'captcha',
   'delete',
   'ai',
   'changes',
@@ -26,7 +28,8 @@ export function PrivacyPage() {
         </h1>
         <p className="mt-2 font-mono text-xs text-fg-subtle">{t('privacy.updated')}</p>
         <p className="mt-6 text-fg-muted text-pretty">{t('privacy.intro')}</p>
-        {SECTIONS.map((s) => (
+        {/* Turnstile is only in builds that have its site key (captcha.ts). */}
+        {SECTIONS.filter((s) => s !== 'captcha' || captchaSiteKey).map((s) => (
           <section key={s} className="mt-8">
             <h2 className="text-lg font-medium text-balance">{t(`privacy.${s}Title`)}</h2>
             {t(`privacy.${s}Body`)

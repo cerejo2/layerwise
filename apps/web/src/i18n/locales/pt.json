@@ -702,7 +702,8 @@
       "emailClosed": "Ainda não consigo enviar emails de entrada a toda a gente. Entra com o Google ou o GitHub.",
       "linkOld": "Este link já não é válido.",
       "otherBrowser": "Abre o link no mesmo browser onde o pediste.",
-      "failed": "Não consegui iniciar a sessão. Tenta outra vez."
+      "failed": "Não consegui iniciar a sessão. Tenta outra vez.",
+      "captcha": "Não consegui confirmar que és uma pessoa. Recarrega a página e tenta outra vez."
     },
     "wait": {
       "open": "À espera que o abras",
@@ -943,6 +944,8 @@
     "whereBody": "A conta, as peças, as lojas, os trabalhos e os ficheiros deles estão num projeto Supabase na União Europeia (Paris). A app é um site estático no GitHub Pages; o GitHub pode guardar registos normais do servidor, como endereços IP, para a sua própria segurança.",
     "neverTitle": "O que nunca faço",
     "neverBody": "Sem anúncios, sem rastreio, sem estatísticas, e os teus dados nunca são vendidos nem partilhados. A app não usa cookies: a sessão, a língua e o tema ficam guardados no teu browser.",
+    "captchaTitle": "Confirmar que és uma pessoa",
+    "captchaBody": "Quando pedes o link por email ou carregas em Enviar no link de uma loja, o Cloudflare Turnstile confirma que és uma pessoa. O script dele só carrega nesse momento, a partir da Cloudflare, e pode olhar para o teu browser e a tua ligação para essa verificação, segundo a política de privacidade da Cloudflare. O Supabase só recebe a resposta.",
     "deleteTitle": "Apagar os teus dados",
     "deleteBody": "Podes apagar qualquer peça em As minhas peças. Para apagar a conta toda, escreve para o endereço abaixo a partir do email com que entras, e apago-a com tudo o que tem, incluindo a tua loja e os trabalhos dela, em 30 dias, no máximo. Desligas o Claude nas definições de conectores do Claude.\n\nUm trabalho que enviaste a uma loja: retira-o na página de estado até a loja o aceitar, ou pede à loja que o apague.",
     "aiTitle": "Fornecedores de IA na nuvem, na app",

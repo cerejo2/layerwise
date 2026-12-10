@@ -3,7 +3,7 @@
  * it never reads as signed in, and the jobs they sent from here (the status page works only in
  * this browser, docs/phase7-plan.md).
  */
-import { createAuth } from '../account/auth';
+import { AuthFailure, createAuth } from '../account/auth';
 import { appUrl, project } from '../account/index';
 
 const PREFIX = 'layerwise.client.';
@@ -18,9 +18,23 @@ export const clientAuth = createAuth({
   },
 });
 
-/** The client's session, started the first time they send. */
-export const clientSession = async () =>
-  (await clientAuth.session()) ?? (await clientAuth.anonymous());
+/**
+ * The client's session, started the first time they send. `captcha` gives Turnstile's token
+ * when the project asks for one (account/captcha.ts); a session already here needs none.
+ */
+export async function clientSession(captcha?: () => Promise<string>) {
+  const current = await clientAuth.session();
+  if (current) return current;
+  let token: string | undefined;
+  if (captcha) {
+    try {
+      token = await captcha();
+    } catch {
+      throw new AuthFailure('captcha');
+    }
+  }
+  return clientAuth.anonymous(token);
+}
 
 export interface SentJob {
   id: string;

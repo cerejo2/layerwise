@@ -40,6 +40,10 @@ jobs:
 
       - name: Build the app for /layerwise/
         run: pnpm --filter @layerwise/web exec vite build --base=/layerwise/
+        env:
+          # Turnstile's public site key, for Supabase's CAPTCHA (apps/web/src/account/captcha.ts).
+          # Empty until the repository variable is set; then turn the CAPTCHA on in Supabase.
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
 
       - name: Build the connector bundle
         run: pnpm --filter layerwise-mcp build

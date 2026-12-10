@@ -27,7 +27,7 @@ Each has a recommendation; the plan below assumes it.
 
 The owner also does two things in the Supabase dashboard:
 - **Now:** turn on anonymous sign-ins (Authentication → Sign In / Providers).
-- **Before a shop link is shared in public:** CAPTCHA (Cloudflare Turnstile), which Supabase strongly recommends for anonymous sign-ins. The app will send the token when a site key is set.
+- **Before a shop link is shared in public:** CAPTCHA (Cloudflare Turnstile), which Supabase strongly recommends for anonymous sign-ins. The app sends the token on the email link and on a client's first send once the site key is set: the repository variable `TURNSTILE_SITE_KEY`, which the Pages build passes as `VITE_TURNSTILE_SITE_KEY`. Cloudflare's script loads only at those moments.
 
 ## The flow
 

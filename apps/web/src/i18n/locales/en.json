@@ -702,7 +702,8 @@
       "emailClosed": "I can't send sign-in emails to everyone yet. Use Google or GitHub instead.",
       "linkOld": "This link is no longer valid.",
       "otherBrowser": "Open the link in the same browser where you asked for it.",
-      "failed": "Signing in didn't work. Try again."
+      "failed": "Signing in didn't work. Try again.",
+      "captcha": "I couldn't check that you're a person. Reload the page and try again."
     },
     "wait": {
       "open": "Waiting for you to open it",
@@ -943,6 +944,8 @@
     "whereBody": "The account, the parts, the shops, the jobs and their files are in a Supabase project in the European Union (Paris). The app is a static site on GitHub Pages; GitHub may keep standard server logs, such as IP addresses, for its own security.",
     "neverTitle": "What I never do",
     "neverBody": "No ads, no tracking, no analytics, and your data is never sold or shared. The app sets no cookies: your session, language and theme live in your browser's storage.",
+    "captchaTitle": "Checking that you're a person",
+    "captchaBody": "When you ask for the email link or press Send on a shop's link, Cloudflare Turnstile checks that you're a person. Its script loads only then, from Cloudflare, and may look at your browser and connection for that check, under Cloudflare's privacy policy. Supabase only receives its answer.",
     "deleteTitle": "Deleting your data",
     "deleteBody": "You can delete any part in My parts. To delete the whole account, write to the address below from the email you sign in with, and I'll delete it with everything in it, your shop and its jobs included, within 30 days. You unlink Claude in Claude's connector settings.\n\nA job you sent to a shop: withdraw it on its status page until the shop accepts it, or ask the shop to delete it.",
     "aiTitle": "Cloud AI providers in the app",

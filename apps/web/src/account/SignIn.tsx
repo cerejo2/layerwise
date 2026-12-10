@@ -1,10 +1,11 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppHeader, SkipLink } from '../components/AppHeader';
 import { Step, Steps } from '../components/Progress';
 import { useSeconds } from '../lib/useSeconds';
 import { Showcase } from '../showroom/Showcase';
 import { AuthFailure, type AuthError, type Provider } from './auth';
+import { captchaSiteKey, captchaToken } from './captcha';
 import { appHref, auth } from './index';
 
 export const primaryButton =
@@ -43,7 +44,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
  * person goes once signed in: a hash of the app, or the consent page's address.
  */
 export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?: AuthError }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState<Provider | 'email' | null>(null);
@@ -51,6 +52,7 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
   const [sentAt, setSentAt] = useState<number | null>(null);
   const waited = useSeconds(sentTo ? sentAt : null);
   const [error, setError] = useState<AuthError | null>(failure ?? null);
+  const captchaBox = useRef<HTMLDivElement>(null);
 
   const go = async (provider: Provider) => {
     setBusy(provider);
@@ -63,7 +65,14 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
     setBusy('email');
     setError(null);
     try {
-      await auth.emailLink(email.trim(), returnTo);
+      let token: string | undefined;
+      const box = captchaBox.current;
+      if (captchaSiteKey && box) {
+        token = await captchaToken(box, i18n.resolvedLanguage ?? 'en').catch(() => {
+          throw new AuthFailure('captcha');
+        });
+      }
+      await auth.emailLink(email.trim(), returnTo, token);
       setSentTo(email.trim());
       setSentAt(Date.now());
     } catch (err) {
@@ -139,6 +148,8 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
           onChange={(e) => setEmail(e.target.value)}
           className={textInput}
         />
+        {/* Turnstile draws here only when Cloudflare wants a click (captcha.ts). */}
+        {captchaSiteKey && <div ref={captchaBox} className="empty:hidden" />}
         <button type="submit" className={primaryButton} disabled={busy !== null}>
           {busy === 'email' ? t('account.sending') : t('account.sendLink')}
         </button>

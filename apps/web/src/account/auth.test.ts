@@ -307,3 +307,31 @@ describe('an anonymous session', () => {
     await expect(auth.anonymous()).rejects.toEqual(new AuthFailure('tooMany'));
   });
 });
+
+describe('the CAPTCHA (Supabase with Turnstile)', () => {
+  it('sends the token with the email link and the anonymous session', async () => {
+    const { fetch, seen } = fakeSupabase({
+      'POST /auth/v1/otp': () => json({}),
+      'POST /auth/v1/signup': () =>
+        json({ ...token(1), user: { id: 'anon-1', is_anonymous: true, user_metadata: {} } }),
+    });
+    const auth = createAuth({ url: URL_, key: KEY, appUrl: APP, fetch, storage: memoryStorage() });
+    await auth.emailLink('ana@example.com', '#ask', 'tok-1');
+    expect(seen[0].body).toMatchObject({ gotrue_meta_security: { captcha_token: 'tok-1' } });
+    await auth.anonymous('tok-2');
+    expect(seen[1].body).toEqual({ gotrue_meta_security: { captcha_token: 'tok-2' } });
+  });
+
+  it('says so when Supabase refuses the check', async () => {
+    const refused = () => json({ error_code: 'captcha_failed', msg: 'captcha protection' }, 400);
+    const { fetch } = fakeSupabase({
+      'POST /auth/v1/otp': refused,
+      'POST /auth/v1/signup': refused,
+    });
+    const auth = createAuth({ url: URL_, key: KEY, appUrl: APP, fetch, storage: memoryStorage() });
+    await expect(auth.emailLink('ana@example.com', '#ask')).rejects.toEqual(
+      new AuthFailure('captcha'),
+    );
+    await expect(auth.anonymous()).rejects.toEqual(new AuthFailure('captcha'));
+  });
+});

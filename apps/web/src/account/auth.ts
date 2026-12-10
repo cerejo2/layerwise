@@ -36,7 +36,18 @@ export interface AuthConfig {
 
 /** What went wrong, as a key the screens turn into words. */
 export type AuthError =
-  'network' | 'tooMany' | 'badEmail' | 'emailClosed' | 'linkOld' | 'otherBrowser' | 'failed';
+  | 'network'
+  | 'tooMany'
+  | 'badEmail'
+  | 'emailClosed'
+  | 'linkOld'
+  | 'otherBrowser'
+  | 'captcha'
+  | 'failed';
+
+/** Supabase's place for a CAPTCHA token in an Auth request; nothing when there is none. */
+const captcha = (token?: string) =>
+  token ? { gotrue_meta_security: { captcha_token: token } } : {};
 
 export class AuthFailure extends Error {
   constructor(readonly reason: AuthError) {
@@ -159,8 +170,11 @@ export function createAuth(c: AuthConfig) {
       return `${c.url}/auth/v1/authorize?${q}`;
     },
 
-    /** Sends the sign-in link. A new email gets an account on its first click. */
-    async emailLink(email: string, returnTo: string): Promise<void> {
+    /**
+     * Sends the sign-in link. A new email gets an account on its first click. `captchaToken`
+     * is Turnstile's, when the project asks for one (captcha.ts).
+     */
+    async emailLink(email: string, returnTo: string, captchaToken?: string): Promise<void> {
       const challenge = await remember(returnTo);
       const r = await call(`/otp?redirect_to=${encodeURIComponent(c.appUrl)}`, {
         method: 'POST',
@@ -169,6 +183,7 @@ export function createAuth(c: AuthConfig) {
           create_user: true,
           code_challenge: challenge,
           code_challenge_method: 's256',
+          ...captcha(captchaToken),
         }),
       });
       if (r.ok) return;
@@ -176,6 +191,7 @@ export function createAuth(c: AuthConfig) {
       // Supabase's built-in mail only reaches the project's own team; anyone else gets this.
       const body = (await r.json().catch(() => ({}))) as { error_code?: string };
       if (body.error_code === 'email_address_not_authorized') throw new AuthFailure('emailClosed');
+      if (body.error_code === 'captcha_failed') throw new AuthFailure('captcha');
       if (r.status === 400 || r.status === 422) throw new AuthFailure('badEmail');
       throw new AuthFailure('failed');
     },
@@ -248,10 +264,15 @@ export function createAuth(c: AuthConfig) {
      * when the client sends a job, so opening a shop's link creates no user.
      */
     async anonymous(captchaToken?: string): Promise<Session> {
-      const body = captchaToken ? { gotrue_meta_security: { captcha_token: captchaToken } } : {};
-      const r = await call('/signup', { method: 'POST', body: JSON.stringify(body) });
+      const r = await call('/signup', {
+        method: 'POST',
+        body: JSON.stringify(captcha(captchaToken)),
+      });
       if (r.status === 429) throw new AuthFailure('tooMany');
-      if (!r.ok) throw new AuthFailure('failed');
+      if (!r.ok) {
+        const body = (await r.json().catch(() => ({}))) as { error_code?: string };
+        throw new AuthFailure(body.error_code === 'captcha_failed' ? 'captcha' : 'failed');
+      }
       const s = fromToken((await r.json()) as TokenResponse);
       save(s);
       return s;
