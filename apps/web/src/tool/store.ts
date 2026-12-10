@@ -161,6 +161,8 @@ export interface ToolState extends Answers {
   selected: number;
   pose: PoseView | null;
   searchStatus: SearchStatus;
+  /** The poses tried so far while searching, 4 numbers each (down x, y, z, support mm³). */
+  searchPoses: number[];
   split: SplitStatus;
   /** The 3D view shows the pieces apart instead of the whole part on the bed. */
   splitView: boolean;
@@ -187,6 +189,7 @@ const initial: ToolState = {
   selected: 0,
   pose: null,
   searchStatus: { kind: 'idle' },
+  searchPoses: [],
   split: { kind: 'idle' },
   splitView: false,
 };
@@ -227,6 +230,7 @@ async function loadPart(source: Source, load: () => Promise<PartSummary>): Promi
     ranking: null,
     pose: null,
     searchStatus: { kind: 'idle' },
+    searchPoses: [],
     ...noSplit(),
   });
   try {
@@ -485,6 +489,43 @@ export async function acceptInsight(): Promise<void> {
 
 // --- Search ------------------------------------------------------------------------------------
 
+/** A search shown for less than this replays its poses, so it can be watched. */
+const SWARM_MIN_MS = 1400;
+
+/**
+ * A small part is searched in a blink, too fast to see the swarm (WORKFLOW §5.2). Then the poses
+ * it really tried are shown at a pace that can be followed, until SWARM_MIN_MS after the start.
+ * Same data, slower: with reduced motion, nothing is held back.
+ */
+function replaySearch(
+  evaluations: readonly { down: Vec3; metrics: { supportVolume: number } }[],
+  started: number,
+  id: number,
+): Promise<void> {
+  const n = evaluations.length;
+  if (
+    n === 0 ||
+    performance.now() - started >= SWARM_MIN_MS ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+    return Promise.resolve();
+  const all = evaluations.flatMap((e) => [...e.down, e.metrics.supportVolume]);
+  return new Promise((resolve) => {
+    const tick = () => {
+      if (id !== ticket) return resolve();
+      const k = Math.min(1, (performance.now() - started) / SWARM_MIN_MS);
+      const shown = Math.max(1, Math.ceil(k * n));
+      set({
+        searchStatus: { kind: 'searching', done: shown, total: n },
+        searchPoses: all.slice(0, shown * 4),
+      });
+      if (k < 1) requestAnimationFrame(tick);
+      else resolve();
+    };
+    tick();
+  });
+}
+
 export async function runSearch(): Promise<void> {
   const s = get();
   if (!s.part) return;
@@ -492,6 +533,7 @@ export async function runSearch(): Promise<void> {
   aiAbort?.abort();
   set({
     searchStatus: { kind: 'searching', done: 0, total: 0 },
+    searchPoses: [],
     pickMode: null,
     hovered: null,
     ...noSplit(),
@@ -499,13 +541,17 @@ export async function runSearch(): Promise<void> {
   const engine = getEngine();
   const material = usedMaterial(s);
   const angle = overhangDegFor(material);
+  const started = performance.now();
   try {
     const search = await engine.search(
       angle,
-      progress((done: number, total: number) => {
+      progress((done: number, total: number, poses?: number[]) => {
         // Progress comes on its own port and can land after the answer: never after it.
         if (id === ticket && get().searchStatus.kind === 'searching')
-          set({ searchStatus: { kind: 'searching', done, total } });
+          set({
+            searchStatus: { kind: 'searching', done, total },
+            searchPoses: poses?.length ? [...get().searchPoses, ...poses] : get().searchPoses,
+          });
       }),
       { loads: s.loads.map((l) => ({ direction: l.direction })), cosmeticRegions: s.cosmetic },
     );
@@ -515,6 +561,8 @@ export async function runSearch(): Promise<void> {
     const best = ranking.options[0]?.index ?? search.baselineIndex;
     const pose = await engine.pose(search.evaluations[best].down, angle);
     if (id !== ticket) return;
+    await replaySearch(search.evaluations, started, id);
+    if (id !== ticket) return;
     set({
       search,
       searchMaterial: material,
@@ -523,6 +571,7 @@ export async function runSearch(): Promise<void> {
       pose,
       step: 'result',
       searchStatus: { kind: 'idle' },
+      searchPoses: [],
     });
     // Too big for the bed in every pose: the split is the answer, so it starts on its own.
     if (!ranking.fits) void runSplit('bed');

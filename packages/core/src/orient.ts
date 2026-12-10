@@ -19,7 +19,8 @@ export interface OrientOptions extends EvaluateOptions {
   sphereSamples?: number;
   /** Second pass with small tilts around the best poses. Default true. */
   refine?: boolean;
-  onProgress?: (done: number, total: number) => void;
+  /** latest: the pose just evaluated, so a view can paint the search as it runs. */
+  onProgress?: (done: number, total: number, latest?: Evaluation) => void;
   /**
    * Bigger meshes are searched on a simplified copy with about this many triangles (the full
    * mesh is kept for everything shown). Default 120 000. Not used with a cosmetic mask.
@@ -77,12 +78,13 @@ export function orient(input: Mesh | Analysis, opts: OrientOptions = {}): Orient
   const evaluations: Evaluation[] = [];
 
   for (const c of candidates) {
-    evaluations.push({
+    const e: Evaluation = {
       down: c.down,
       sources: c.sources,
       metrics: evaluate(scored, c.down, settings, scratch),
-    });
-    opts.onProgress?.(evaluations.length, total);
+    };
+    evaluations.push(e);
+    opts.onProgress?.(evaluations.length, total, e);
   }
 
   if (refine) {
@@ -104,12 +106,13 @@ export function orient(input: Mesh | Analysis, opts: OrientOptions = {}): Orient
     }
     total = candidates.length + fresh.length;
     for (const d of fresh) {
-      evaluations.push({
+      const e: Evaluation = {
         down: d,
         sources: ['refined'],
         metrics: evaluate(scored, d, settings, scratch),
-      });
-      opts.onProgress?.(evaluations.length, total);
+      };
+      evaluations.push(e);
+      opts.onProgress?.(evaluations.length, total, e);
     }
   }
 

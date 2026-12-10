@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describePose } from './explain';
 import { angleDeg } from './math';
+import type { Vec3 } from './math';
 import { orient, rank, ratePoses, sameOutcome, scoreAll } from './orient';
 import { box, extrudeProfile, HOOK_PROFILE, T_PROFILE } from './samples';
 
@@ -14,6 +15,20 @@ describe('orient + rank', () => {
     expect(base.down).toEqual([0, 0, -1]);
     expect(base.sources).toContain('original');
     expect(tbar.evaluations.length).toBeGreaterThan(150);
+  });
+
+  it('reports each pose as it is evaluated, in order, for the live view', () => {
+    const seen: [number, number][] = [];
+    const downs: Vec3[] = [];
+    const r = orient(box(30, 20, 10), {
+      sphereSamples: 24,
+      onProgress: (done, total, latest) => {
+        seen.push([done, total]);
+        if (latest) downs.push(latest.down);
+      },
+    });
+    expect(downs).toEqual(r.evaluations.map((e) => e.down));
+    expect(seen.at(-1)).toEqual([r.evaluations.length, r.evaluations.length]);
   });
 
   it('least material: the T-bar ends up needing no support', () => {

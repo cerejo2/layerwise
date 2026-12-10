@@ -492,7 +492,8 @@ const api = {
 
   search(
     overhangAngleDeg: number,
-    onProgress?: (done: number, total: number) => unknown,
+    /** poses: the ones evaluated since the last call, 4 numbers each (down x, y, z, support mm³). */
+    onProgress?: (done: number, total: number, poses: number[]) => unknown,
     options: SearchOptions = {},
   ): SearchSummary {
     const { analysis } = currentPart();
@@ -502,16 +503,19 @@ const api = {
         ? maskFromRegions(currentRegions(), options.cosmeticRegions)
         : undefined;
     let last = 0;
+    let poses: number[] = [];
     result = orient(analysis, {
       overhangAngleDeg,
       loads,
       cosmeticMask,
       onProgress: onProgress
-        ? (done, total) => {
+        ? (done, total, latest) => {
+            if (latest) poses.push(...latest.down, latest.metrics.supportVolume);
             const now = Date.now();
             if (now - last >= PROGRESS_EVERY_MS || done === total) {
               last = now;
-              void onProgress(done, total);
+              void onProgress(done, total, poses);
+              poses = [];
             }
           }
         : undefined,

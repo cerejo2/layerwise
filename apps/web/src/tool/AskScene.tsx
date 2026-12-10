@@ -13,6 +13,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { durationMs, useCssVars } from '../lib/cssVars';
 import type { PartSummary, RegionsView } from '../engine/client';
 import { renderViews, setViewCapture } from './capture';
+import { SearchSwarm } from './SearchSwarm';
 import {
   addLoadAt,
   selectLoad,
@@ -45,6 +46,8 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
   const cosmetic = useTool((s) => s.cosmetic);
   const loads = useTool((s) => s.loads);
   const selectedLoad = useTool((s) => s.selectedLoad);
+  const searching = useTool((s) => s.searchStatus.kind === 'searching');
+  const searchPoses = useTool((s) => s.searchPoses);
 
   const { positions, diagonal } = part;
   const center = useMemo(() => boxCenter(positions), [positions]);
@@ -205,7 +208,21 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
       <directionalLight position={[d, d * 2, d * 1.5]} intensity={2.2} />
       <directionalLight position={[-d * 1.5, d, -d]} intensity={0.6} />
       <group rotation={[-Math.PI / 2, 0, 0]}>
-        <group ref={partGroup} position={[-center[0], -center[1], -center[2]]}>
+        {searching && (
+          <SearchSwarm
+            poses={searchPoses}
+            geometry={geometry}
+            center={center}
+            radius={d * 0.6}
+            motion={printDuration > 0}
+          />
+        )}
+        {/* While the copies turn through the poses, they stand in for the part. */}
+        <group
+          ref={partGroup}
+          position={[-center[0], -center[1], -center[2]]}
+          visible={!(searching && printDuration > 0 && searchPoses.length > 0)}
+        >
           <mesh
             geometry={geometry}
             raycast={acceleratedRaycast}
