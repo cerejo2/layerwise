@@ -23,6 +23,7 @@ import { PrintingLayers } from '../components/PrintingLayers';
 import { Chevron, Field, chip, chipOff, chipOn, overlay, panel } from '../components/ui';
 import { BedScene } from '../debug/PartView';
 import { durationMs, useCssVars } from '../lib/cssVars';
+import { PRINT_IN_OF_HERO, TURN_OF_HERO } from '../lib/motion';
 import { takeHandedOver, useFileDrop } from '../lib/fileDrop';
 import { SUMMARY_METRICS, useFormat } from '../lib/format';
 import { useCountUp } from '../lib/useCountUp';
@@ -41,7 +42,6 @@ import {
   loadFile,
   loadFixture,
   openRecipeLink,
-  PRINT_IN_OF_HERO,
   runSearch,
   selectOption,
   trySample,
@@ -568,7 +568,7 @@ function Results() {
  */
 function SupportSaved({ now, before }: { now: number; before: number }) {
   const { t, i18n } = useTranslation();
-  const hero = durationMs(useCssVars(HERO)['--lw-dur-hero']) * 1.6;
+  const hero = durationMs(useCssVars(HERO)['--lw-dur-hero']) * TURN_OF_HERO;
   const saved = before > 0 && now < before ? 1 - now / before : 0;
   // The bed scene waits 350 ms before the turn; the count runs with it.
   const shown = useCountUp(saved, hero, 350);

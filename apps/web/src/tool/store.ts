@@ -248,9 +248,6 @@ async function loadPart(source: Source, load: () => Promise<PartSummary>): Promi
 export const loadFixture = (id: FixtureId) =>
   loadPart({ kind: 'fixture', id }, () => getEngine().loadFixture(id));
 
-/** The print-in (AskScene) lasts this many times the hero duration. */
-export const PRINT_IN_OF_HERO = 1.2;
-
 /**
  * A sample from the Showroom's shelf (WORKFLOW §5.3): opened, then searched with no answers
  * once it has printed in (`waitMs`), as the shelf promised. Opening another part, searching or

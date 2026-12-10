@@ -11,12 +11,12 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { durationMs, useCssVars } from '../lib/cssVars';
+import { PRINT_IN_OF_HERO } from '../lib/motion';
 import type { PartSummary, RegionsView } from '../engine/client';
 import { renderViews, setViewCapture } from './capture';
 import { SearchSwarm } from './SearchSwarm';
 import {
   addLoadAt,
-  PRINT_IN_OF_HERO,
   selectLoad,
   setHovered,
   setLoadDirection,

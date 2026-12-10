@@ -5,23 +5,11 @@
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { Skeleton } from '../components/Progress';
-import type { ShelfEntry, ShelfId } from './shelf';
-import saved from './shelf.json';
+import { SHELF, shelfCaption } from './caption';
+import type { ShelfId } from './shelf';
 
 const ShelfScene = lazy(() => import('./ShelfScene'));
-const SHELF = saved as unknown as ShelfEntry[];
-
-/** One line per part: the pose and what it gains, in the engine's numbers. */
-function caption(e: ShelfEntry, t: TFunction, number: (x: number) => string): string {
-  if (e.pose === 'same') return t('showroom.alreadyRight');
-  const pose = t(`pose.${e.pose}`);
-  if (e.supportBefore > 0 && e.supportAfter === 0)
-    return t('showroom.supportGone', { pose, cm3: number(e.supportBefore / 1000) });
-  const [first] = e.reasons;
-  return t('showroom.because', { pose, reason: t(`reasons.${first.code}`, first.params ?? {}) });
-}
 
 export function Shelf() {
   const { t, i18n } = useTranslation();
@@ -30,8 +18,6 @@ export function Shelf() {
   const [active, setActive] = useState<ShelfId | null>(null);
   const [play, setPlay] = useState(false);
   const [ready, setReady] = useState(false);
-  const number = (x: number) =>
-    new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(x);
 
   // The parts turn once most of the shelf is in view.
   useEffect(() => {
@@ -79,7 +65,7 @@ export function Shelf() {
                 <span className="block px-1 pt-3 pb-1">
                   <span className="block text-sm font-medium">{t(`fixtures.${e.id}`)}</span>
                   <span className="mt-1 block text-sm text-fg-muted text-pretty">
-                    {caption(e, t, number)}
+                    {shelfCaption(e, t, i18n.language)}
                   </span>
                 </span>
               </a>

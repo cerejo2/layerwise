@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { durationMs, useCssVars } from '../lib/cssVars';
+import { TURN_OF_HERO } from '../lib/motion';
 
 const TOKENS = [
   '--lw-part',
@@ -160,7 +161,7 @@ export function BedScene({
     const fromC = com.clone().applyQuaternion(g.quaternion).add(g.position);
     const samePose = g.quaternion.angleTo(toQ) < 1e-3 && fromC.distanceTo(toC) < 1e-3;
     const isNew = placedFor.current !== positions;
-    const hero = durationMs(tokens['--lw-dur-hero']) * 1.6;
+    const hero = durationMs(tokens['--lw-dur-hero']) * TURN_OF_HERO;
     if (isNew && hero > 0 && toQ.angleTo(new THREE.Quaternion()) > 1e-3) {
       // Before → after (WORKFLOW §5.2): from the pose it was opened in, standing on the bed,
       // to the one the engine chose, after a beat to see where it started.

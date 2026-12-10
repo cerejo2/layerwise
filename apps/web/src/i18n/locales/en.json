@@ -19,7 +19,8 @@
     "hint": "Each one turns to the pose I'd pick for it. Open one and I'll run the whole search on it.",
     "supportGone": "{{pose}} · no support, where it needed {{cm3}} cm³",
     "because": "{{pose}} · {{reason}}",
-    "alreadyRight": "Already the best way up, so I leave it as it is"
+    "alreadyRight": "Already the best way up, so I leave it as it is",
+    "showcaseLabel": "Three of my sample parts, each turning to the pose I'd pick for it"
   },
   "goals": {
     "strength": "Strength",

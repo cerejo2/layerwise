@@ -1,9 +1,9 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppHeader, SkipLink } from '../components/AppHeader';
-import { panel } from '../components/ui';
 import { Step, Steps } from '../components/Progress';
 import { useSeconds } from '../lib/useSeconds';
+import { Showcase } from '../showroom/Showcase';
 import { AuthFailure, type AuthError, type Provider } from './auth';
 import { appHref, auth } from './index';
 
@@ -158,35 +158,42 @@ export function SignInPage({ returnTo, failure }: { returnTo: string; failure?: 
   const { t } = useTranslation();
   return (
     <AccountShell>
-      <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
-        <div>
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
+        {/* On a phone the scene is a short banner above the form; on a wide screen, beside it. */}
+        <div className="lg:order-2">
+          <Showcase />
+        </div>
+        <div className="lg:order-1">
           <h1 className="text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">
             {t('account.title')}
           </h1>
           <p className="mt-3 mb-8 max-w-md text-fg-muted text-pretty">{t('account.intro')}</p>
           <SignInPanel returnTo={returnTo} failure={failure} />
-        </div>
-        <section aria-labelledby="keeps-title" className={`${panel} p-6`}>
-          <h2 id="keeps-title" className="text-sm font-medium text-fg-muted">
-            {t('account.keepsTitle')}
-          </h2>
-          <ul className="mt-4 flex flex-col gap-4 text-sm">
-            <li>
-              <p className="font-medium">{t('account.keepsParts')}</p>
-              <p className="mt-1 text-fg-muted text-pretty">{t('account.keepsPartsNote')}</p>
-            </li>
-            <li>
-              <p className="font-medium">{t('account.keepsNot')}</p>
-              <p className="mt-1 text-fg-muted text-pretty">{t('account.keepsNotNote')}</p>
-            </li>
-          </ul>
-          <a
-            href={appHref('#privacy')}
-            className="mt-6 inline-block text-sm text-fg-muted underline underline-offset-4 hover:text-fg"
+          <section
+            aria-labelledby="keeps-title"
+            className="mt-10 max-w-md border-t border-border pt-6"
           >
-            {t('account.privacyLink')}
-          </a>
-        </section>
+            <h2 id="keeps-title" className="text-sm font-medium text-fg-muted">
+              {t('account.keepsTitle')}
+            </h2>
+            <ul className="mt-4 flex flex-col gap-4 text-sm">
+              <li>
+                <p className="font-medium">{t('account.keepsParts')}</p>
+                <p className="mt-1 text-fg-muted text-pretty">{t('account.keepsPartsNote')}</p>
+              </li>
+              <li>
+                <p className="font-medium">{t('account.keepsNot')}</p>
+                <p className="mt-1 text-fg-muted text-pretty">{t('account.keepsNotNote')}</p>
+              </li>
+            </ul>
+            <a
+              href={appHref('#privacy')}
+              className="mt-6 inline-block text-sm text-fg-muted underline underline-offset-4 hover:text-fg"
+            >
+              {t('account.privacyLink')}
+            </a>
+          </section>
+        </div>
       </div>
     </AccountShell>
   );

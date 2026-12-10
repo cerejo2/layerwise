@@ -19,7 +19,8 @@
     "hint": "Cada uma vira-se para a posição que eu escolheria. Abre uma e eu faço a pesquisa toda nela.",
     "supportGone": "{{pose}} · sem suporte, onde precisava de {{cm3}} cm³",
     "because": "{{pose}} · {{reason}}",
-    "alreadyRight": "Já está na melhor posição, por isso deixo-a como está"
+    "alreadyRight": "Já está na melhor posição, por isso deixo-a como está",
+    "showcaseLabel": "Três das minhas peças de exemplo, cada uma a virar para a posição que eu escolheria"
   },
   "goals": {
     "strength": "Resistência",
