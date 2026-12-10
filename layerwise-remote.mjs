@@ -18942,7 +18942,8 @@ var en_default = {
     hint: "Each one turns to the pose I'd pick for it. Open one and I'll run the whole search on it.",
     supportGone: "{{pose}} \xB7 no support, where it needed {{cm3}} cm\xB3",
     because: "{{pose}} \xB7 {{reason}}",
-    alreadyRight: "Already the best way up, so I leave it as it is"
+    alreadyRight: "Already the best way up, so I leave it as it is",
+    showcaseLabel: "Three of my sample parts, each turning to the pose I'd pick for it"
   },
   goals: {
     strength: "Strength",
@@ -19716,7 +19717,8 @@ var pt_default = {
     hint: "Cada uma vira-se para a posi\xE7\xE3o que eu escolheria. Abre uma e eu fa\xE7o a pesquisa toda nela.",
     supportGone: "{{pose}} \xB7 sem suporte, onde precisava de {{cm3}} cm\xB3",
     because: "{{pose}} \xB7 {{reason}}",
-    alreadyRight: "J\xE1 est\xE1 na melhor posi\xE7\xE3o, por isso deixo-a como est\xE1"
+    alreadyRight: "J\xE1 est\xE1 na melhor posi\xE7\xE3o, por isso deixo-a como est\xE1",
+    showcaseLabel: "Tr\xEAs das minhas pe\xE7as de exemplo, cada uma a virar para a posi\xE7\xE3o que eu escolheria"
   },
   goals: {
     strength: "Resist\xEAncia",
