@@ -41,13 +41,23 @@ import {
   loadFile,
   loadFixture,
   openRecipeLink,
+  PRINT_IN_OF_HERO,
   runSearch,
   selectOption,
+  trySample,
   useTool,
 } from './store';
 import { Bar } from '../components/Progress';
 
 const FIRST_PART: FixtureId = 'shelfBracket';
+
+const isFixtureId = (id: string): id is FixtureId =>
+  (FIXTURE_IDS as readonly string[]).includes(id);
+
+/** How long the part takes to print in on the screen: the search waits for it. */
+const printInMs = () =>
+  durationMs(getComputedStyle(document.documentElement).getPropertyValue('--lw-dur-hero')) *
+  PRINT_IN_OF_HERO;
 
 const primary =
   'inline-flex min-h-11 w-full items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50';
@@ -58,12 +68,19 @@ export default function ToolPage() {
   const { t } = useTranslation();
   const s = useTool();
 
-  // A part Claude made in the chat comes in the link; otherwise, on a first visit, a sample
-  // part, so there is something to answer about.
+  // A part Claude made in the chat comes in the link, and so does a sample from the shelf;
+  // otherwise, on a first visit, a sample part, so there is something to answer about.
   // A second link opened in the same tab only changes the hash, so that is watched too.
   useEffect(() => {
     const fromLink = (): boolean => {
       const { hash } = window.location;
+      if (hash.startsWith('#try=')) {
+        const id = hash.slice('#try='.length);
+        window.history.replaceState(null, '', '#ask');
+        if (isFixtureId(id)) void trySample(id, printInMs());
+        else if (useTool.getState().partStatus.kind === 'empty') void loadFixture(FIRST_PART);
+        return true;
+      }
       if (!hash.startsWith('#make=')) return false;
       window.history.replaceState(null, '', '#ask');
       openRecipeLink(hash, () => {

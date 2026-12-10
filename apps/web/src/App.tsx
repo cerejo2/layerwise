@@ -1,4 +1,4 @@
-import { GOALS, MESH_FILE_ACCEPT } from '@layerwise/core';
+import { MESH_FILE_ACCEPT } from '@layerwise/core';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthFailure, type AuthError } from './account/auth';
@@ -6,6 +6,7 @@ import { accountsOn, auth, useSession } from './account/index';
 import { AppHeader, SkipLink } from './components/AppHeader';
 import { handOver, useFileDrop } from './lib/fileDrop';
 import { PrintingLayers } from './components/PrintingLayers';
+import { Shelf } from './showroom/Shelf';
 
 // three.js, the engine worker and the AI providers only load when a 3D screen is opened.
 const DebugPage = lazy(() => import('./debug/DebugPage'));
@@ -83,9 +84,10 @@ export function App() {
   if (hash === '#parts') {
     return page(accountsOn && !session ? <SignInPage returnTo="#parts" /> : <PartsPage />);
   }
-  // "#make=…" is a part Claude made in the chat; the tool opens it and moves to "#ask".
-  // The tool asks for an account (D11); the sign-in brings the person back to the same part.
-  if (hash === '#ask' || hash.startsWith('#make=')) {
+  // "#make=…" is a part Claude made in the chat, "#try=…" a sample from the shelf; the tool opens
+  // it and moves to "#ask". The tool asks for an account (D11); the sign-in brings the person
+  // back to the same part.
+  if (hash === '#ask' || hash.startsWith('#make=') || hash.startsWith('#try=')) {
     return page(accountsOn && !session ? <SignInPage returnTo={hash} /> : <ToolPage />);
   }
   if (hash === '#debug') return page(<DebugPage />);
@@ -102,8 +104,8 @@ function PageLoading() {
 }
 
 /**
- * The landing shell. The questions screen (#ask) is live; Showroom, Compare and Export come in
- * later phases, and the designed landing page after them.
+ * The first screen: where to drop a part, and the Showroom's shelf of sample parts (§5.3).
+ * The designed landing page comes after the 1b prints.
  */
 function Home() {
   const { t } = useTranslation();
@@ -167,18 +169,7 @@ function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="goals-title" className="mt-10">
-          <h2 id="goals-title" className="text-sm font-medium text-fg-muted">
-            {t('home.goalsLabel')}
-          </h2>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {GOALS.map((goal) => (
-              <li key={goal} className="rounded-md border border-border px-3 py-2 text-sm">
-                {t(`goals.${goal}`)}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Shelf />
       </main>
 
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-5 text-xs text-fg-muted sm:px-6">

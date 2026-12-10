@@ -10,6 +10,7 @@ apps/web/        Vite + React app (and later the landing page)
   src/account/   the one-click account (Supabase Auth, plain fetch), the connector's consent
                  step (/oauth/consent), My parts (#parts), the privacy page (#privacy)
   src/debug/     the engine's debug view (#debug)
+  src/showroom/  the first screen's shelf of sample parts (#try=<part> opens one in the tool)
 packages/core/   the engine: pure TypeScript, no DOM
 packages/materials/  the filament table, the printer profile, "choose for me", the settings rules
 packages/cut/    cutting a part along core's planes with Manifold (WASM, loaded on demand), dowel holes, the split check;
@@ -42,6 +43,8 @@ pnpm bench          # simulated benchmark + 1b check + split check + export chec
                     # docs/export-check.md
                     # (--stl <dir> also writes the 20 test parts and the split pieces as STL;
                     #  --3mf <dir> writes every exported 3MF and a manifest, for slicer-check)
+pnpm showroom       # the Showroom's poses from the real engine → apps/web/src/showroom/shelf.json
+                    # (run it when shelf.test.ts says they're stale)
 pnpm slicer-check   # opens those 3MF files in real PrusaSlicer, OrcaSlicer and Bambu Studio
                     # (--in <dir> --work <dir> --prusa <exe> --orca <exe> --bambu <exe>)
                     # → docs/slicer-check.md. The slicers are not in the repo: download them

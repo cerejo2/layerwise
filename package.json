@@ -16,6 +16,7 @@
     "typecheck": "pnpm -r typecheck && tsc -p scripts",
     "bench": "tsx scripts/benchmark.ts",
     "slicer-check": "tsx scripts/slicer-check.ts",
+    "showroom": "tsx scripts/showroom.ts",
     "ai:live": "tsx scripts/ai-live.ts",
     "lint": "eslint .",
     "format": "prettier --write .",

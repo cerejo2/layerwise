@@ -248,6 +248,23 @@ async function loadPart(source: Source, load: () => Promise<PartSummary>): Promi
 export const loadFixture = (id: FixtureId) =>
   loadPart({ kind: 'fixture', id }, () => getEngine().loadFixture(id));
 
+/** The print-in (AskScene) lasts this many times the hero duration. */
+export const PRINT_IN_OF_HERO = 1.2;
+
+/**
+ * A sample from the Showroom's shelf (WORKFLOW §5.3): opened, then searched with no answers
+ * once it has printed in (`waitMs`), as the shelf promised. Opening another part, searching or
+ * asking the AI before then cancels the search.
+ */
+export async function trySample(id: FixtureId, waitMs: number): Promise<void> {
+  await loadFixture(id);
+  const opened = ticket;
+  const { partStatus, source } = get();
+  if (partStatus.kind !== 'ready' || source?.kind !== 'fixture' || source.id !== id) return;
+  if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
+  if (opened === ticket) await runSearch();
+}
+
 export const loadRecipe = (recipe: Recipe) =>
   loadPart({ kind: 'recipe', name: recipe.name }, () => getEngine().loadRecipe(recipe));
 

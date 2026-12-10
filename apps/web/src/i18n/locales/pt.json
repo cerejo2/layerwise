@@ -4,16 +4,22 @@
     "skipToContent": "Saltar para o conteúdo"
   },
   "home": {
-    "eyebrow": "Ainda em obras · fase 5, a exportação",
+    "eyebrow": "Ainda em obras · fase 6, o movimento",
     "title": "Diz-me para que serve a peça",
     "subtitle": "Eu encontro a orientação, as definições e os cortes para lá chegar, e explico-te porquê",
     "dropTitle": "Mostra-me a peça: STL, 3MF ou OBJ",
     "dropHint": "Abre-a no ecrã das perguntas. Leio-a aqui, no teu browser, e nunca a envio para lado nenhum.",
     "start": "Começar com uma peça",
     "tryEngine": "Vê como eu escolho",
-    "goalsLabel": "O que importa mais nesta peça?",
     "openFile": "Escolher ficheiro",
     "dropNow": "Larga-a para a abrir"
+  },
+  "showroom": {
+    "title": "Sem ficheiro à mão? Experimenta uma das minhas",
+    "hint": "Cada uma vira-se para a posição que eu escolheria. Abre uma e eu faço a pesquisa toda nela.",
+    "supportGone": "{{pose}} · sem suporte, onde precisava de {{cm3}} cm³",
+    "because": "{{pose}} · {{reason}}",
+    "alreadyRight": "Já está na melhor posição, por isso deixo-a como está"
   },
   "goals": {
     "strength": "Resistência",

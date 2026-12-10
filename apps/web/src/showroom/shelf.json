@@ -1,0 +1,70 @@
+[
+  {
+    "id": "shelfBracket",
+    "down": [0, 1, 0],
+    "pose": "onSide",
+    "supportBefore": 32400,
+    "supportAfter": 0,
+    "reasons": [
+      { "code": "supportsRemoved" },
+      { "code": "heightReduced", "params": { "pct": 67 } },
+      { "code": "steadier" }
+    ]
+  },
+  {
+    "id": "hook",
+    "down": [0, 1, 0],
+    "pose": "onSide",
+    "supportBefore": 0,
+    "supportAfter": 0,
+    "reasons": [
+      { "code": "heightReduced", "params": { "pct": 80 } },
+      { "code": "steadier" },
+      { "code": "moreBedContact", "params": { "cm2": 9.5 } }
+    ]
+  },
+  {
+    "id": "clip",
+    "down": [0, 1, 0],
+    "pose": "onSide",
+    "supportBefore": 481,
+    "supportAfter": 0,
+    "reasons": [
+      { "code": "supportsRemoved" },
+      { "code": "heightReduced", "params": { "pct": 59 } },
+      { "code": "smootherSlopes", "params": { "pct": 100 } }
+    ]
+  },
+  {
+    "id": "mushroom",
+    "down": [0, 0, 1],
+    "pose": "upsideDown",
+    "supportBefore": 22861,
+    "supportAfter": 0,
+    "reasons": [
+      { "code": "supportsRemoved" },
+      { "code": "largestFlatFaceOnBed" },
+      { "code": "steadier" }
+    ]
+  },
+  {
+    "id": "lid",
+    "down": [0, 0, 1],
+    "pose": "upsideDown",
+    "supportBefore": 14400,
+    "supportAfter": 0,
+    "reasons": [
+      { "code": "supportsRemoved" },
+      { "code": "largestFlatFaceOnBed" },
+      { "code": "moreBedContact", "params": { "cm2": 28.2 } }
+    ]
+  },
+  {
+    "id": "gear",
+    "down": [0, 0, -1],
+    "pose": "same",
+    "supportBefore": 0,
+    "supportAfter": 0,
+    "reasons": [{ "code": "alreadyBest" }]
+  }
+]

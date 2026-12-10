@@ -16,6 +16,7 @@ import { renderViews, setViewCapture } from './capture';
 import { SearchSwarm } from './SearchSwarm';
 import {
   addLoadAt,
+  PRINT_IN_OF_HERO,
   selectLoad,
   setHovered,
   setLoadDirection,
@@ -71,7 +72,7 @@ export function AskScene({ part, regions }: { part: PartSummary; regions: Region
   // canvas has localClippingEnabled). Reduced motion: the duration is 0, the part is whole.
   const plastic = useRef<THREE.MeshStandardMaterial>(null);
   const printIn = useRef<{ start: number; plane: THREE.Plane; duration: number } | null>(null);
-  const printDuration = durationMs(tokens['--lw-dur-hero']) * 1.2;
+  const printDuration = durationMs(tokens['--lw-dur-hero']) * PRINT_IN_OF_HERO;
   useEffect(() => {
     const m = plastic.current;
     if (!m) return;
