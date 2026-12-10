@@ -19601,6 +19601,10 @@ var en_default = {
       linkOld: "This link is no longer valid.",
       otherBrowser: "Open the link in the same browser where you asked for it.",
       failed: "Signing in didn't work. Try again."
+    },
+    wait: {
+      open: "Waiting for you to open it",
+      next: "Once you're in, this page carries on by itself"
     }
   },
   consent: {
@@ -20364,6 +20368,10 @@ var pt_default = {
       linkOld: "Este link j\xE1 n\xE3o \xE9 v\xE1lido.",
       otherBrowser: "Abre o link no mesmo browser onde o pediste.",
       failed: "N\xE3o consegui iniciar a sess\xE3o. Tenta outra vez."
+    },
+    wait: {
+      open: "\xC0 espera que o abras",
+      next: "Quando entrares, esta p\xE1gina continua sozinha"
     }
   },
   consent: {
