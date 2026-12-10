@@ -20622,6 +20622,7 @@ function supabaseUser(c) {
     });
     if (!res.ok) return null;
     const user = await res.json();
+    if (user.is_anonymous) return null;
     return user.id ?? null;
   };
 }

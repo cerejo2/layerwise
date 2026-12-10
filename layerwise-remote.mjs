@@ -21913,7 +21913,7 @@ function supabaseVerify(c) {
     });
     if (!res.ok) return null;
     const user = await res.json();
-    if (!user.id) return null;
+    if (!user.id || user.is_anonymous) return null;
     const claims = claimsOf(token);
     return {
       userId: user.id,
