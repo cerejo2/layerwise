@@ -18,6 +18,8 @@ export function CompareCard() {
   const f = useFormat();
   const search = useTool((s) => s.search);
   const ranking = useTool((s) => s.ranking);
+  // Through a shop's link the price is the shop's quote, under the result.
+  const inShop = useTool((s) => s.shop !== null);
   const selected = useTool((s) => s.selected);
   const planner = usePosePlanner();
   const formatEstimates = useEstimateFormat();
@@ -132,7 +134,7 @@ export function CompareCard() {
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((row) => (
+            {ROWS.filter((row) => !(inShop && row === 'cost')).map((row) => (
               <tr key={row} className="border-t border-border">
                 <th scope="row" className="py-1.5 pr-3 text-left text-xs font-normal text-fg-muted">
                   {t(`compare.row.${row}`)}

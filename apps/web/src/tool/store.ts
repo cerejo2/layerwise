@@ -19,6 +19,7 @@ import { isGoal, type FixtureId, type Goal, type Vec3 } from '@layerwise/core';
 import { readRecipeLink, type Recipe } from '@layerwise/cut/recipe';
 import {
   DEFAULT_PRINTER,
+  MATERIAL_IDS,
   chooseMaterial,
   overhangDegFor,
   parsePrices,
@@ -40,6 +41,7 @@ import {
   type SplitSummary,
 } from '../engine/client';
 import { accessToken, freeAIEndpoint } from '../account/index';
+import type { Shop } from '../farm/api';
 import { captureViews, composeSheet } from './capture';
 
 const PRINTER_KEY = 'layerwise.printer';
@@ -152,6 +154,8 @@ export interface ToolState extends Answers {
   free: { quota: FreeQuota; available: boolean } | null;
   /** Kept across parts and visits (localStorage). */
   printer: Printer;
+  /** Through a shop's link (#s=): its printer and filaments, not the visitor's own. */
+  shop: Shop | null;
   /** € per kg of each filament, for the cost estimate. Kept like the printer. */
   prices: Record<MaterialId, number>;
   search: SearchSummary | null;
@@ -190,6 +194,7 @@ const initial: ToolState = {
   settings: loadAISettings(),
   free: null,
   printer: loadPrinter(),
+  shop: null,
   prices: loadPrices(),
   search: null,
   searchMaterial: 'PLA',
@@ -373,17 +378,49 @@ export function toggleCosmetic(region: number): void {
 
 export const clearCosmetic = () => set({ cosmetic: [], cosmeticFromAI: false });
 
-type ChoiceAnswers = Pick<ToolState, 'goal' | 'environment' | 'printer'>;
+type ChoiceAnswers = Pick<ToolState, 'goal' | 'environment' | 'printer' | 'shop'>;
+
+/** The filaments to choose from: a shop's, or all of them. */
+export const offeredMaterials = (shop: Shop | null): readonly MaterialId[] | undefined =>
+  shop ? MATERIAL_IDS.filter((m) => shop.prices.perKg[m] !== undefined) : undefined;
 
 /** "Choose for me" with the answers so far. */
 export const materialChoice = (s: ChoiceAnswers): MaterialChoice =>
-  chooseMaterial({ goal: s.goal, environment: s.environment, printer: s.printer });
+  chooseMaterial({
+    goal: s.goal,
+    environment: s.environment,
+    printer: s.printer,
+    offered: offeredMaterials(s.shop),
+  });
 
 /** The material the search and the settings use: the user's, or mine. */
 export const usedMaterial = (s: ChoiceAnswers & Pick<ToolState, 'material'>): MaterialId =>
   s.material === 'auto' ? materialChoice(s).pick : s.material;
 
+/**
+ * Through a shop's link: the search runs on the shop's printer, the estimates use its prices,
+ * and only its filaments can be picked. Nothing of it is saved in this browser.
+ */
+export function enterShop(shop: Shop): void {
+  const { material } = get();
+  const offered = offeredMaterials(shop) ?? [];
+  set({
+    shop,
+    printer: shop.printer,
+    prices: { ...loadPrices(), ...shop.prices.perKg },
+    ...(material !== 'auto' && !offered.includes(material)
+      ? { material: 'auto' as const, materialFromAI: false }
+      : {}),
+  });
+}
+
+/** Back to the visitor's own printer and prices. */
+export function leaveShop(): void {
+  set({ shop: null, printer: loadPrinter(), prices: loadPrices() });
+}
+
 export function setPrinter(patch: Partial<Printer>): void {
+  if (get().shop) return;
   const printer = { ...get().printer, ...patch };
   try {
     localStorage.setItem(PRINTER_KEY, JSON.stringify(printer));
@@ -394,6 +431,7 @@ export function setPrinter(patch: Partial<Printer>): void {
 }
 
 export function setPrice(material: MaterialId, perKg: number): void {
+  if (get().shop) return;
   const prices = { ...get().prices, [material]: perKg };
   try {
     localStorage.setItem(PRICES_KEY, JSON.stringify(prices));
@@ -498,7 +536,9 @@ async function applyInsight(result: RecogniseResult, id: number): Promise<void> 
     ...(insight.environment && s.environment === null
       ? { environment: insight.environment, environmentFromAI: true }
       : {}),
-    ...(insight.material && s.material === 'auto'
+    ...(insight.material &&
+    s.material === 'auto' &&
+    (offeredMaterials(s.shop)?.includes(insight.material) ?? true)
       ? { material: insight.material, materialFromAI: true }
       : {}),
   });

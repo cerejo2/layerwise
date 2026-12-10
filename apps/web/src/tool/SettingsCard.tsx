@@ -99,14 +99,16 @@ function EstimateBlock({ estimate, material }: { estimate: Estimate; material: M
   const { t } = useTranslation();
   const text = useMaterialText();
   const format = useEstimateFormat();
+  // Through a shop's link the price is the shop's quote, not the filament's cost.
+  const inShop = useTool((s) => s.shop !== null);
   const shown = useMemo(() => {
     const e = format([estimate])[0];
     return [
       { key: 'grams', ...e.grams },
       { key: 'time', ...e.time },
-      { key: 'cost', ...e.cost },
+      ...(inShop ? [] : [{ key: 'cost', ...e.cost }]),
     ];
-  }, [estimate, format]);
+  }, [estimate, format, inShop]);
 
   return (
     <div className="mt-4">
@@ -121,7 +123,7 @@ function EstimateBlock({ estimate, material }: { estimate: Estimate; material: M
         ))}
       </dl>
       <p className="mt-2 text-xs text-fg-muted text-pretty">{t('print.estimate.note')}</p>
-      <PriceField key={material} material={material} name={text.name(material)} />
+      {!inShop && <PriceField key={material} material={material} name={text.name(material)} />}
     </div>
   );
 }

@@ -802,6 +802,28 @@
     },
     "atMinimum": "O teu mínimo subiu este orçamento"
   },
+  "client": {
+    "loading": "A abrir a loja…",
+    "closed": "Esta loja não está a aceitar trabalhos neste momento.",
+    "missingTitle": "Não há nenhuma loja neste link",
+    "missing": "O link pode ter mudado, ou a loja está fechada. Pede o link à loja.",
+    "home": "Ir para o Layerwise",
+    "intro": "Abre a tua peça e responde ao que souberes. Encontro a melhor forma de a imprimir na impressora de {{shop}}, e o orçamento da loja aparece por baixo do resultado.",
+    "printer": "{{shop}} imprime com um bico de {{nozzle}} mm, numa base de {{bed}}.",
+    "quoteTitle": "Orçamento de {{shop}}",
+    "quoteWaiting": "O orçamento aparece quando a peça tiver uma pose",
+    "quoteSplit": "A peça não cabe na base da loja. Divide-a acima e eu orço as partes.",
+    "notOffered": "A loja não tem {{material}}. Escolhe outro filamento e procura outra vez.",
+    "quoteFor": "Em {{material}}, na pose que escolheste",
+    "quoteForPieces_one": "Em {{material}}, em {{count}} parte com as cavilhas",
+    "quoteForPieces_other": "Em {{material}}, em {{count}} partes com as cavilhas",
+    "atMinimum": "O mínimo da loja por trabalho é {{minimum}}. O preço final é a loja que o fixa quando aceita o trabalho.",
+    "finalPrice": "Um intervalo com os preços da loja. O preço final é a loja que o fixa quando aceita o trabalho.",
+    "quantity": "Cópias",
+    "fewer": "Menos uma cópia",
+    "more": "Mais uma cópia",
+    "fileHint": "STL, OBJ ou 3MF. Leio-o aqui, no teu browser. Só vai para a loja se o enviares, e pergunto-te antes."
+  },
   "privacy": {
     "title": "Privacidade",
     "updated": "Atualizada a 10 de dezembro de 2026",

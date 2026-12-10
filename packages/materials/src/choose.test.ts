@@ -102,4 +102,35 @@ describe('choose for me', () => {
       }
     }
   });
+
+  it("in a shop, picks only from the shop's filaments", () => {
+    const c = chooseMaterial({
+      goal: 'balanced',
+      environment: null,
+      printer: open,
+      offered: ['PETG', 'ABS'],
+    });
+    expect(c.pick).toBe('PETG');
+    expect(alt(c).every((id) => id === 'ABS')).toBe(true);
+    // Outdoors, where ASA would win: the shop doesn't offer it, so it isn't named either.
+    const out = chooseMaterial({
+      goal: 'balanced',
+      environment: 'outdoors',
+      printer: closed,
+      offered: ['PLA', 'PETG'],
+    });
+    expect(out.pick).toBe('PETG');
+    expect(JSON.stringify(out)).not.toContain('ASA');
+  });
+
+  it('in a shop that offers only TPU, a rigid part still gets TPU, the only choice', () => {
+    const c = chooseMaterial({
+      goal: 'balanced',
+      environment: null,
+      printer: open,
+      offered: ['TPU'],
+    });
+    expect(c.pick).toBe('TPU');
+    expect(c.alternatives).toEqual([]);
+  });
 });

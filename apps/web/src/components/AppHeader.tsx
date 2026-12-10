@@ -21,7 +21,16 @@ export function SkipLink() {
   );
 }
 
-export function AppHeader({ wide = false, children }: { wide?: boolean; children?: ReactNode }) {
+export function AppHeader({
+  wide = false,
+  account = true,
+  children,
+}: {
+  wide?: boolean;
+  /** Off through a shop's link: its clients have no account to sign in to (§5.4). */
+  account?: boolean;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <header
@@ -33,7 +42,7 @@ export function AppHeader({ wide = false, children }: { wide?: boolean; children
       </a>
       <div className="flex items-center gap-3">
         {children}
-        <AccountLinks />
+        {account && <AccountLinks />}
         <SettingsBar />
       </div>
     </header>

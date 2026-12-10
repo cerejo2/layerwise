@@ -5,20 +5,20 @@
  * dowels on a plate of their own. Everything is made here, in the browser: the worker writes the
  * slicer files, the page draws the pictures and the report.
  */
-import type { Vec3 } from '@layerwise/core';
 import type { Sheet, SheetLang, Report, ReportBlock } from '@layerwise/export';
 import { blocks as blocksPrint, type Estimate, type Setting } from '@layerwise/materials';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { panel } from '../components/ui';
 import { getEngine } from '../engine/client';
 import { useFormat } from '../lib/format';
 import { renderShot } from './capture';
-import { partFileBase, saveFile } from './files';
-import { useEstimateFormat, usePosePlanner, type PosePlan } from './estimates';
+import { saveFile } from './files';
+import { useEstimateFormat, type PosePlan } from './estimates';
 import { useMaterialText } from './materialText';
 import { useSettingFormat } from './settingsText';
 import { useTool } from './store';
+import { usePrintTargets, type Target } from './targets';
 import { Bar } from '../components/Progress';
 
 type Kind = '3mf' | 'stl' | 'pdf';
@@ -27,21 +27,6 @@ type Status =
   | { kind: 'working'; what: Kind }
   | { kind: 'saved'; what: Kind; name: string }
   | { kind: 'error'; what: Kind };
-
-/** One thing to print: the whole part, a piece, or one dowel size. */
-interface Target {
-  /** In file names. */
-  name: string;
-  /** As the sheet and the report call it. */
-  label: string;
-  positions?: Float32Array;
-  down: Vec3;
-  plan: PosePlan;
-  copies: number;
-  dowel: boolean;
-  /** For dowels: how many to print, as the split card says it. */
-  note?: string;
-}
 
 const button =
   'inline-flex min-h-11 w-full items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
@@ -66,59 +51,11 @@ export function ExportCard() {
   const fmt = useSettingFormat();
   const text = useMaterialText();
   const estimateFormat = useEstimateFormat();
-  const planner = usePosePlanner();
   const s = useTool();
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
   const lang: SheetLang = i18n.resolvedLanguage?.startsWith('pt') ? 'pt' : 'en';
-  const partLabel =
-    s.source?.kind === 'fixture' ? t(`fixtures.${s.source.id}`) : (s.source?.name ?? '');
-  const base = partFileBase(partLabel);
-  const split = s.split.kind === 'done' ? s.split.split : null;
-  const pieces = split && (split.reason === 'bed' || s.splitView) ? split : null;
-  const current = s.search?.evaluations[s.selected] ?? null;
-
-  const targets = useMemo((): Target[] | null => {
-    if (!planner || !current) return null;
-    if (!pieces) {
-      if (s.ranking && !s.ranking.fits) return null;
-      return [
-        {
-          name: base,
-          label: partLabel,
-          down: current.down,
-          plan: planner(current.metrics),
-          copies: 1,
-          dowel: false,
-        },
-      ];
-    }
-    const sizes = pieces.prints.length;
-    return [
-      ...pieces.pieces.map((p, i) => ({
-        name: t('export.file.piece', { n: i + 1 }),
-        label: t('split.piece', { n: i + 1 }),
-        positions: p.positions,
-        down: p.down,
-        plan: planner(p.metrics, { volume: p.volume, surfaceArea: p.surfaceArea }),
-        copies: 1,
-        dowel: false,
-      })),
-      ...pieces.prints.map((d) => ({
-        name:
-          sizes > 1
-            ? `${t('export.file.dowels')}-${String(d.diameter).replace('.', '_')}mm`
-            : t('export.file.dowels'),
-        label: t('export.dowel', { d: f.one(d.diameter), l: f.one(d.length) }),
-        positions: d.positions,
-        down: [0, 0, -1] as Vec3,
-        plan: planner(d.metrics, { volume: d.volume, surfaceArea: d.surfaceArea }),
-        copies: d.count,
-        dowel: true,
-        note: t('split.dowels', { count: d.count, d: f.one(d.diameter), l: f.one(d.length) }),
-      })),
-    ];
-  }, [planner, current, pieces, s.ranking, base, partLabel, t, f]);
+  const { targets, partLabel, base, pieces } = usePrintTargets();
 
   if (s.step !== 'result' || !targets) return null;
   const busy = status.kind === 'working' || s.split.kind === 'working';

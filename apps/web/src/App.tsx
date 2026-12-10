@@ -20,6 +20,7 @@ const ClaudePage = lazy(() =>
   import('./account/ClaudePage').then((m) => ({ default: m.ClaudePage })),
 );
 const ShopPage = lazy(() => import('./farm/ShopPage').then((m) => ({ default: m.ShopPage })));
+const ClientPage = lazy(() => import('./farm/ClientPage').then((m) => ({ default: m.ClientPage })));
 const PrivacyPage = lazy(() =>
   import('./account/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 );
@@ -88,6 +89,11 @@ export function App() {
   // A print shop's settings (farm mode). Its owner signs in as everyone does (D11).
   if (hash === '#shop') {
     return page(accountsOn && !session ? <SignInPage returnTo="#shop" /> : <ShopPage />);
+  }
+  // A shop's link: its clients never see the sign-in page (§5.4).
+  if (hash.startsWith('#s=')) {
+    const slug = decodeURIComponent(hash.slice('#s='.length));
+    return page(<ClientPage key={slug} slug={slug} />);
   }
   // "#make=…" is a part Claude made in the chat, "#try=…" a sample from the shelf; the tool opens
   // it and moves to "#ask". The tool asks for an account (D11); the sign-in brings the person

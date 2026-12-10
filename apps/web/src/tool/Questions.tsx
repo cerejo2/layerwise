@@ -21,6 +21,7 @@ import {
   clearCosmetic,
   flipLoad,
   materialChoice,
+  offeredMaterials,
   removeLoad,
   selectLoad,
   setEnvironment,
@@ -210,15 +211,24 @@ export function Questions() {
             className={select}
           >
             <option value="auto">{t('tool.material.auto')}</option>
-            {(['plain', 'fibre'] as const).map((group) => (
-              <optgroup key={group} label={t(`materials.groups.${group}`)}>
-                {MATERIAL_IDS.filter((m) => MATERIALS[m].stiff === (group === 'fibre')).map((m) => (
-                  <option key={m} value={m}>
-                    {t(`materials.names.${m}`)}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
+            {(['plain', 'fibre'] as const).map((group) => {
+              const ids = MATERIAL_IDS.filter(
+                (m) =>
+                  MATERIALS[m].stiff === (group === 'fibre') &&
+                  (offeredMaterials(s.shop)?.includes(m) ?? true),
+              );
+              return (
+                ids.length > 0 && (
+                  <optgroup key={group} label={t(`materials.groups.${group}`)}>
+                    {ids.map((m) => (
+                      <option key={m} value={m}>
+                        {t(`materials.names.${m}`)}
+                      </option>
+                    ))}
+                  </optgroup>
+                )
+              );
+            })}
           </select>
           <Chevron />
         </div>
@@ -254,9 +264,10 @@ function ChoiceNote() {
   const goal = useTool((s) => s.goal);
   const environment = useTool((s) => s.environment);
   const printer = useTool((s) => s.printer);
+  const shop = useTool((s) => s.shop);
   const choice = useMemo(
-    () => materialChoice({ goal, environment, printer }),
-    [goal, environment, printer],
+    () => materialChoice({ goal, environment, printer, shop }),
+    [goal, environment, printer, shop],
   );
   return (
     <div className="mt-3 rounded-md border border-border p-3">
@@ -299,8 +310,27 @@ function ChoiceNote() {
 }
 
 function PrinterQuestion() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const printer = useTool((s) => s.printer);
+  const shop = useTool((s) => s.shop);
+  if (shop) {
+    const n = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 1 });
+    return (
+      <Question label={t('tool.q.printer')} fromAI={false}>
+        <p className="text-sm text-fg-muted text-pretty">
+          {t('client.printer', {
+            shop: shop.name,
+            nozzle: n.format(printer.nozzleMm),
+            bed: t('printer.bedSize', {
+              x: n.format(printer.bed.x),
+              y: n.format(printer.bed.y),
+              z: n.format(printer.bed.z),
+            }),
+          })}
+        </p>
+      </Question>
+    );
+  }
   return (
     <Question label={t('tool.q.printer')} fromAI={false} hint={t('tool.q.printerHint')}>
       <PrinterFields printer={printer} onChange={setPrinter} />

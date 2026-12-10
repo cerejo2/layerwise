@@ -802,6 +802,28 @@
     },
     "atMinimum": "Your minimum raised this quote"
   },
+  "client": {
+    "loading": "Opening the shop…",
+    "closed": "This shop isn't taking jobs right now.",
+    "missingTitle": "No shop at this link",
+    "missing": "The link may have changed, or the shop is closed. Ask the shop for its link.",
+    "home": "Go to Layerwise",
+    "intro": "Open your part and answer what you know. I find the best way to print it on {{shop}}'s printer, and the shop's quote shows under the result.",
+    "printer": "{{shop}} prints on a {{nozzle}} mm nozzle, on a bed of {{bed}}.",
+    "quoteTitle": "Quote from {{shop}}",
+    "quoteWaiting": "The quote shows up once the part has a pose",
+    "quoteSplit": "The part doesn't fit on the shop's bed. Split it above and I quote the pieces.",
+    "notOffered": "The shop doesn't offer {{material}}. Pick another filament and search again.",
+    "quoteFor": "In {{material}}, in the pose you chose",
+    "quoteForPieces_one": "In {{material}}, as {{count}} piece with its dowels",
+    "quoteForPieces_other": "In {{material}}, as {{count}} pieces with their dowels",
+    "atMinimum": "The shop's minimum per job is {{minimum}}. It sets the final price when it accepts the job.",
+    "finalPrice": "A range from the shop's prices. It sets the final price when it accepts the job.",
+    "quantity": "Copies",
+    "fewer": "One copy fewer",
+    "more": "One copy more",
+    "fileHint": "STL, OBJ or 3MF. I read it here, in your browser. It goes to the shop only if you send it, and I ask first."
+  },
   "privacy": {
     "title": "Privacy",
     "updated": "Last updated on 10 December 2026",

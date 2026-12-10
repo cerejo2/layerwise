@@ -50,6 +50,7 @@ import {
   useTool,
 } from './store';
 import { Bar } from '../components/Progress';
+import { QuoteCard } from '../farm/QuoteCard';
 
 const FIRST_PART: FixtureId = 'shelfBracket';
 
@@ -116,7 +117,7 @@ export default function ToolPage() {
           <p className="text-lg font-medium">{t('tool.dropHere')}</p>
         </div>
       )}
-      <AppHeader wide>
+      <AppHeader wide account={!s.shop}>
         <a
           href="#debug"
           className="hidden min-h-11 items-center rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:text-fg sm:inline-flex"
@@ -132,12 +133,22 @@ export default function ToolPage() {
       >
         <section aria-labelledby="tool-title" className={`${panel} flex flex-col gap-6 p-5`}>
           <div>
+            {s.shop && <p className="mb-1 text-xs text-fg-subtle">{s.shop.name}</p>}
             <h1 id="tool-title" className="text-2xl font-medium tracking-[-0.01em] text-balance">
               {t('tool.title')}
             </h1>
             <p className="mt-2 text-sm text-fg-muted text-pretty">
-              {s.step === 'ask' ? t('tool.intro') : t('tool.resultIntro')}
+              {s.step === 'ask'
+                ? s.shop
+                  ? t('client.intro', { shop: s.shop.name })
+                  : t('tool.intro')
+                : t('tool.resultIntro')}
             </p>
+            {s.shop?.note && (
+              <p className="mt-3 rounded-md border border-border p-3 text-sm whitespace-pre-line text-fg-muted text-pretty">
+                {s.shop.note}
+              </p>
+            )}
           </div>
 
           <PartPicker disabled={busy} dragging={dragging} />
@@ -187,9 +198,14 @@ export default function ToolPage() {
               {s.ranking && !s.ranking.fits && <SplitCard />}
               <Results />
               {s.ranking?.fits && <SplitCard />}
+              {s.shop && <QuoteCard />}
               <SettingsCard />
-              <ExportCard />
-              <ShareCard />
+              {!s.shop && (
+                <>
+                  <ExportCard />
+                  <ShareCard />
+                </>
+              )}
             </>
           )}
         </div>
@@ -199,6 +215,7 @@ export default function ToolPage() {
 }
 
 function PartPicker({ disabled, dragging }: { disabled: boolean; dragging: boolean }) {
+  const inShop = useTool((s) => s.shop !== null);
   const { t } = useTranslation();
   const source = useTool((s) => s.source);
   return (
@@ -246,7 +263,9 @@ function PartPicker({ disabled, dragging }: { disabled: boolean; dragging: boole
         <span className="text-sm font-medium">{t('tool.dropFile')}</span>
         <span className="text-xs text-fg-muted">{t('tool.orChoose')}</span>
       </label>
-      <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.fileHint')}</p>
+      <p className="mt-2 text-xs text-fg-muted text-pretty">
+        {t(inShop ? 'client.fileHint' : 'tool.fileHint')}
+      </p>
     </Field>
   );
 }

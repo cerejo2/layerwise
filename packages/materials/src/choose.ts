@@ -50,6 +50,8 @@ export interface ChooseInput {
   goal: Goal;
   environment: Environment | null;
   printer: Printer;
+  /** A shop's filaments: I pick only from these. Every filament when absent. */
+  offered?: readonly MaterialId[];
 }
 
 interface Needs {
@@ -124,13 +126,21 @@ function reasonsFor(m: Material, n: Needs): ChoiceReason[] {
   return r;
 }
 
-export function chooseMaterial({ goal, environment, printer }: ChooseInput): MaterialChoice {
+export function chooseMaterial({
+  goal,
+  environment,
+  printer,
+  offered,
+}: ChooseInput): MaterialChoice {
   const n = needsOf(goal, environment);
-  const scored = MATERIAL_IDS.flatMap((id) => {
+  const ids = offered ? MATERIAL_IDS.filter((id) => offered.includes(id)) : MATERIAL_IDS;
+  // Out: what this printer can't print, and a flexible filament for a rigid part, unless a
+  // shop offers nothing else.
+  const rigidOnly = environment !== 'flexes' && ids.some((id) => !MATERIALS[id].flexible);
+  const scored = ids.flatMap((id) => {
     const m = MATERIALS[id];
     const issues = printerIssues(m, printer);
-    // Out: what this printer can't print, and a flexible filament for a rigid part.
-    if (issues.some(blocks) || (m.flexible && environment !== 'flexes')) return [];
+    if (issues.some(blocks) || (m.flexible && rigidOnly)) return [];
     const job = jobCost(m, n);
     let total = job + m.difficulty * DIFFICULTY_COST * n.ease;
     if (m.stiff) total += FIBRE_COST;
