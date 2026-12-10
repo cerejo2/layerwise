@@ -8,7 +8,7 @@
     "reasons": [
       { "code": "supportsRemoved" },
       { "code": "heightReduced", "params": { "pct": 67 } },
-      { "code": "steadier" }
+      { "code": "layersAlongLoad" }
     ]
   },
   {
@@ -19,8 +19,8 @@
     "supportAfter": 0,
     "reasons": [
       { "code": "heightReduced", "params": { "pct": 80 } },
-      { "code": "steadier" },
-      { "code": "moreBedContact", "params": { "cm2": 9.5 } }
+      { "code": "layersAlongLoad" },
+      { "code": "steadier" }
     ]
   },
   {

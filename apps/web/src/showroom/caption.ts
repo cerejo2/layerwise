@@ -17,6 +17,8 @@ export function shelfCaption(e: ShelfEntry, t: TFunction, language: string): str
     );
     return t('showroom.supportGone', { pose, cm3 });
   }
+  // The strength lesson, when there is one, over the engine's first reason for the goal.
+  if (e.reasons.some((r) => r.code === 'layersAlongLoad')) return t('showroom.alongLoad', { pose });
   const [first] = e.reasons;
   return t('showroom.because', { pose, reason: t(`reasons.${first.code}`, first.params ?? {}) });
 }

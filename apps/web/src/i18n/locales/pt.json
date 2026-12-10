@@ -20,7 +20,8 @@
     "supportGone": "{{pose}} · sem suporte, onde precisava de {{cm3}} cm³",
     "because": "{{pose}} · {{reason}}",
     "alreadyRight": "Já está na melhor posição, por isso deixo-a como está",
-    "showcaseLabel": "Três das minhas peças de exemplo, cada uma a virar para a posição que eu escolheria"
+    "showcaseLabel": "Três das minhas peças de exemplo, cada uma a virar para a posição que eu escolheria",
+    "alongLoad": "{{pose}} · as camadas seguem a força, por isso ela não as consegue separar"
   },
   "goals": {
     "strength": "Resistência",

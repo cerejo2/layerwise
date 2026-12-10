@@ -255,15 +255,27 @@ export const loadFixture = (id: FixtureId) =>
   loadPart({ kind: 'fixture', id }, () => getEngine().loadFixture(id));
 
 /**
- * A sample from the Showroom's shelf (WORKFLOW §5.3): opened, then searched with no answers
- * once it has printed in (`waitMs`), as the shelf promised. Opening another part, searching or
- * asking the AI before then cancels the search.
+ * A sample from the Showroom's shelf (WORKFLOW §5.3): opened with the forces it was made for
+ * already marked (placed from their direction, as an AI suggestion is), then searched once it
+ * has printed in (`waitMs`), as the shelf promised. Opening another part, searching or asking
+ * the AI before then cancels the search.
  */
 export async function trySample(id: FixtureId, waitMs: number): Promise<void> {
   await loadFixture(id);
   const opened = ticket;
-  const { partStatus, source } = get();
+  const { partStatus, source, part } = get();
   if (partStatus.kind !== 'ready' || source?.kind !== 'fixture' || source.id !== id) return;
+  const designed = part?.loads ?? [];
+  if (designed.length > 0) {
+    const placed = await getEngine().placeHints(
+      designed.map((l) => ({ direction: l.direction, at: null })),
+    );
+    if (opened !== ticket) return;
+    const loads: AnswerLoad[] = placed.flatMap((p) =>
+      p ? [{ region: p.region, point: p.point, direction: p.direction, fromAI: false }] : [],
+    );
+    set({ loads, selectedLoad: null });
+  }
   if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
   if (opened === ticket) await runSearch();
 }

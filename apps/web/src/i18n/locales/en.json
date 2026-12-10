@@ -20,7 +20,8 @@
     "supportGone": "{{pose}} · no support, where it needed {{cm3}} cm³",
     "because": "{{pose}} · {{reason}}",
     "alreadyRight": "Already the best way up, so I leave it as it is",
-    "showcaseLabel": "Three of my sample parts, each turning to the pose I'd pick for it"
+    "showcaseLabel": "Three of my sample parts, each turning to the pose I'd pick for it",
+    "alongLoad": "{{pose}} · the layers run along the load, so it can't pry them apart"
   },
   "goals": {
     "strength": "Strength",

@@ -2,13 +2,16 @@
  * The Showroom's shelf (WORKFLOW §5.3): sample parts, each with the pose the engine picks for it.
  * The poses are worked out once with the real engine (`pnpm showroom` writes shelf.json) so the
  * first screen shows them without loading the engine; shelf.test.ts fails when they go stale.
- * Worked out as the questions screen does for a part opened with no answers: goal balanced,
- * the material I'd choose, the default printer, no forces, nothing marked as visible.
+ * Worked out as the questions screen does for a sample opened from the shelf: goal balanced,
+ * the material I'd choose, the default printer, the forces the part was made for placed as the
+ * tool places them (placeLoad, from their direction alone), nothing marked as visible.
  */
 import {
   analyse,
+  faceRegions,
   fixture,
   orient,
+  placeLoad,
   rank,
   repairMesh,
   type FixtureId,
@@ -52,8 +55,14 @@ export function shelfEntry(id: ShelfId): ShelfEntry {
   const goal = 'balanced';
   const printer = DEFAULT_PRINTER;
   const material = chooseMaterial({ goal, environment: null, printer }).pick;
-  const { mesh } = repairMesh(fixture(id).build());
-  const found = orient(analyse(mesh), { overhangAngleDeg: overhangDegFor(material), loads: [] });
+  const part = fixture(id);
+  const analysis = analyse(repairMesh(part.build()).mesh);
+  const regions = faceRegions(analysis);
+  const loads = (part.loads ?? []).flatMap((l) => {
+    const placed = placeLoad(analysis, regions, { direction: l.direction, at: null });
+    return placed ? [{ direction: placed.direction }] : [];
+  });
+  const found = orient(analysis, { overhangAngleDeg: overhangDegFor(material), loads });
   const ranked = rank(found, goal, { weights: goalWeights(goal, material), bed: printer.bed });
   const best = ranked.options[0];
   const before = found.evaluations[found.baselineIndex].metrics.supportVolume;
