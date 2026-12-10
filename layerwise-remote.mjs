@@ -18943,7 +18943,8 @@ var en_default = {
     supportGone: "{{pose}} \xB7 no support, where it needed {{cm3}} cm\xB3",
     because: "{{pose}} \xB7 {{reason}}",
     alreadyRight: "Already the best way up, so I leave it as it is",
-    showcaseLabel: "Three of my sample parts, each turning to the pose I'd pick for it"
+    showcaseLabel: "Three of my sample parts, each turning to the pose I'd pick for it",
+    alongLoad: "{{pose}} \xB7 the layers run along the load, so it can't pry them apart"
   },
   goals: {
     strength: "Strength",
@@ -19720,7 +19721,8 @@ var pt_default = {
     supportGone: "{{pose}} \xB7 sem suporte, onde precisava de {{cm3}} cm\xB3",
     because: "{{pose}} \xB7 {{reason}}",
     alreadyRight: "J\xE1 est\xE1 na melhor posi\xE7\xE3o, por isso deixo-a como est\xE1",
-    showcaseLabel: "Tr\xEAs das minhas pe\xE7as de exemplo, cada uma a virar para a posi\xE7\xE3o que eu escolheria"
+    showcaseLabel: "Tr\xEAs das minhas pe\xE7as de exemplo, cada uma a virar para a posi\xE7\xE3o que eu escolheria",
+    alongLoad: "{{pose}} \xB7 as camadas seguem a for\xE7a, por isso ela n\xE3o as consegue separar"
   },
   goals: {
     strength: "Resist\xEAncia",
