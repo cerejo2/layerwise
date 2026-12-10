@@ -21,12 +21,13 @@ packages/ai/     AI providers (the free AI, Claude, Gemini, Ollama), the answer 
 packages/mcp/    layerwise-mcp: the engine as MCP tools for the user's own chat, in Node;
                  the software view renderer (views.ts) lives here too; http.ts and remote.ts
                  are the connector (the same server over HTTP, signed in through Supabase)
+packages/farm/   farm mode's rules: the shop's quote, the job statuses, the shop settings' checks
 supabase/        the Edge Functions (mcp: the connector; ai: the free AI), the migrations, config.toml
 scripts/         Node scripts: benchmark, slicer-check, ai-live
 docs/            WORKFLOW.md (the plan), design-system.md (tokens)
 ```
 
-More packages (`farm`) are created in the phase that needs them, not before.
+New packages are created in the phase that needs them, not before.
 
 ## Commands
 

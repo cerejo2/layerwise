@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No "DOM": the quote runs in the app, in tests and could run in an Edge Function.
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}
