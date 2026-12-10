@@ -78,6 +78,38 @@ export function BedScene({
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => invalidate(), [geometry, tokens, invalidate]);
 
+  // The layers, striped across the part as it sits on the bed (WORKFLOW §5.2, "load + layers"):
+  // bands parallel to the bed, far thicker than real layers so they read at a glance. While the
+  // part turns they stay level and the part turns through them.
+  const plastic = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.6,
+      metalness: 0.05,
+    });
+    const band = Math.max(diagonal, 10) / 48;
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.lwBand = { value: band };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vLwUp;')
+        .replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\nvLwUp = (modelMatrix * vec4(transformed, 1.0)).y;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nvarying float vLwUp;\nuniform float lwBand;',
+        )
+        .replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.86, step(0.5, fract(vLwUp / lwBand)));',
+        );
+    };
+    return m;
+  }, [diagonal]);
+  useEffect(() => () => plastic.dispose(), [plastic]);
+
   const group = useRef<THREE.Group>(null);
   const placedFor = useRef<Float32Array | null>(null);
   const anim = useRef<{
@@ -222,9 +254,7 @@ export function BedScene({
       />
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group ref={group} visible={placement !== null}>
-          <mesh geometry={geometry}>
-            <meshStandardMaterial vertexColors roughness={0.6} metalness={0.05} />
-          </mesh>
+          <mesh geometry={geometry} material={plastic} />
         </group>
         <group ref={supportGroup}>
           {supports && supports.length > 0 && (

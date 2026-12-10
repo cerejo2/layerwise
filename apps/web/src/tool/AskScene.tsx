@@ -27,6 +27,9 @@ import {
 const TOKENS = ['--lw-part', '--lw-accent', '--lw-info', '--lw-dur-hero'] as const;
 type Tokens = Record<(typeof TOKENS)[number], string>;
 
+/** How long a chosen force arrow taps the face. */
+const TAP_MS = 1400;
+
 /** Bands drawn in the print-in: enough to read as layers at a glance. */
 const PRINT_LAYERS = 36;
 
@@ -272,6 +275,30 @@ function LoadArrow({
   );
   useEffect(() => invalidate(), [quaternion, color, invalidate]);
 
+  // Chosen or turned, the arrow taps the face twice: which way the force pushes (WORKFLOW §5.2).
+  // With reduced motion it stays still.
+  const tap = useRef<THREE.Group>(null);
+  const tapStart = useRef<number | null>(null);
+  useEffect(() => {
+    if (!selected || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    tapStart.current = performance.now();
+    invalidate();
+  }, [selected, quaternion, invalidate]);
+  useFrame(() => {
+    const g = tap.current;
+    const start = tapStart.current;
+    if (!g || start === null) return;
+    const e = (performance.now() - start) / TAP_MS;
+    if (e >= 1) {
+      g.position.y = 0;
+      tapStart.current = null;
+    } else {
+      // Pulled back, then onto the face: twice.
+      g.position.y = -length * 0.12 * (0.5 - 0.5 * Math.cos(e * Math.PI * 4));
+    }
+    invalidate();
+  });
+
   const head = length * 0.28;
   const radius = length * 0.035;
 
@@ -318,6 +345,7 @@ function LoadArrow({
   return (
     <group position={load.point} quaternion={quaternion}>
       <group
+        ref={tap}
         onPointerDown={onDown}
         onPointerOver={() => setCursor(gl.domElement, 'grab')}
         onPointerOut={() => setCursor(gl.domElement, pickMode ? 'crosshair' : '')}

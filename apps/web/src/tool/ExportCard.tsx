@@ -363,7 +363,9 @@ export function ExportCard() {
             )}
             <p aria-live="polite" className="text-xs text-pretty empty:hidden">
               {status.kind === 'saved' && status.what === c.what && (
-                <span className="text-success">{t('export.saved', { name: status.name })}</span>
+                <span className="lw-rise inline-block text-success">
+                  {t('export.saved', { name: status.name })}
+                </span>
               )}
               {status.kind === 'error' && status.what === c.what && (
                 <span className="text-danger">{t('export.error')}</span>

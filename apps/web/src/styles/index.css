@@ -140,6 +140,17 @@
   }
 }
 
+/* A result arriving (the file saved): it rises into place. Reduced motion: it is just there. */
+.lw-rise {
+  animation: lw-rise var(--lw-dur-slow) var(--lw-ease-out) both;
+}
+@keyframes lw-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 /* Progress (components/Progress.tsx): a segment sweeping across a bar whose end isn't known,
    and skeletons breathing. Their reduced-motion stills are set after the global rule below. */
 .lw-sweep-bar {
