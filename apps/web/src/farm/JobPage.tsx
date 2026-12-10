@@ -113,7 +113,11 @@ export function JobPage({ id }: { id: string }) {
         {t('job.summary', {
           count: job.quantity,
           material: isMaterialId(job.material) ? text.name(job.material) : job.material,
-          quote: total ? `${money.format(total[0])} – ${money.format(total[1])}` : '',
+          quote: !total
+            ? ''
+            : total[0] === total[1]
+              ? money.format(total[0])
+              : `${money.format(total[0])} – ${money.format(total[1])}`,
         })}
       </p>
 
