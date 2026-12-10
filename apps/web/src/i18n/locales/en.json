@@ -659,6 +659,18 @@
     "zipNoteGlue": "One ZIP, one file per piece",
     "dowel": "Dowel Ø{{d}} × {{l}} mm"
   },
+  "share": {
+    "title": "Share the difference",
+    "intro": "I record 5 seconds of the part turning to its pose, with the support it saves, as a video to post",
+    "introStill": "I save a picture of the part in its pose, with the support it saves, to post",
+    "record": "Record the clip",
+    "saveStill": "Save the picture",
+    "recording_one": "Recording, {{count}} second left",
+    "recording_other": "Recording, {{count}} seconds left",
+    "note": "It plays in the 3D view while I record. Made here, nothing is sent",
+    "noteStill": "Made here, nothing is sent",
+    "error": "I couldn't record it in this browser"
+  },
   "account": {
     "signIn": "Sign in",
     "myParts": "My parts",

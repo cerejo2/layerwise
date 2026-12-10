@@ -32,6 +32,7 @@ import { AskScene } from './AskScene';
 import { setRenderer } from './capture';
 import { CompareCard } from './CompareCard';
 import { ExportCard } from './ExportCard';
+import { ShareCard } from './ShareCard';
 import { InsightCard } from './InsightCard';
 import { Questions } from './Questions';
 import { SettingsCard } from './SettingsCard';
@@ -188,6 +189,7 @@ export default function ToolPage() {
               {s.ranking?.fits && <SplitCard />}
               <SettingsCard />
               <ExportCard />
+              <ShareCard />
             </>
           )}
         </div>
@@ -353,6 +355,7 @@ function Viewport() {
                 supports={s.pose.supports}
                 supportCell={s.pose.supportCell}
                 before={s.opened}
+                replay={s.replay}
               />
             ) : (
               <AskScene part={s.part} regions={s.regions} />
@@ -431,7 +434,7 @@ function Viewport() {
 
       {!pieces && showBed && current && baseline && (
         <SupportSaved
-          key={s.selected}
+          key={`${s.selected}-${s.replay}`}
           now={current.metrics.supportVolume}
           before={baseline.metrics.supportVolume}
         />

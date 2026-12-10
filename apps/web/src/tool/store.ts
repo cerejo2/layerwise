@@ -170,6 +170,8 @@ export interface ToolState extends Answers {
   splitView: boolean;
   /** Frames came slow: the 3D leaves out what it can (AdaptiveQuality, WORKFLOW §5.6). */
   lowQuality: boolean;
+  /** Counts the times the before → after was asked to play again (the share clip records it). */
+  replay: number;
   /** Frames a second while the 3D moves, measured only with ?fps in the address. */
   fps: number | null;
 }
@@ -200,6 +202,7 @@ const initial: ToolState = {
   split: { kind: 'idle' },
   splitView: false,
   lowQuality: false,
+  replay: 0,
   fps: null,
 };
 
@@ -285,6 +288,7 @@ export async function trySample(id: FixtureId, waitMs: number): Promise<void> {
 }
 
 export const setLowQuality = (lowQuality: boolean) => set({ lowQuality });
+export const replayTurn = () => set({ replay: get().replay + 1 });
 export const setFps = (fps: number) => set({ fps });
 
 export const loadRecipe = (recipe: Recipe) =>

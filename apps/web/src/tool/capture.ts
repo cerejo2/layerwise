@@ -217,6 +217,11 @@ export function setRenderer(gl: THREE.WebGLRenderer | null): void {
   renderer = gl;
 }
 
+/** The canvas the 3D view draws in, for the share clip to copy. */
+export function rendererCanvas(): HTMLCanvasElement | null {
+  return renderer?.domElement ?? null;
+}
+
 const SHOT_W = 1000;
 const SHOT_H = 750;
 /** The bed under the part, a step darker than the paper. */

@@ -14,6 +14,7 @@ import { panel } from '../components/ui';
 import { getEngine } from '../engine/client';
 import { useFormat } from '../lib/format';
 import { renderShot } from './capture';
+import { partFileBase, saveFile } from './files';
 import { useEstimateFormat, usePosePlanner, type PosePlan } from './estimates';
 import { useMaterialText } from './materialText';
 import { useSettingFormat } from './settingsText';
@@ -47,15 +48,6 @@ const button =
 const primary = `${button} border-accent bg-accent text-on-accent hover:bg-accent/90`;
 const secondary = `${button} border-border-strong text-fg hover:bg-surface-2`;
 
-/** Safe in a file name on every system; accents stay. */
-const fileSafe = (s: string) =>
-  [...s.normalize('NFC')]
-    .filter((c) => c >= ' ')
-    .join('')
-    .replace(/[\\/:*?"<>|]+/g, '-')
-    .replace(/\s+/g, '-')
-    .replace(/^[-.]+|[-.]+$/g, '') || 'part';
-
 const sumEstimates = (list: { estimate: Estimate; copies: number }[]): Estimate => {
   const add = (key: 'grams' | 'minutes' | 'cost'): [number, number] => [
     list.reduce((s, e) => s + e.estimate[key][0] * e.copies, 0),
@@ -65,14 +57,7 @@ const sumEstimates = (list: { estimate: Estimate; copies: number }[]): Estimate 
 };
 
 function save(name: string, bytes: Uint8Array, type: string) {
-  const url = URL.createObjectURL(new Blob([bytes.slice()], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  saveFile(name, new Blob([bytes.slice()], { type }));
 }
 
 export function ExportCard() {
@@ -88,7 +73,7 @@ export function ExportCard() {
   const lang: SheetLang = i18n.resolvedLanguage?.startsWith('pt') ? 'pt' : 'en';
   const partLabel =
     s.source?.kind === 'fixture' ? t(`fixtures.${s.source.id}`) : (s.source?.name ?? '');
-  const base = fileSafe(partLabel.replace(/\.(stl|3mf|obj)$/i, ''));
+  const base = partFileBase(partLabel);
   const split = s.split.kind === 'done' ? s.split.split : null;
   const pieces = split && (split.reason === 'bed' || s.splitView) ? split : null;
   const current = s.search?.evaluations[s.selected] ?? null;

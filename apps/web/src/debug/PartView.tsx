@@ -30,6 +30,8 @@ export interface PartViewProps {
    * (the before → after), these columns stand under it, then shrink as it turns.
    */
   before?: { placement: { translation: Vec3 }; supports: Float32Array; supportCell: number } | null;
+  /** Changing it plays the before → after again, from the pose the part was opened in. */
+  replay?: number;
   supportCell: number;
 }
 
@@ -60,6 +62,7 @@ export function BedScene({
   supports,
   supportCell,
   before = null,
+  replay = 0,
 }: PartViewProps) {
   const tokens = useCssVars(TOKENS);
   const invalidate = useThree((s) => s.invalidate);
@@ -134,6 +137,7 @@ export function BedScene({
   // The opened pose's support, shrinking down to the bed while the part turns away from it.
   const beforeGroup = useRef<THREE.Group>(null);
   const shrink = useRef<{ start: number; duration: number } | null>(null);
+  const replayed = useRef(replay);
 
   useEffect(() => {
     const g = group.current;
@@ -164,6 +168,11 @@ export function BedScene({
       .applyQuaternion(toQ)
       .add(new THREE.Vector3(...placement.translation));
     // Already on its way there (the effect runs again with the same pose): let it finish.
+    if (replayed.current !== replay) {
+      replayed.current = replay;
+      placedFor.current = null;
+      anim.current = null;
+    }
     const going = anim.current;
     if (going && going.toQ.angleTo(toQ) < 1e-3 && going.toC.distanceTo(toC) < 1e-3) return;
     const duration = durationMs(tokens['--lw-dur-slow']) * 1.5;
@@ -227,7 +236,7 @@ export function BedScene({
     invalidate();
     // `before` is read only when a new part arrives, with the pose it came with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placement, positions, com, tokens, invalidate]);
+  }, [placement, positions, com, tokens, invalidate, replay]);
 
   useFrame(() => {
     const sh = shrink.current;

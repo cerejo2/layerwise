@@ -659,6 +659,18 @@
     "zipNoteGlue": "Um ZIP, com um ficheiro por peça",
     "dowel": "Cavilha Ø{{d}} × {{l}} mm"
   },
+  "share": {
+    "title": "Partilha a diferença",
+    "intro": "Gravo 5 segundos da peça a virar para a pose, com o suporte que poupa, num vídeo para publicar",
+    "introStill": "Guardo uma imagem da peça na pose, com o suporte que poupa, para publicar",
+    "record": "Gravar o clip",
+    "saveStill": "Guardar a imagem",
+    "recording_one": "A gravar, falta {{count}} segundo",
+    "recording_other": "A gravar, faltam {{count}} segundos",
+    "note": "Passa na vista 3D enquanto gravo. Feito aqui, nada é enviado",
+    "noteStill": "Feito aqui, nada é enviado",
+    "error": "Não consegui gravar neste navegador"
+  },
   "account": {
     "signIn": "Entrar",
     "myParts": "As minhas peças",
