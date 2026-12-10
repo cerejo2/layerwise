@@ -18934,7 +18934,9 @@ var en_default = {
     dropHint: "Open it on the questions screen. I read it here, in your browser, and never send it anywhere.",
     start: "Start with a part",
     tryEngine: "See how I choose",
-    goalsLabel: "What matters most for this part?"
+    goalsLabel: "What matters most for this part?",
+    openFile: "Choose a file",
+    dropNow: "Drop it to open it"
   },
   goals: {
     strength: "Strength",
@@ -19027,7 +19029,6 @@ var en_default = {
     resultIntro: "This is what I found with your answers. Change the goal and I re-rank on the spot.",
     howIChoose: "See how I choose",
     part: "Part",
-    openFile: "Open file\u2026",
     fileHint: "STL, OBJ or 3MF. I read it here, in your browser, and never send it anywhere.",
     loading: "Loading\u2026",
     facesLoading: "Finding the faces you can click\u2026",
@@ -19049,7 +19050,7 @@ var en_default = {
       loads: "Where does it take force?",
       loadsHint: "Click a face to put a force on it. Drag the arrow to turn it: it snaps straight into the face or onto an axis.",
       loadsNone: "No forces marked: I'll assume the load runs along the part",
-      loadsFull: "That's three forces: the next click replaces the last one",
+      loadsFull: "That's eight forces: the next click replaces the last one",
       markLoads: "Mark forces",
       looks: "Which faces show?",
       looksHint: "Click the faces that must look good. I try to keep supports off them.",
@@ -19087,7 +19088,10 @@ var en_default = {
     },
     material: {
       auto: "Pick for me"
-    }
+    },
+    dropFile: "Drop the file here",
+    orChoose: "or click to choose it",
+    dropHere: "Drop it to open the part"
   },
   ai: {
     title: "I can look at the part",
@@ -19097,8 +19101,6 @@ var en_default = {
     ask: "Ask the AI",
     sendsCloud: "I'll send seven pictures of the part and a few measurements to {{provider}}",
     sendsLocal: "It runs on your computer: nothing leaves it",
-    rendering: "Drawing the views\u2026",
-    asking: "Asking {{provider}}\u2026",
     cancel: "Cancel",
     object: "What I see",
     unsure: "My guess, not sure",
@@ -19192,7 +19194,6 @@ var en_default = {
       resets: "Back to full at {{time}}",
       none: "You've used today's analyses. More at {{time}}, or use your own key in the settings",
       sends: "I'll send seven pictures of the part and a few measurements to the free AI, through Layerwise",
-      asking: "Asking the free AI\u2026",
       off: "The free AI isn't switched on yet. Pick another AI in the settings, or answer the questions yourself.",
       how: "No key needed. I send the views to the Layerwise server with your sign-in, and it asks a free AI service for you: Gemini first, then Groq or OpenRouter when one is busy.",
       error: {
@@ -19200,7 +19201,8 @@ var en_default = {
         network: "I couldn't reach the Layerwise server. Are you online?",
         rate_limit: "The free AI asked me to slow down. Try again in a minute.",
         server: "The free AI services are busy or out of quota right now. Try again in a few minutes, or pick another AI in the settings."
-      }
+      },
+      ask: "Ask the AI \xB7 {{limit}} free a day"
     },
     inClaude: {
       title: "Layerwise in Claude",
@@ -19211,6 +19213,14 @@ var en_default = {
       steps: "In Claude, add a custom connector with this address and sign in with this account. The parts you make there show up in",
       parts: "My parts",
       guide: "How it works"
+    },
+    think: {
+      drawing: "Drawing the part from seven sides",
+      drew: "Drew the part from seven sides",
+      looking: "{{provider}} is looking at the views",
+      lookingFree: "The free AI is looking at the views",
+      fill: "Then I fill in the answers it is sure of",
+      slow: "When they are busy, the free services can take up to a minute"
     }
   },
   fixtures: {
@@ -19687,7 +19697,9 @@ var pt_default = {
     dropHint: "Abre-a no ecr\xE3 das perguntas. Leio-a aqui, no teu browser, e nunca a envio para lado nenhum.",
     start: "Come\xE7ar com uma pe\xE7a",
     tryEngine: "V\xEA como eu escolho",
-    goalsLabel: "O que importa mais nesta pe\xE7a?"
+    goalsLabel: "O que importa mais nesta pe\xE7a?",
+    openFile: "Escolher ficheiro",
+    dropNow: "Larga-a para a abrir"
   },
   goals: {
     strength: "Resist\xEAncia",
@@ -19780,7 +19792,6 @@ var pt_default = {
     resultIntro: "Foi isto que encontrei com as tuas respostas. Muda o objetivo e eu reordeno logo.",
     howIChoose: "V\xEA como eu escolho",
     part: "Pe\xE7a",
-    openFile: "Abrir ficheiro\u2026",
     fileHint: "STL, OBJ ou 3MF. Leio-o aqui, no teu browser, e nunca o envio para lado nenhum.",
     loading: "A carregar\u2026",
     facesLoading: "A encontrar as faces em que podes clicar\u2026",
@@ -19802,7 +19813,7 @@ var pt_default = {
       loads: "Onde \xE9 que faz for\xE7a?",
       loadsHint: "Clica numa face para lhe p\xF4r uma for\xE7a. Arrasta a seta para a rodar: ela encaixa a direito na face ou num eixo.",
       loadsNone: "Sem for\xE7as marcadas: vou assumir que a carga segue o comprimento da pe\xE7a",
-      loadsFull: "J\xE1 s\xE3o tr\xEAs for\xE7as: o pr\xF3ximo clique substitui a \xFAltima",
+      loadsFull: "J\xE1 s\xE3o oito for\xE7as: o pr\xF3ximo clique substitui a \xFAltima",
       markLoads: "Marcar for\xE7as",
       looks: "Que faces se veem?",
       looksHint: "Clica nas faces que t\xEAm de ficar bonitas. Tento n\xE3o lhes p\xF4r suportes.",
@@ -19840,7 +19851,10 @@ var pt_default = {
     },
     material: {
       auto: "Escolhe por mim"
-    }
+    },
+    dropFile: "Larga aqui o ficheiro",
+    orChoose: "ou clica para o escolher",
+    dropHere: "Larga-a para abrir a pe\xE7a"
   },
   ai: {
     title: "Posso olhar para a pe\xE7a",
@@ -19850,8 +19864,6 @@ var pt_default = {
     ask: "Pedir \xE0 IA",
     sendsCloud: "Vou enviar sete imagens da pe\xE7a e algumas medidas ao {{provider}}",
     sendsLocal: "Corre no teu computador: nada sai dele",
-    rendering: "A desenhar as vistas\u2026",
-    asking: "A perguntar ao {{provider}}\u2026",
     cancel: "Cancelar",
     object: "O que vejo",
     unsure: "O meu palpite, sem certeza",
@@ -19945,7 +19957,6 @@ var pt_default = {
       resets: "Volta ao m\xE1ximo \xE0s {{time}}",
       none: "J\xE1 usaste as an\xE1lises de hoje. H\xE1 mais \xE0s {{time}}, ou usa a tua chave nas defini\xE7\xF5es",
       sends: "Vou enviar sete imagens da pe\xE7a e algumas medidas \xE0 IA gratuita, atrav\xE9s da Layerwise",
-      asking: "A perguntar \xE0 IA gratuita\u2026",
       off: "A IA gratuita ainda n\xE3o est\xE1 ligada. Escolhe outra IA nas defini\xE7\xF5es, ou responde tu \xE0s perguntas.",
       how: "N\xE3o precisas de chave. Envio as vistas ao servidor da Layerwise com a tua sess\xE3o, e ele pergunta por ti a um servi\xE7o de IA gratuito: primeiro o Gemini, depois o Groq ou o OpenRouter quando um estiver ocupado.",
       error: {
@@ -19953,7 +19964,8 @@ var pt_default = {
         network: "N\xE3o consegui chegar ao servidor da Layerwise. Tens internet?",
         rate_limit: "A IA gratuita pediu para abrandar. Tenta daqui a um minuto.",
         server: "Os servi\xE7os de IA gratuitos est\xE3o ocupados ou sem quota de momento. Tenta daqui a uns minutos, ou escolhe outra IA nas defini\xE7\xF5es."
-      }
+      },
+      ask: "Pedir \xE0 IA \xB7 {{limit}} gr\xE1tis por dia"
     },
     inClaude: {
       title: "A Layerwise no Claude",
@@ -19964,6 +19976,14 @@ var pt_default = {
       steps: "No Claude, adiciona um conector personalizado com este endere\xE7o e entra com esta conta. As pe\xE7as que fizeres l\xE1 aparecem em",
       parts: "As minhas pe\xE7as",
       guide: "Como funciona"
+    },
+    think: {
+      drawing: "A desenhar a pe\xE7a de sete lados",
+      drew: "Desenhei a pe\xE7a de sete lados",
+      looking: "O {{provider}} est\xE1 a olhar para as vistas",
+      lookingFree: "A IA gratuita est\xE1 a olhar para as vistas",
+      fill: "Depois preencho as respostas de que ela tiver a certeza",
+      slow: "Quando est\xE3o cheios, os servi\xE7os gr\xE1tis podem demorar at\xE9 um minuto"
     }
   },
   fixtures: {
