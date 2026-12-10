@@ -2221,12 +2221,13 @@ function orient2(input2, opts = {}) {
   const scratch = createScratch();
   const evaluations = [];
   for (const c of candidates) {
-    evaluations.push({
+    const e = {
       down: c.down,
       sources: c.sources,
       metrics: evaluate(scored, c.down, settings, scratch)
-    });
-    opts.onProgress?.(evaluations.length, total);
+    };
+    evaluations.push(e);
+    opts.onProgress?.(evaluations.length, total, e);
   }
   if (refine2) {
     const seeds = /* @__PURE__ */ new Set();
@@ -2247,12 +2248,13 @@ function orient2(input2, opts = {}) {
     }
     total = candidates.length + fresh.length;
     for (const d of fresh) {
-      evaluations.push({
+      const e = {
         down: d,
         sources: ["refined"],
         metrics: evaluate(scored, d, settings, scratch)
-      });
-      opts.onProgress?.(evaluations.length, total);
+      };
+      evaluations.push(e);
+      opts.onProgress?.(evaluations.length, total, e);
     }
   }
   return {
