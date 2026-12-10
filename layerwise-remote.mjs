@@ -19099,7 +19099,9 @@ var en_default = {
     },
     dropFile: "Drop the file here",
     orChoose: "or click to choose it",
-    dropHere: "Drop it to open the part"
+    dropHere: "Drop it to open the part",
+    fps: "{{fps}} fps while moving",
+    fpsLow: "lighter 3D"
   },
   ai: {
     title: "I can look at the part",
@@ -19874,7 +19876,9 @@ var pt_default = {
     },
     dropFile: "Larga aqui o ficheiro",
     orChoose: "ou clica para o escolher",
-    dropHere: "Larga-a para abrir a pe\xE7a"
+    dropHere: "Larga-a para abrir a pe\xE7a",
+    fps: "{{fps}} fps em movimento",
+    fpsLow: "3D mais leve"
   },
   ai: {
     title: "Posso olhar para a pe\xE7a",
