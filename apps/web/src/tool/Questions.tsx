@@ -3,25 +3,19 @@
  * where it lives, material, and the printer. Every answer can come from the user or the AI; the AI's are marked
  * until the user touches them.
  */
-import { GOALS, type Bed, type Vec3 } from '@layerwise/core';
+import { GOALS, type Vec3 } from '@layerwise/core';
 import {
-  BED_MAX,
-  BED_MIN,
-  BED_PRESETS,
   ENVIRONMENTS,
   MATERIAL_IDS,
   MATERIALS,
-  NOZZLE_SIZES,
   blocks,
-  parseBedSide,
   printerIssues,
-  sameBed,
   type MaterialId,
-  type NozzleMm,
 } from '@layerwise/materials';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Chevron, chip, chipOff, chipOn } from '../components/ui';
+import { PrinterFields } from '../components/PrinterFields';
+import { Chevron, chip, chipOff, chipOn, select } from '../components/ui';
 import {
   MAX_MARKED_LOADS,
   clearCosmetic,
@@ -236,9 +230,6 @@ export function Questions() {
   );
 }
 
-const select =
-  'h-11 w-full cursor-pointer appearance-none rounded-md border border-border-strong bg-surface pr-9 pl-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2';
-
 /** What stands between the user's printer and this material, worst first. */
 function PrinterIssues({ material }: { material: MaterialId }) {
   const text = useMaterialText();
@@ -308,149 +299,12 @@ function ChoiceNote() {
 }
 
 function PrinterQuestion() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const printer = useTool((s) => s.printer);
-  const mm = new Intl.NumberFormat(i18n.resolvedLanguage, { minimumFractionDigits: 1 });
   return (
     <Question label={t('tool.q.printer')} fromAI={false} hint={t('tool.q.printerHint')}>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="nozzle" className="text-xs text-fg-muted">
-          {t('printer.nozzle')}
-        </label>
-        <div className="relative w-32">
-          <select
-            id="nozzle"
-            value={printer.nozzleMm}
-            onChange={(e) => setPrinter({ nozzleMm: Number(e.target.value) as NozzleMm })}
-            className={`${select} tabular`}
-          >
-            {NOZZLE_SIZES.map((n) => (
-              <option key={n} value={n}>
-                {mm.format(n)} mm
-              </option>
-            ))}
-          </select>
-          <Chevron />
-        </div>
-      </div>
-      <div className="mt-2 flex flex-col">
-        <Check
-          checked={printer.enclosure}
-          onChange={(enclosure) => setPrinter({ enclosure })}
-          label={t('printer.enclosure')}
-        />
-        <Check
-          checked={printer.hardenedNozzle}
-          onChange={(hardenedNozzle) => setPrinter({ hardenedNozzle })}
-          label={t('printer.hardened')}
-        />
-      </div>
-      <BedSize />
+      <PrinterFields printer={printer} onChange={setPrinter} />
     </Question>
-  );
-}
-
-const AXES = ['x', 'y', 'z'] as const;
-
-/** The build volume: a common size, or one typed in. */
-function BedSize() {
-  const { t, i18n } = useTranslation();
-  const bed = useTool((s) => s.printer.bed);
-  const preset = BED_PRESETS.findIndex((b) => sameBed(b, bed));
-  const [typing, setTyping] = useState(preset < 0);
-  const custom = typing || preset < 0;
-  const n = new Intl.NumberFormat(i18n.resolvedLanguage);
-  const size = (b: Bed) =>
-    t('printer.bedSize', { x: n.format(b.x), y: n.format(b.y), z: n.format(b.z) });
-  return (
-    <div className="mt-2 flex flex-col gap-1">
-      <label htmlFor="bed" className="text-xs text-fg-muted">
-        {t('printer.bed')}
-      </label>
-      <div className="relative">
-        <select
-          id="bed"
-          value={custom ? 'custom' : String(preset)}
-          onChange={(e) => {
-            if (e.target.value === 'custom') return setTyping(true);
-            setTyping(false);
-            setPrinter({ bed: BED_PRESETS[Number(e.target.value)] });
-          }}
-          className={`${select} tabular`}
-        >
-          {BED_PRESETS.map((b, i) => (
-            <option key={i} value={i}>
-              {size(b)}
-            </option>
-          ))}
-          <option value="custom">{t('printer.bedCustom')}</option>
-        </select>
-        <Chevron />
-      </div>
-      {custom && (
-        <>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {AXES.map((axis) => (
-              <BedSide key={axis} axis={axis} />
-            ))}
-          </div>
-          <p className="mt-1 text-xs text-fg-muted">
-            {t('printer.bedRange', { min: n.format(BED_MIN), max: n.format(BED_MAX) })}
-          </p>
-        </>
-      )}
-    </div>
-  );
-}
-
-/** One side of a typed bed. Saved as soon as it reads as a sensible size. */
-function BedSide({ axis }: { axis: (typeof AXES)[number] }) {
-  const { t } = useTranslation();
-  const value = useTool((s) => s.printer.bed[axis]);
-  const [draft, setDraft] = useState(String(value));
-  const valid = parseBedSide(draft) !== null;
-  return (
-    <label className="flex flex-col gap-1 text-xs text-fg-muted">
-      {t(`printer.axis.${axis}`)}
-      <input
-        type="number"
-        inputMode="numeric"
-        min={BED_MIN}
-        max={BED_MAX}
-        value={draft}
-        aria-invalid={!valid}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          const mm = parseBedSide(e.target.value);
-          if (mm !== null) setPrinter({ bed: { ...useTool.getState().printer.bed, [axis]: mm } });
-        }}
-        className={`tabular h-11 w-full rounded-md border bg-surface px-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2 ${
-          valid ? 'border-border-strong' : 'border-danger'
-        }`}
-      />
-    </label>
-  );
-}
-
-function Check({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-pretty">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="size-4 shrink-0 cursor-pointer accent-accent"
-      />
-      {label}
-    </label>
   );
 }
 

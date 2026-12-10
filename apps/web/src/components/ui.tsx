@@ -71,3 +71,6 @@ export function Field({
     </div>
   );
 }
+
+export const select =
+  'h-11 w-full cursor-pointer appearance-none rounded-md border border-border-strong bg-surface pr-9 pl-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2';

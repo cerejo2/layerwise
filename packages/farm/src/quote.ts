@@ -76,3 +76,9 @@ export function quote(
     atMinimum: [low < prices.minimum, high < prices.minimum],
   };
 }
+
+/**
+ * The part the shop page quotes as a preview: a small bracket of 32–40 g and 1½–2 hours, about
+ * what a client sends most. Round figures for the preview, not an estimate of a real file.
+ */
+export const SAMPLE_LINE: QuoteLine = { grams: [32, 40], minutes: [95, 125], copies: 1 };

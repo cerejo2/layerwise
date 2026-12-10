@@ -60,6 +60,9 @@ function AccountLinks() {
       <a href={appHref('#parts')} className={headerLink}>
         {t('account.myParts')}
       </a>
+      <a href={appHref('#shop')} className={headerLink}>
+        {t('account.myShop')}
+      </a>
       <button
         type="button"
         className={`${headerLink} cursor-pointer`}

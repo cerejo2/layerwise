@@ -239,6 +239,9 @@ importers:
       '@layerwise/export':
         specifier: workspace:*
         version: link:../../packages/export
+      '@layerwise/farm':
+        specifier: workspace:*
+        version: link:../../packages/farm
       '@layerwise/materials':
         specifier: workspace:*
         version: link:../../packages/materials

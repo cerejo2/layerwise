@@ -55,7 +55,7 @@ export const DEFAULT_SHOP: ShopSettings = {
 };
 
 /** Bounds past which a price is a typo, not a choice. */
-const BOUNDS = {
+export const SHOP_BOUNDS = {
   perKg: [1, 1000],
   perHour: [0, 100],
   handling: [0, 1000],
@@ -85,13 +85,13 @@ export function checkShop(s: ShopSettings): ShopProblem[] {
   const offered = MATERIAL_IDS.filter((m) => s.prices.perKg[m] !== undefined);
   if (offered.length === 0) out.push({ field: 'perKg', issue: 'noFilament' });
   for (const m of offered) {
-    if (!within(s.prices.perKg[m]!, BOUNDS.perKg))
+    if (!within(s.prices.perKg[m]!, SHOP_BOUNDS.perKg))
       out.push({ field: 'perKg', issue: 'priceRange', material: m });
     if (printerIssues(m, s.printer).some(blocks))
       out.push({ field: 'perKg', issue: 'filamentBlocked', material: m });
   }
   for (const f of ['perHour', 'handling', 'margin', 'minimum'] as const)
-    if (!within(s.prices[f], BOUNDS[f])) out.push({ field: f, issue: 'priceRange' });
+    if (!within(s.prices[f], SHOP_BOUNDS[f])) out.push({ field: f, issue: 'priceRange' });
   return out;
 }
 
@@ -120,7 +120,7 @@ export function parseShop(raw: unknown): ShopSettings | null {
   const perKg: Partial<Record<MaterialId, number>> = {};
   for (const [k, v] of Object.entries(rawKg))
     if (isMaterialId(k) && typeof v === 'number') perKg[k] = v;
-  const num = (key: keyof typeof BOUNDS) =>
+  const num = (key: keyof typeof SHOP_BOUNDS) =>
     typeof p[key] === 'number' ? (p[key] as number) : (DEFAULT_SHOP.prices[key] as number);
   return {
     slug: o.slug,
