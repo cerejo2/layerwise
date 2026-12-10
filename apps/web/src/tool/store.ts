@@ -19,6 +19,7 @@ import { isGoal, type FixtureId, type Goal, type Vec3 } from '@layerwise/core';
 import { readRecipeLink, type Recipe } from '@layerwise/cut/recipe';
 import {
   DEFAULT_PRINTER,
+  ENVIRONMENTS,
   MATERIAL_IDS,
   chooseMaterial,
   overhangDegFor,
@@ -699,6 +700,67 @@ export async function selectOption(index: number): Promise<void> {
 }
 
 export const backToQuestions = () => set({ step: 'ask' });
+
+/** What a shop's client sent with their file (the job's answers and pose columns). */
+export interface SentAnswers {
+  goal?: unknown;
+  environment?: unknown;
+  material?: unknown;
+  loads?: unknown;
+  cosmetic?: unknown;
+}
+
+const isVec3 = (v: unknown): v is Vec3 =>
+  Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && Number.isFinite(x));
+
+/**
+ * A job opened by its shop: the client's file, on the shop's printer (for this visit only),
+ * with the client's answers and the material they were quoted, searched, and the pose they
+ * chose picked again. The shop then exports it as usual.
+ */
+export async function openJob(
+  file: File,
+  job: { answers: SentAnswers; pose: { down?: unknown }; material: string; printer: Printer },
+): Promise<void> {
+  set({ printer: job.printer });
+  await loadFile(file);
+  const opened = ticket;
+  if (get().partStatus.kind !== 'ready') return;
+  const a = job.answers;
+  const regions = get().regions?.regions.length ?? 0;
+  const loads: AnswerLoad[] = Array.isArray(a.loads)
+    ? a.loads.flatMap((l: { region?: unknown; point?: unknown; direction?: unknown }) =>
+        typeof l?.region === 'number' &&
+        l.region < regions &&
+        isVec3(l.point) &&
+        isVec3(l.direction)
+          ? [{ region: l.region, point: l.point, direction: l.direction, fromAI: false }]
+          : [],
+      )
+    : [];
+  set({
+    ...(typeof a.goal === 'string' && isGoal(a.goal) ? { goal: a.goal } : {}),
+    environment: (ENVIRONMENTS as readonly unknown[]).includes(a.environment)
+      ? (a.environment as Environment)
+      : null,
+    ...(MATERIAL_IDS.includes(job.material as MaterialId)
+      ? { material: job.material as MaterialId }
+      : {}),
+    loads,
+    cosmetic: Array.isArray(a.cosmetic)
+      ? a.cosmetic.filter((r): r is number => typeof r === 'number' && r < regions)
+      : [],
+  });
+  await runSearch();
+  if (opened !== ticket - 1) return;
+  const down = job.pose.down;
+  const search = get().search;
+  if (!search || !isVec3(down)) return;
+  const index = search.evaluations.findIndex(
+    (e) => e.down[0] * down[0] + e.down[1] * down[1] + e.down[2] * down[2] > 0.9999,
+  );
+  if (index >= 0 && index !== get().selected) await selectOption(index);
+}
 
 // --- Split -------------------------------------------------------------------------------------
 

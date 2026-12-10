@@ -333,3 +333,76 @@ export async function deleteFiles(
   });
   if (!r.ok) throw new FarmFailure('failed');
 }
+
+// --- The shop's queue ----------------------------------------------------------------------------
+
+/** The shop's jobs, newest first: the last 200 are plenty for one printer. */
+export async function listJobs(c: FarmConfig, auth: Auth, shopId: string): Promise<Job[]> {
+  const r = await rest(
+    c,
+    auth,
+    `jobs?select=${JOB_COLUMNS}&shop_id=eq.${encodeURIComponent(shopId)}&order=created_at.desc&limit=200`,
+  );
+  if (!r.ok) throw new FarmFailure('failed');
+  const rows = (await r.json()) as Record<string, unknown>[];
+  return rows.flatMap((o) => toJob(o) ?? []);
+}
+
+/** The shop moves a job on (move_job checks the move); accepting sets the final price. */
+export async function moveJob(
+  c: FarmConfig,
+  auth: Auth,
+  id: string,
+  status: JobStatus,
+  price: number | null = null,
+  note: string | null = null,
+): Promise<void> {
+  const r = await rest(c, auth, 'rpc/move_job', {
+    method: 'POST',
+    body: JSON.stringify({ p_job: id, p_status: status, p_price: price, p_note: note }),
+  });
+  if (!r.ok) throw new FarmFailure('failed');
+}
+
+/** Pictures for the queue: links that work for an hour, by job id. */
+export async function pictureLinks(
+  c: FarmConfig,
+  auth: Auth,
+  jobs: Pick<Job, 'id' | 'shopId'>[],
+): Promise<Record<string, string>> {
+  if (!jobs.length) return {};
+  const paths = jobs.map((j) => `${j.shopId}/${j.id}/picture.jpg`);
+  const r = await rest(c, auth, 'storage/v1/object/sign/jobs', {
+    method: 'POST',
+    body: JSON.stringify({ expiresIn: 3600, paths }),
+  });
+  if (!r.ok) return {};
+  const signed = (await r.json()) as { path?: string; signedURL?: string | null }[];
+  const out: Record<string, string> = {};
+  signed.forEach((s, i) => {
+    if (s.signedURL) out[jobs[i].id] = `${c.url}/storage/v1${s.signedURL}`;
+  });
+  return out;
+}
+
+/** The client's file as they opened it: downloaded and un-gzipped in the browser. */
+export async function downloadJobFile(c: FarmConfig, auth: Auth, job: Job): Promise<File> {
+  const r = await rest(
+    c,
+    auth,
+    `storage/v1/object/authenticated/${jobPath(job.shopId, job.id, job.fileName)}`,
+  );
+  if (!r.ok || !r.body) throw new FarmFailure('failed');
+  const plain = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).blob();
+  // part.stl.gz → the client's own name when it has the same kind, else part.stl.
+  const ext = job.fileName.replace(/^part\.|\.gz$/g, '');
+  const name = job.partName.toLowerCase().endsWith(`.${ext}`) ? job.partName : `part.${ext}`;
+  return new File([plain], name);
+}
+
+/** Deletes a job for good: its files first, so none is left without its row. */
+export async function deleteJob(c: FarmConfig, auth: Auth, job: Job): Promise<void> {
+  await deleteFiles(c, auth, job);
+  const r = await rest(c, auth, `jobs?id=eq.${encodeURIComponent(job.id)}`, { method: 'DELETE' });
+  if (!r.ok) throw new FarmFailure('failed');
+}

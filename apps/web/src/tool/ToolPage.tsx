@@ -43,6 +43,7 @@ import {
   changeResultGoal,
   loadFile,
   loadFixture,
+  openJob,
   openRecipeLink,
   runSearch,
   selectOption,
@@ -51,6 +52,7 @@ import {
 } from './store';
 import { Bar } from '../components/Progress';
 import { QuoteCard } from '../farm/QuoteCard';
+import { takeHandedJob } from '../farm/handover';
 
 const FIRST_PART: FixtureId = 'shelfBracket';
 
@@ -91,11 +93,13 @@ export default function ToolPage() {
       });
       return true;
     };
-    // A file dropped on the home page opens here.
+    // A file dropped on the home page opens here, and so does a job a shop opens from its queue.
     const linked = fromLink();
-    const handed = linked ? null : takeHandedOver();
-    if (handed) void loadFile(handed);
-    else if (!linked && useTool.getState().partStatus.kind === 'empty')
+    const job = linked ? null : takeHandedJob();
+    const handed = linked || job ? null : takeHandedOver();
+    if (job) void openJob(job.file, job);
+    else if (handed) void loadFile(handed);
+    else if (!linked && !job && useTool.getState().partStatus.kind === 'empty')
       void loadFixture(FIRST_PART);
     window.addEventListener('hashchange', fromLink);
     return () => window.removeEventListener('hashchange', fromLink);

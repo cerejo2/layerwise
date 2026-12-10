@@ -741,7 +741,7 @@
   "shop": {
     "title": "Abrir uma loja",
     "intro": "Os teus clientes enviam peças pelo teu link. Respondem às mesmas perguntas, a pesquisa corre na tua impressora, e veem o teu orçamento antes de enviar.",
-    "introOpen": "As definições da tua loja. Os clientes veem o nome, a nota e o orçamento.",
+    "introOpen": "Os trabalhos que os teus clientes enviaram, e as definições da loja. Os clientes veem o nome, a nota e o orçamento.",
     "loading": "A carregar a tua loja…",
     "about": "A loja",
     "name": "Nome",
@@ -800,7 +800,8 @@
       "handling": "Manuseamento",
       "margin": "Margem"
     },
-    "atMinimum": "O teu mínimo subiu este orçamento"
+    "atMinimum": "O teu mínimo subiu este orçamento",
+    "settings": "Definições"
   },
   "client": {
     "loading": "A abrir a loja…",
@@ -877,6 +878,51 @@
     "withdrawing": "A retirar…",
     "confirmWithdraw": "Retirar o trabalho e apagar o ficheiro? Não dá para desfazer.",
     "another": "Enviar outra peça para {{shop}}"
+  },
+  "queue": {
+    "title": "Trabalhos",
+    "storage": "{{used}} MB de {{total}} MB de espaço",
+    "filter": "Que trabalhos",
+    "filter_active": "Abertos ({{count}})",
+    "filter_closed": "Fechados ({{count}})",
+    "filter_all": "Todos ({{count}})",
+    "loading": "A carregar os trabalhos…",
+    "empty": "Ainda não há trabalhos",
+    "emptyBody": "Partilha o teu link. Os trabalhos aparecem aqui, e procuro novos a cada 30 segundos enquanto esta página está aberta.",
+    "noneClosed": "Não há trabalhos fechados",
+    "picture": "{{name}} na base",
+    "line_one": "{{count}} cópia em {{material}} · orçado em {{quote}}",
+    "line_other": "{{count}} cópias em {{material}} · orçado em {{quote}}",
+    "price": "o teu preço {{price}}",
+    "contact": "Contacto: {{contact}}",
+    "yourNote": "A tua nota: {{note}}",
+    "status": {
+      "new": "Novo",
+      "accepted": "Aceite",
+      "printing": "A imprimir",
+      "done": "Pronto",
+      "collected": "Levantado",
+      "declined": "Recusado",
+      "withdrawn": "Retirado"
+    },
+    "move": {
+      "new_accepted": "Aceitar",
+      "new_declined": "Recusar",
+      "accepted_printing": "Começar a imprimir",
+      "accepted_declined": "Recusar",
+      "printing_done": "Pronto",
+      "printing_accepted": "Voltar a aceite",
+      "done_collected": "Levantado",
+      "done_printing": "Imprimir outra vez"
+    },
+    "finalPrice": "O teu preço, {{currency}}",
+    "acceptNote": "Uma nota para o cliente (opcional)",
+    "declineNote": "Porquê, para o cliente (opcional)",
+    "confirmAccept": "Aceitar por este preço",
+    "confirmDecline": "Recusar o trabalho",
+    "open": "Abrir na ferramenta",
+    "delete": "Apagar",
+    "confirmDelete": "Apagar {{name}} e o ficheiro? A página de estado do cliente deixa de funcionar. Não dá para desfazer."
   },
   "privacy": {
     "title": "Privacidade",

@@ -29,6 +29,7 @@ import { Skeleton } from '../components/Progress';
 import { PrinterFields } from '../components/PrinterFields';
 import { Chevron, chip, chipOff, chipOn, panel, select } from '../components/ui';
 import { useMaterialText } from '../tool/materialText';
+import { ShopQueue } from './ShopQueue';
 import { FarmFailure, myShop, saveShop, shopLink, type FarmError, type Shop } from './api';
 
 const box =
@@ -94,6 +95,14 @@ export function ShopPage() {
           <Skeleton className="h-96 w-full rounded-lg" />
           <Skeleton className="h-64 w-full rounded-lg" />
         </div>
+      )}
+
+      {shop && <ShopQueue shop={shop} />}
+
+      {shop && (
+        <h2 className="mt-12 text-xl font-medium" id="shop-settings">
+          {t('shop.settings')}
+        </h2>
       )}
 
       {draft && shop !== undefined && (

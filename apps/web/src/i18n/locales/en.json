@@ -741,7 +741,7 @@
   "shop": {
     "title": "Open a shop",
     "intro": "Your clients send parts through your link. They answer the same questions, the search runs on your printer, and they see your quote before they send.",
-    "introOpen": "Your shop's settings. Clients see the name, the note and the quote.",
+    "introOpen": "The jobs your clients sent, and your shop's settings. Clients see the name, the note and the quote.",
     "loading": "Loading your shop…",
     "about": "The shop",
     "name": "Name",
@@ -800,7 +800,8 @@
       "handling": "Handling",
       "margin": "Margin"
     },
-    "atMinimum": "Your minimum raised this quote"
+    "atMinimum": "Your minimum raised this quote",
+    "settings": "Settings"
   },
   "client": {
     "loading": "Opening the shop…",
@@ -877,6 +878,51 @@
     "withdrawing": "Withdrawing…",
     "confirmWithdraw": "Withdraw the job and delete its file? This can't be undone.",
     "another": "Send another part to {{shop}}"
+  },
+  "queue": {
+    "title": "Jobs",
+    "storage": "{{used}} MB of {{total}} MB of storage",
+    "filter": "Which jobs",
+    "filter_active": "Open ({{count}})",
+    "filter_closed": "Closed ({{count}})",
+    "filter_all": "All ({{count}})",
+    "loading": "Loading the jobs…",
+    "empty": "No jobs yet",
+    "emptyBody": "Share your link. Jobs show up here, and I check for new ones every 30 seconds while this page is open.",
+    "noneClosed": "No closed jobs",
+    "picture": "{{name}} on the bed",
+    "line_one": "{{count}} copy in {{material}} · quoted {{quote}}",
+    "line_other": "{{count}} copies in {{material}} · quoted {{quote}}",
+    "price": "your price {{price}}",
+    "contact": "Contact: {{contact}}",
+    "yourNote": "Your note: {{note}}",
+    "status": {
+      "new": "New",
+      "accepted": "Accepted",
+      "printing": "Printing",
+      "done": "Done",
+      "collected": "Collected",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "move": {
+      "new_accepted": "Accept",
+      "new_declined": "Decline",
+      "accepted_printing": "Start printing",
+      "accepted_declined": "Decline",
+      "printing_done": "Done",
+      "printing_accepted": "Back to accepted",
+      "done_collected": "Collected",
+      "done_printing": "Print it again"
+    },
+    "finalPrice": "Your price, {{currency}}",
+    "acceptNote": "A note for the client (optional)",
+    "declineNote": "Why, for the client (optional)",
+    "confirmAccept": "Accept at this price",
+    "confirmDecline": "Decline the job",
+    "open": "Open in the tool",
+    "delete": "Delete",
+    "confirmDelete": "Delete {{name}} and its file? The client's status page stops working. This can't be undone."
   },
   "privacy": {
     "title": "Privacy",
