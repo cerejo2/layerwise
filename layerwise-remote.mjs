@@ -19725,6 +19725,28 @@ var en_default = {
     },
     atMinimum: "Your minimum raised this quote"
   },
+  client: {
+    loading: "Opening the shop\u2026",
+    closed: "This shop isn't taking jobs right now.",
+    missingTitle: "No shop at this link",
+    missing: "The link may have changed, or the shop is closed. Ask the shop for its link.",
+    home: "Go to Layerwise",
+    intro: "Open your part and answer what you know. I find the best way to print it on {{shop}}'s printer, and the shop's quote shows under the result.",
+    printer: "{{shop}} prints on a {{nozzle}} mm nozzle, on a bed of {{bed}}.",
+    quoteTitle: "Quote from {{shop}}",
+    quoteWaiting: "The quote shows up once the part has a pose",
+    quoteSplit: "The part doesn't fit on the shop's bed. Split it above and I quote the pieces.",
+    notOffered: "The shop doesn't offer {{material}}. Pick another filament and search again.",
+    quoteFor: "In {{material}}, in the pose you chose",
+    quoteForPieces_one: "In {{material}}, as {{count}} piece with its dowels",
+    quoteForPieces_other: "In {{material}}, as {{count}} pieces with their dowels",
+    atMinimum: "The shop's minimum per job is {{minimum}}. It sets the final price when it accepts the job.",
+    finalPrice: "A range from the shop's prices. It sets the final price when it accepts the job.",
+    quantity: "Copies",
+    fewer: "One copy fewer",
+    more: "One copy more",
+    fileHint: "STL, OBJ or 3MF. I read it here, in your browser. It goes to the shop only if you send it, and I ask first."
+  },
   privacy: {
     title: "Privacy",
     updated: "Last updated on 10 December 2026",
@@ -20579,6 +20601,28 @@ var pt_default = {
       margin: "Margem"
     },
     atMinimum: "O teu m\xEDnimo subiu este or\xE7amento"
+  },
+  client: {
+    loading: "A abrir a loja\u2026",
+    closed: "Esta loja n\xE3o est\xE1 a aceitar trabalhos neste momento.",
+    missingTitle: "N\xE3o h\xE1 nenhuma loja neste link",
+    missing: "O link pode ter mudado, ou a loja est\xE1 fechada. Pede o link \xE0 loja.",
+    home: "Ir para o Layerwise",
+    intro: "Abre a tua pe\xE7a e responde ao que souberes. Encontro a melhor forma de a imprimir na impressora de {{shop}}, e o or\xE7amento da loja aparece por baixo do resultado.",
+    printer: "{{shop}} imprime com um bico de {{nozzle}} mm, numa base de {{bed}}.",
+    quoteTitle: "Or\xE7amento de {{shop}}",
+    quoteWaiting: "O or\xE7amento aparece quando a pe\xE7a tiver uma pose",
+    quoteSplit: "A pe\xE7a n\xE3o cabe na base da loja. Divide-a acima e eu or\xE7o as partes.",
+    notOffered: "A loja n\xE3o tem {{material}}. Escolhe outro filamento e procura outra vez.",
+    quoteFor: "Em {{material}}, na pose que escolheste",
+    quoteForPieces_one: "Em {{material}}, em {{count}} parte com as cavilhas",
+    quoteForPieces_other: "Em {{material}}, em {{count}} partes com as cavilhas",
+    atMinimum: "O m\xEDnimo da loja por trabalho \xE9 {{minimum}}. O pre\xE7o final \xE9 a loja que o fixa quando aceita o trabalho.",
+    finalPrice: "Um intervalo com os pre\xE7os da loja. O pre\xE7o final \xE9 a loja que o fixa quando aceita o trabalho.",
+    quantity: "C\xF3pias",
+    fewer: "Menos uma c\xF3pia",
+    more: "Mais uma c\xF3pia",
+    fileHint: "STL, OBJ ou 3MF. Leio-o aqui, no teu browser. S\xF3 vai para a loja se o enviares, e pergunto-te antes."
   },
   privacy: {
     title: "Privacidade",
