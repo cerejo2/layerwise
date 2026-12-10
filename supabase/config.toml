@@ -14,3 +14,14 @@ verify_jwt = false
 [auth.oauth_server]
 enabled = true
 authorization_url_path = "/oauth/consent"
+
+# The sign-in email, in PT and EN. New accounts get "Confirm signup", returning ones "Magic
+# Link": both are the same message. The dashboard holds the live copy (Authentication → Emails →
+# Templates); paste this file there after changing it.
+[auth.email.template.magic_link]
+subject = "O teu link para entrar · Your sign-in link"
+content_path = "./supabase/templates/sign-in.html"
+
+[auth.email.template.confirmation]
+subject = "O teu link para entrar · Your sign-in link"
+content_path = "./supabase/templates/sign-in.html"

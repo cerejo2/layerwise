@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Layerwise</title>
+  </head>
+  <!--
+    The sign-in email (the "Magic Link" and "Confirm signup" templates in Supabase Auth), in PT
+    and EN. Colours are the light theme's tokens (apps/web/src/styles/tokens.css), written out
+    because email clients read no CSS variables. One image, one button, no marketing: Supabase's
+    advice for auth emails that land in the inbox.
+  -->
+  <body style="margin: 0; padding: 0; background: #f7f6f3">
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0">
+      O link funciona uma vez, durante uma hora · The link works once, for one hour
+    </div>
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background: #f7f6f3; padding: 32px 16px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 480px;
+              background: #ffffff;
+              border: 1px solid #e4e2dd;
+              border-radius: 12px;
+              font-family:
+                -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+              color: #1b1a17;
+            "
+          >
+            <tr>
+              <td style="padding: 28px 32px 0">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="vertical-align: middle">
+                      <img
+                        src="https://cerejo2.github.io/layerwise/icon-192.png"
+                        width="32"
+                        height="32"
+                        alt=""
+                        style="display: block; border: 0; border-radius: 8px"
+                      />
+                    </td>
+                    <td
+                      style="
+                        vertical-align: middle;
+                        padding-left: 10px;
+                        font-size: 16px;
+                        font-weight: 600;
+                        letter-spacing: -0.01em;
+                      "
+                    >
+                      Layerwise
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px 32px 0">
+                <h1
+                  style="
+                    margin: 0;
+                    font-size: 22px;
+                    line-height: 1.3;
+                    font-weight: 600;
+                    letter-spacing: -0.02em;
+                  "
+                >
+                  Entra na tua conta
+                </h1>
+                <p style="margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: #6c675f">
+                  Sign in to your account
+                </p>
+                <p style="margin: 20px 0 0; font-size: 15px; line-height: 1.6; color: #1b1a17">
+                  Carrega no botão e entras na Layerwise. O link funciona uma vez, durante uma hora.
+                </p>
+                <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: #57534c">
+                  Click the button to sign in to Layerwise. The link works once, for one hour.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px 32px 0">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="border-radius: 8px; background: #b93d0b">
+                      <a
+                        href="{{ .ConfirmationURL }}"
+                        style="
+                          display: inline-block;
+                          padding: 13px 24px;
+                          font-size: 15px;
+                          font-weight: 600;
+                          color: #ffffff;
+                          text-decoration: none;
+                          border-radius: 8px;
+                        "
+                        >Entrar · Sign in</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px 32px 0">
+                <div style="border-top: 1px solid #e4e2dd"></div>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="padding: 20px 32px 28px; font-size: 13px; line-height: 1.6; color: #57534c"
+              >
+                <p style="margin: 0">
+                  Se não foste tu a pedir, ignora este email: sem carregar no link, ninguém entra.
+                </p>
+                <p style="margin: 4px 0 0">
+                  If you didn't ask for this, ignore this email: nobody gets in without the link.
+                </p>
+                <p style="margin: 16px 0 0; color: #6c675f">
+                  Se o botão não funcionar, abre este endereço · If the button doesn't work, open
+                  this address:
+                </p>
+                <p style="margin: 4px 0 0; word-break: break-all; color: #6c675f">
+                  {{ .ConfirmationURL }}
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
