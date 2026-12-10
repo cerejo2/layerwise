@@ -7,7 +7,6 @@ import {
   CONFIDENCE_ASK,
   createProvider,
   isAIError,
-  MAX_LOADS,
   readFreeStatus,
   type AIErrorCode,
   type FreeQuota,
@@ -84,7 +83,8 @@ export interface AnswerLoad {
 export type AIStatus =
   | { kind: 'idle' }
   | { kind: 'rendering' }
-  | { kind: 'asking' }
+  /** views: what the AI was sent, as data URLs, to show while it looks. since: Date.now(). */
+  | { kind: 'asking'; views: string[]; since: number }
   /** sure: confident enough to pre-fill. applied: its answers are filled in right now. */
   | { kind: 'done'; result: RecogniseResult; sure: boolean; applied: boolean }
   | { kind: 'error'; code: AIErrorCode; detail: string };
@@ -280,6 +280,9 @@ export const setHovered = (hovered: number | null) => {
   if (get().hovered !== hovered) set({ hovered });
 };
 
+/** Forces you can mark by hand. The AI suggests at most MAX_LOADS; you can add more. */
+export const MAX_MARKED_LOADS = 8;
+
 /** A click on a face while marking forces: an arrow straight into it. */
 export function addLoadAt(region: number, point: Vec3): void {
   const { regions, loads } = get();
@@ -291,7 +294,7 @@ export function addLoadAt(region: number, point: Vec3): void {
     fromAI: false,
   };
   // Full: the newest replaces the last, so a misclick is easy to fix.
-  const next = loads.length < MAX_LOADS ? [...loads, load] : [...loads.slice(0, -1), load];
+  const next = loads.length < MAX_MARKED_LOADS ? [...loads, load] : [...loads.slice(0, -1), load];
   set({ loads: next, selectedLoad: next.length - 1 });
 }
 
@@ -396,7 +399,13 @@ export async function recognise(locale: Locale): Promise<void> {
     const geometry = await getEngine().geometry();
     const provider = await createProvider(cfg.id === 'free' ? { ...cfg, onQuota: noteQuota } : cfg);
     if (!provider || id !== ticket || abort.signal.aborted) return;
-    set({ ai: { kind: 'asking' } });
+    set({
+      ai: {
+        kind: 'asking',
+        views: views.map((v) => `data:${v.mediaType};base64,${v.base64}`),
+        since: Date.now(),
+      },
+    });
     const result = await provider.recognise(
       { views, geometry, locale, ...(sheet ? { sheet } : {}) },
       abort.signal,

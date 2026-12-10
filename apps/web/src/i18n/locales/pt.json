@@ -11,7 +11,9 @@
     "dropHint": "Abre-a no ecrã das perguntas. Leio-a aqui, no teu browser, e nunca a envio para lado nenhum.",
     "start": "Começar com uma peça",
     "tryEngine": "Vê como eu escolho",
-    "goalsLabel": "O que importa mais nesta peça?"
+    "goalsLabel": "O que importa mais nesta peça?",
+    "openFile": "Escolher ficheiro",
+    "dropNow": "Larga-a para a abrir"
   },
   "goals": {
     "strength": "Resistência",
@@ -104,7 +106,6 @@
     "resultIntro": "Foi isto que encontrei com as tuas respostas. Muda o objetivo e eu reordeno logo.",
     "howIChoose": "Vê como eu escolho",
     "part": "Peça",
-    "openFile": "Abrir ficheiro…",
     "fileHint": "STL, OBJ ou 3MF. Leio-o aqui, no teu browser, e nunca o envio para lado nenhum.",
     "loading": "A carregar…",
     "facesLoading": "A encontrar as faces em que podes clicar…",
@@ -126,7 +127,7 @@
       "loads": "Onde é que faz força?",
       "loadsHint": "Clica numa face para lhe pôr uma força. Arrasta a seta para a rodar: ela encaixa a direito na face ou num eixo.",
       "loadsNone": "Sem forças marcadas: vou assumir que a carga segue o comprimento da peça",
-      "loadsFull": "Já são três forças: o próximo clique substitui a última",
+      "loadsFull": "Já são oito forças: o próximo clique substitui a última",
       "markLoads": "Marcar forças",
       "looks": "Que faces se veem?",
       "looksHint": "Clica nas faces que têm de ficar bonitas. Tento não lhes pôr suportes.",
@@ -164,7 +165,10 @@
     },
     "material": {
       "auto": "Escolhe por mim"
-    }
+    },
+    "dropFile": "Larga aqui o ficheiro",
+    "orChoose": "ou clica para o escolher",
+    "dropHere": "Larga-a para abrir a peça"
   },
   "ai": {
     "title": "Posso olhar para a peça",
@@ -174,8 +178,6 @@
     "ask": "Pedir à IA",
     "sendsCloud": "Vou enviar sete imagens da peça e algumas medidas ao {{provider}}",
     "sendsLocal": "Corre no teu computador: nada sai dele",
-    "rendering": "A desenhar as vistas…",
-    "asking": "A perguntar ao {{provider}}…",
     "cancel": "Cancelar",
     "object": "O que vejo",
     "unsure": "O meu palpite, sem certeza",
@@ -269,7 +271,6 @@
       "resets": "Volta ao máximo às {{time}}",
       "none": "Já usaste as análises de hoje. Há mais às {{time}}, ou usa a tua chave nas definições",
       "sends": "Vou enviar sete imagens da peça e algumas medidas à IA gratuita, através da Layerwise",
-      "asking": "A perguntar à IA gratuita…",
       "off": "A IA gratuita ainda não está ligada. Escolhe outra IA nas definições, ou responde tu às perguntas.",
       "how": "Não precisas de chave. Envio as vistas ao servidor da Layerwise com a tua sessão, e ele pergunta por ti a um serviço de IA gratuito: primeiro o Gemini, depois o Groq ou o OpenRouter quando um estiver ocupado.",
       "error": {
@@ -277,7 +278,8 @@
         "network": "Não consegui chegar ao servidor da Layerwise. Tens internet?",
         "rate_limit": "A IA gratuita pediu para abrandar. Tenta daqui a um minuto.",
         "server": "Os serviços de IA gratuitos estão ocupados ou sem quota de momento. Tenta daqui a uns minutos, ou escolhe outra IA nas definições."
-      }
+      },
+      "ask": "Pedir à IA · {{limit}} grátis por dia"
     },
     "inClaude": {
       "title": "A Layerwise no Claude",
@@ -288,6 +290,14 @@
       "steps": "No Claude, adiciona um conector personalizado com este endereço e entra com esta conta. As peças que fizeres lá aparecem em",
       "parts": "As minhas peças",
       "guide": "Como funciona"
+    },
+    "think": {
+      "drawing": "A desenhar a peça de sete lados",
+      "drew": "Desenhei a peça de sete lados",
+      "looking": "O {{provider}} está a olhar para as vistas",
+      "lookingFree": "A IA gratuita está a olhar para as vistas",
+      "fill": "Depois preencho as respostas de que ela tiver a certeza",
+      "slow": "Quando estão cheios, os serviços grátis podem demorar até um minuto"
     }
   },
   "fixtures": {

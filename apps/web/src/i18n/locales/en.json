@@ -11,7 +11,9 @@
     "dropHint": "Open it on the questions screen. I read it here, in your browser, and never send it anywhere.",
     "start": "Start with a part",
     "tryEngine": "See how I choose",
-    "goalsLabel": "What matters most for this part?"
+    "goalsLabel": "What matters most for this part?",
+    "openFile": "Choose a file",
+    "dropNow": "Drop it to open it"
   },
   "goals": {
     "strength": "Strength",
@@ -104,7 +106,6 @@
     "resultIntro": "This is what I found with your answers. Change the goal and I re-rank on the spot.",
     "howIChoose": "See how I choose",
     "part": "Part",
-    "openFile": "Open file…",
     "fileHint": "STL, OBJ or 3MF. I read it here, in your browser, and never send it anywhere.",
     "loading": "Loading…",
     "facesLoading": "Finding the faces you can click…",
@@ -126,7 +127,7 @@
       "loads": "Where does it take force?",
       "loadsHint": "Click a face to put a force on it. Drag the arrow to turn it: it snaps straight into the face or onto an axis.",
       "loadsNone": "No forces marked: I'll assume the load runs along the part",
-      "loadsFull": "That's three forces: the next click replaces the last one",
+      "loadsFull": "That's eight forces: the next click replaces the last one",
       "markLoads": "Mark forces",
       "looks": "Which faces show?",
       "looksHint": "Click the faces that must look good. I try to keep supports off them.",
@@ -164,7 +165,10 @@
     },
     "material": {
       "auto": "Pick for me"
-    }
+    },
+    "dropFile": "Drop the file here",
+    "orChoose": "or click to choose it",
+    "dropHere": "Drop it to open the part"
   },
   "ai": {
     "title": "I can look at the part",
@@ -174,8 +178,6 @@
     "ask": "Ask the AI",
     "sendsCloud": "I'll send seven pictures of the part and a few measurements to {{provider}}",
     "sendsLocal": "It runs on your computer: nothing leaves it",
-    "rendering": "Drawing the views…",
-    "asking": "Asking {{provider}}…",
     "cancel": "Cancel",
     "object": "What I see",
     "unsure": "My guess, not sure",
@@ -269,7 +271,6 @@
       "resets": "Back to full at {{time}}",
       "none": "You've used today's analyses. More at {{time}}, or use your own key in the settings",
       "sends": "I'll send seven pictures of the part and a few measurements to the free AI, through Layerwise",
-      "asking": "Asking the free AI…",
       "off": "The free AI isn't switched on yet. Pick another AI in the settings, or answer the questions yourself.",
       "how": "No key needed. I send the views to the Layerwise server with your sign-in, and it asks a free AI service for you: Gemini first, then Groq or OpenRouter when one is busy.",
       "error": {
@@ -277,7 +278,8 @@
         "network": "I couldn't reach the Layerwise server. Are you online?",
         "rate_limit": "The free AI asked me to slow down. Try again in a minute.",
         "server": "The free AI services are busy or out of quota right now. Try again in a few minutes, or pick another AI in the settings."
-      }
+      },
+      "ask": "Ask the AI · {{limit}} free a day"
     },
     "inClaude": {
       "title": "Layerwise in Claude",
@@ -288,6 +290,14 @@
       "steps": "In Claude, add a custom connector with this address and sign in with this account. The parts you make there show up in",
       "parts": "My parts",
       "guide": "How it works"
+    },
+    "think": {
+      "drawing": "Drawing the part from seven sides",
+      "drew": "Drew the part from seven sides",
+      "looking": "{{provider}} is looking at the views",
+      "lookingFree": "The free AI is looking at the views",
+      "fill": "Then I fill in the answers it is sure of",
+      "slow": "When they are busy, the free services can take up to a minute"
     }
   },
   "fixtures": {

@@ -60,7 +60,7 @@ export function loadAISettings(): AISettings {
     const ollama = (p.ollama ?? {}) as Record<string, unknown>;
     const provider = PROVIDER_IDS.find((id) => id === p.provider) ?? DEFAULT_AI_SETTINGS.provider;
     const mode = CLAUDE_MODES.find((m) => m === claude.mode) ?? 'auto';
-    return {
+    const loaded: AISettings = {
       provider,
       claude: { apiKey: str(k.claude, ''), mode },
       gemini: { apiKey: str(k.gemini, ''), model: str(gemini.model, '') },
@@ -73,6 +73,11 @@ export function loadAISettings(): AISettings {
         ? PROVIDER_IDS.filter((id) => (p.consented as unknown[]).includes(id))
         : [],
     };
+    // A provider left without its key (it was only kept for that tab) can't answer: the free
+    // AI is picked again, ready to ask. Choosing no AI stays chosen.
+    return loaded.provider !== 'none' && providerConfig(loaded) === null && accountsOn
+      ? { ...loaded, provider: 'free' }
+      : loaded;
   } catch {
     // Storage blocked (private mode, policy): start clean, keep it in memory.
     return DEFAULT_AI_SETTINGS;

@@ -1,9 +1,10 @@
-import { GOALS } from '@layerwise/core';
+import { GOALS, MESH_FILE_ACCEPT } from '@layerwise/core';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthFailure, type AuthError } from './account/auth';
 import { accountsOn, auth, useSession } from './account/index';
 import { AppHeader, SkipLink } from './components/AppHeader';
+import { handOver, useFileDrop } from './lib/fileDrop';
 
 // three.js, the engine worker and the AI providers only load when a 3D screen is opened.
 const DebugPage = lazy(() => import('./debug/DebugPage'));
@@ -105,6 +106,8 @@ function PageLoading() {
  */
 function Home() {
   const { t } = useTranslation();
+  // A file dropped anywhere here opens on the questions screen.
+  const dragging = useFileDrop(handOver);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -125,11 +128,13 @@ function Home() {
         {/* A dashed edge only here: it's where a file will be dropped. */}
         <section
           aria-labelledby="drop-title"
-          className="mt-12 grid place-items-center rounded-lg border border-dashed border-border-strong bg-surface px-6 py-16 text-center"
+          className={`mt-12 grid place-items-center rounded-lg border border-dashed px-6 py-16 text-center transition-colors duration-150 ${
+            dragging ? 'border-accent bg-accent/10' : 'border-border-strong bg-surface'
+          }`}
         >
           <LayersGlyph />
           <h2 id="drop-title" className="mt-5 text-xl font-medium text-balance">
-            {t('home.dropTitle')}
+            {dragging ? t('home.dropNow') : t('home.dropTitle')}
           </h2>
           <p className="mt-2 max-w-md text-sm text-fg-muted text-pretty">{t('home.dropHint')}</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
@@ -139,6 +144,19 @@ function Home() {
             >
               {t('home.start')}
             </a>
+            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors duration-150 ease-out focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:bg-surface-2">
+              <input
+                type="file"
+                accept={MESH_FILE_ACCEPT}
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) handOver(file);
+                }}
+              />
+              {t('home.openFile')}
+            </label>
             <a
               href="#debug"
               className="inline-flex min-h-11 items-center rounded-md px-4 text-sm text-fg-muted transition-colors duration-150 ease-out hover:text-fg"

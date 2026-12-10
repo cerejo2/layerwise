@@ -68,6 +68,78 @@
   }
 }
 
+/* While a part loads (components/PrintingLayers.tsx): the layers build up one step at a time
+   and the nozzle climbs with them. Reduced motion keeps the last frame: the part printed. */
+.lw-print {
+  animation: lw-print 3s steps(10, end) infinite both;
+}
+.lw-nozzle {
+  animation:
+    lw-climb 3s steps(10, end) infinite both,
+    lw-sweep 255ms ease-in-out infinite alternate both;
+}
+@keyframes lw-print {
+  0% {
+    clip-path: inset(100% 0 0 0);
+  }
+  85%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes lw-climb {
+  0% {
+    transform: translateY(0);
+  }
+  85%,
+  100% {
+    transform: translateY(-60px);
+  }
+}
+@keyframes lw-sweep {
+  from {
+    translate: -16px 0;
+  }
+  to {
+    translate: 16px 0;
+  }
+}
+
+/* The AI looking at the views (tool/AIThinking.tsx): a light passes over them, and the step
+   being done pulses. Reduced motion: the light is gone and the dot stays lit. */
+.lw-scan::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--lw-accent) 35%, transparent),
+    transparent
+  );
+  animation: lw-scan 1.8s var(--lw-ease-in-out) infinite both;
+  pointer-events: none;
+}
+@keyframes lw-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.lw-pulse {
+  animation: lw-pulse 900ms ease-in-out infinite alternate both;
+}
+@keyframes lw-pulse {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

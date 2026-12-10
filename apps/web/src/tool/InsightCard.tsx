@@ -2,13 +2,14 @@
  * What the AI made of the part (WORKFLOW §3.4): sure enough, it pre-fills the answers and says
  * what it filled; unsure, it shows its guess and fills nothing. The user confirms either way.
  */
-import type { Locale } from '@layerwise/ai';
+import { FREE_DAILY_LIMIT, type Locale } from '@layerwise/ai';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { panel } from '../components/ui';
 import { providerConfig, sendsOutside } from '../ai/settings';
 import { AISettingsDialog, ConsentDialog, type DialogHandle } from './AIDialogs';
 import { FreeUsage } from './FreeUsage';
+import { AIThinking } from './AIThinking';
 import {
   acceptInsight,
   cancelRecognise,
@@ -106,21 +107,23 @@ export function InsightCard() {
             disabled={!hasPart || freeOff || freeSpent}
             className={primary}
           >
-            {t('ai.ask')}
+            {isFree
+              ? t('ai.free.ask', { limit: free?.quota.limit ?? FREE_DAILY_LIMIT })
+              : t('ai.ask')}
           </button>
         </>
       )}
 
       {busy && (
-        <div className="flex items-center justify-between gap-3">
-          <p role="status" aria-live="polite" className="text-sm text-fg-muted">
-            {ai.kind === 'rendering'
-              ? t('ai.rendering')
-              : isFree
-                ? t('ai.free.asking')
-                : t('ai.asking', { provider: name })}
-          </p>
-          <button type="button" onClick={cancelRecognise} className={quiet}>
+        <div className="flex flex-col gap-3">
+          <AIThinking
+            asking={ai.kind === 'asking'}
+            views={ai.kind === 'asking' ? ai.views : []}
+            since={ai.kind === 'asking' ? ai.since : 0}
+            isFree={isFree}
+            provider={name}
+          />
+          <button type="button" onClick={cancelRecognise} className={`${quiet} self-start`}>
             {t('ai.cancel')}
           </button>
         </div>

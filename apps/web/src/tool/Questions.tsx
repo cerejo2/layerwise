@@ -3,7 +3,6 @@
  * where it lives, material, and the printer. Every answer can come from the user or the AI; the AI's are marked
  * until the user touches them.
  */
-import { MAX_LOADS } from '@layerwise/ai';
 import { GOALS, type Bed, type Vec3 } from '@layerwise/core';
 import {
   BED_MAX,
@@ -24,6 +23,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chevron, chip, chipOff, chipOn } from '../components/ui';
 import {
+  MAX_MARKED_LOADS,
   clearCosmetic,
   flipLoad,
   materialChoice,
@@ -168,7 +168,7 @@ export function Questions() {
             })}
           </ol>
         )}
-        {s.loads.length >= MAX_LOADS && s.pickMode === 'load' && (
+        {s.loads.length >= MAX_MARKED_LOADS && s.pickMode === 'load' && (
           <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.q.loadsFull')}</p>
         )}
       </Question>

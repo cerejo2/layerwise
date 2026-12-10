@@ -19,8 +19,10 @@ import { useTranslation } from 'react-i18next';
 import { AppHeader, SkipLink } from '../components/AppHeader';
 import { MetricRow, OptionCard } from '../components/OptionCard';
 import { PartCard } from '../components/PartCard';
+import { PrintingLayers } from '../components/PrintingLayers';
 import { Chevron, Field, chip, chipOff, chipOn, overlay, panel } from '../components/ui';
 import { BedScene } from '../debug/PartView';
+import { takeHandedOver, useFileDrop } from '../lib/fileDrop';
 import { SUMMARY_METRICS, useFormat } from '../lib/format';
 import { AskScene } from './AskScene';
 import { setRenderer } from './capture';
@@ -66,17 +68,32 @@ export default function ToolPage() {
       });
       return true;
     };
-    if (!fromLink() && useTool.getState().partStatus.kind === 'empty') void loadFixture(FIRST_PART);
+    // A file dropped on the home page opens here.
+    const linked = fromLink();
+    const handed = linked ? null : takeHandedOver();
+    if (handed) void loadFile(handed);
+    else if (!linked && useTool.getState().partStatus.kind === 'empty')
+      void loadFixture(FIRST_PART);
     window.addEventListener('hashchange', fromLink);
     return () => window.removeEventListener('hashchange', fromLink);
   }, []);
 
   const busy = s.partStatus.kind === 'loading' || s.searchStatus.kind === 'searching';
+  // A file dropped anywhere on the page opens, unless the engine is busy with one.
+  const dragging = useFileDrop((file) => void loadFile(file), !busy);
   const showPieces = s.splitView && s.split.kind === 'done';
 
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
+      {dragging && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-lg border-2 border-dashed border-accent bg-bg/80"
+        >
+          <p className="text-lg font-medium">{t('tool.dropHere')}</p>
+        </div>
+      )}
       <AppHeader wide>
         <a
           href="#debug"
@@ -101,7 +118,7 @@ export default function ToolPage() {
             </p>
           </div>
 
-          <PartPicker disabled={busy} />
+          <PartPicker disabled={busy} dragging={dragging} />
           {s.part && (
             <PartCard
               part={s.part}
@@ -158,7 +175,7 @@ export default function ToolPage() {
   );
 }
 
-function PartPicker({ disabled }: { disabled: boolean }) {
+function PartPicker({ disabled, dragging }: { disabled: boolean; dragging: boolean }) {
   const { t } = useTranslation();
   const source = useTool((s) => s.source);
   return (
@@ -184,8 +201,13 @@ function PartPicker({ disabled }: { disabled: boolean }) {
         </select>
         <Chevron />
       </div>
+      {/* A dashed edge only here: it's where a file is dropped. */}
       <label
-        className={`${chip} ${chipOff} mt-2 w-full focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}
+        className={`mt-2 flex min-h-20 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border border-dashed px-3 py-3 text-center transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50 ${
+          dragging
+            ? 'border-accent bg-accent/10'
+            : 'border-border-strong bg-surface hover:bg-surface-2'
+        }`}
       >
         <input
           type="file"
@@ -198,7 +220,8 @@ function PartPicker({ disabled }: { disabled: boolean }) {
             if (file) void loadFile(file);
           }}
         />
-        {t('tool.openFile')}
+        <span className="text-sm font-medium">{t('tool.dropFile')}</span>
+        <span className="text-xs text-fg-muted">{t('tool.orChoose')}</span>
       </label>
       <p className="mt-2 text-xs text-fg-muted text-pretty">{t('tool.fileHint')}</p>
     </Field>
@@ -304,6 +327,15 @@ function Viewport() {
           </Canvas>
         )}
       </div>
+
+      {s.partStatus.kind === 'loading' && (
+        <div className="absolute inset-0 grid place-items-center bg-viewport/85">
+          <PrintingLayers
+            label={t('tool.loading')}
+            detail={s.source?.kind === 'file' ? s.source.name : undefined}
+          />
+        </div>
+      )}
 
       {!showBed && s.pickMode && (
         <p className={`${overlay} pointer-events-none absolute top-3 left-3 text-sm font-medium`}>
