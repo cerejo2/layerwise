@@ -678,6 +678,10 @@
       "linkOld": "Este link já não é válido.",
       "otherBrowser": "Abre o link no mesmo browser onde o pediste.",
       "failed": "Não consegui iniciar a sessão. Tenta outra vez."
+    },
+    "wait": {
+      "open": "À espera que o abras",
+      "next": "Quando entrares, esta página continua sozinha"
     }
   },
   "consent": {

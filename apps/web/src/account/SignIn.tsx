@@ -2,6 +2,8 @@ import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppHeader, SkipLink } from '../components/AppHeader';
 import { panel } from '../components/ui';
+import { Step, Steps } from '../components/Progress';
+import { useSeconds } from '../lib/useSeconds';
 import { AuthFailure, type AuthError, type Provider } from './auth';
 import { appHref, auth } from './index';
 
@@ -46,6 +48,8 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState<Provider | 'email' | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sentAt, setSentAt] = useState<number | null>(null);
+  const waited = useSeconds(sentTo ? sentAt : null);
   const [error, setError] = useState<AuthError | null>(failure ?? null);
 
   const go = async (provider: Provider) => {
@@ -61,6 +65,7 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
     try {
       await auth.emailLink(email.trim(), returnTo);
       setSentTo(email.trim());
+      setSentAt(Date.now());
     } catch (err) {
       setError(err instanceof AuthFailure ? err.reason : 'failed');
     } finally {
@@ -75,6 +80,18 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
         <p className="mt-2 text-sm text-fg-muted text-pretty">
           {t('account.sentBody', { email: sentTo })}
         </p>
+        <div className="mt-5">
+          <Steps>
+            <Step state="now">
+              {t('account.wait.open')}
+              <span aria-hidden="true" className="tabular text-fg-subtle">
+                {' '}
+                · {waited} s
+              </span>
+            </Step>
+            <Step state="next">{t('account.wait.next')}</Step>
+          </Steps>
+        </div>
         <button type="button" className={`${secondaryButton} mt-6`} onClick={() => setSentTo(null)}>
           {t('account.sentAgain')}
         </button>

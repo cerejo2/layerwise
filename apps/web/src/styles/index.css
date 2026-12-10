@@ -140,6 +140,31 @@
   }
 }
 
+/* Progress (components/Progress.tsx): a segment sweeping across a bar whose end isn't known,
+   and skeletons breathing. Their reduced-motion stills are set after the global rule below. */
+.lw-sweep-bar {
+  animation: lw-sweep-bar 1.4s var(--lw-ease-in-out) infinite both;
+}
+@keyframes lw-sweep-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.lw-breathe {
+  animation: lw-breathe 1.2s ease-in-out infinite alternate both;
+}
+@keyframes lw-breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -148,5 +173,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Still: the bar whose end isn't known shows full and faint instead of sweeping away. */
+@media (prefers-reduced-motion: reduce) {
+  .lw-sweep-bar {
+    animation: none;
+    width: 100%;
+    opacity: 0.4;
   }
 }

@@ -14,6 +14,7 @@ import { useFormat } from '../lib/format';
 import { useEstimateFormat, usePosePlanner, type PosePlan, type Shown } from './estimates';
 import { SettingsList } from './SettingsCard';
 import { runSplit, setSplitView, useTool, type SplitReason } from './store';
+import { Bar } from '../components/Progress';
 
 /** Each piece's settings and estimate, from its own metrics and size. */
 function usePiecePlans(split: SplitSummary | null): PosePlan[] | null {
@@ -95,11 +96,14 @@ export function SplitCard() {
       )}
 
       {split.kind === 'working' && (
-        <p role="status" aria-live="polite" className="tabular mt-1 text-xs text-fg-muted">
-          {split.total > 0
-            ? t('split.progress', { done: f.int(split.done), total: f.int(split.total) })
-            : t('split.cutting')}
-        </p>
+        <>
+          <p role="status" aria-live="polite" className="tabular mt-1 text-xs text-fg-muted">
+            {split.total > 0
+              ? t('split.progress', { done: f.int(split.done), total: f.int(split.total) })
+              : t('split.cutting')}
+          </p>
+          <Bar className="mt-3" value={split.total > 0 ? split.done / split.total : undefined} />
+        </>
       )}
 
       {split.kind === 'none' && reason === 'bed' && (

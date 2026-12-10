@@ -28,6 +28,11 @@ export const appUrl = `${window.location.origin}${env.BASE_URL}`;
 
 export const auth = createAuth({ ...project, appUrl, storage: window.localStorage });
 
+// A sign-in in another tab (the email link opens one) carries on in this one too.
+window.addEventListener('storage', (e) => {
+  if (e.storageArea === window.localStorage) auth.reload();
+});
+
 /** The signed-in person's access token, refreshed if needed; null when signed out. */
 export const accessToken = async (): Promise<string | null> =>
   (await auth.session())?.accessToken ?? null;

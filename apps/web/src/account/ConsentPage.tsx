@@ -5,6 +5,7 @@ import { AuthFailure, type AuthError } from './auth';
 import { answerAuthorization, readAuthorization, type Authorization } from './connect';
 import { auth, useSession } from './index';
 import { AccountShell, SignInPanel, primaryButton, secondaryButton } from './SignIn';
+import { Skeleton } from '../components/Progress';
 
 /**
  * The connector's consent step. Supabase's OAuth server sends the person here with
@@ -64,9 +65,17 @@ export function ConsentPage() {
             <SignInPanel returnTo={window.location.pathname + window.location.search} />
           </>
         ) : !ask ? (
-          <p role="status" className="text-sm text-fg-muted">
-            {t('consent.loading')}
-          </p>
+          <div role="status" className="flex flex-col gap-3">
+            <span className="sr-only">{t('consent.loading')}</span>
+            <Skeleton className="h-7 w-72 max-w-full" />
+            <Skeleton className="h-4 w-56" />
+            <Skeleton className="mt-6 h-4 w-full" />
+            <Skeleton className="h-4 w-4/5" />
+            <div className="mt-6 flex gap-2">
+              <Skeleton className="h-11 w-32 rounded-md" />
+              <Skeleton className="h-11 w-24 rounded-md" />
+            </div>
+          </div>
         ) : (
           <>
             <h1 className="text-2xl font-medium text-balance">

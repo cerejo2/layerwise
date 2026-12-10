@@ -6,6 +6,7 @@ import { AuthFailure, type AuthError } from './auth';
 import { deletePart, listParts, type SavedPart } from './connect';
 import { auth, project } from './index';
 import { AccountShell, secondaryButton } from './SignIn';
+import { Skeleton } from '../components/Progress';
 
 /** "My parts": what Claude made through the connector, newest first. Each opens in the tool. */
 export function PartsPage() {
@@ -49,9 +50,20 @@ export function PartsPage() {
       )}
 
       {!parts && !error && (
-        <p role="status" className="mt-8 text-sm text-fg-muted">
-          {t('parts.loading')}
-        </p>
+        <div role="status" className="mt-8">
+          <span className="sr-only">{t('parts.loading')}</span>
+          <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="flex flex-col gap-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3 w-56" />
+                </div>
+                <Skeleton className="h-9 w-24 rounded-md" />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {parts?.length === 0 && (

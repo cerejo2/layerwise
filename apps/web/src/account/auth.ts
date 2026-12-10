@@ -135,6 +135,13 @@ export function createAuth(c: AuthConfig) {
 
   return {
     current: () => current,
+    /** Reads the session again: another tab signed in or out (the email link opens a new tab). */
+    reload() {
+      const next = read();
+      if (JSON.stringify(next) === JSON.stringify(current)) return;
+      current = next;
+      for (const l of listeners) l();
+    },
     subscribe(l: () => void) {
       listeners.add(l);
       return () => listeners.delete(l);

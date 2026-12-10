@@ -43,6 +43,7 @@ import {
   selectOption,
   useTool,
 } from './store';
+import { Bar } from '../components/Progress';
 
 const FIRST_PART: FixtureId = 'shelfBracket';
 
@@ -246,6 +247,12 @@ function SearchStatus() {
               total: f.int(searchStatus.total),
             })
           : t('tool.loading'))}
+      {searchStatus.kind === 'searching' && (
+        <Bar
+          className="mt-2"
+          value={searchStatus.total > 0 ? searchStatus.done / searchStatus.total : undefined}
+        />
+      )}
       {linkBroken && <span className="text-danger">{t('tool.linkError')}</span>}
       {partStatus.kind === 'error' && (
         <span className="flex flex-col gap-1 text-danger">

@@ -157,8 +157,16 @@ describe('the session', () => {
     const storage = memoryStorage();
     let clock = 1_000_000_000_000;
     const auth = createAuth({ url: URL_, key: KEY, appUrl: APP, fetch, storage, now: () => clock });
+    // A tab left open on the sign-in page, as when the email link opens a new one.
+    const waiting = createAuth({ url: URL_, key: KEY, appUrl: APP, fetch, storage });
+    let heard = 0;
+    waiting.subscribe(() => (heard += 1));
     await auth.providerUrl('google', '');
     await auth.finish('?code=xyz');
+    waiting.reload();
+    waiting.reload();
+    expect(waiting.current()?.account.name).toBe('Ana');
+    expect(heard).toBe(1);
 
     expect((await auth.session())?.accessToken).toBe('access-1');
     clock += 3590 * 1000;

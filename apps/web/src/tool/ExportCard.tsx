@@ -18,6 +18,7 @@ import { useEstimateFormat, usePosePlanner, type PosePlan } from './estimates';
 import { useMaterialText } from './materialText';
 import { useSettingFormat } from './settingsText';
 import { useTool } from './store';
+import { Bar } from '../components/Progress';
 
 type Kind = '3mf' | 'stl' | 'pdf';
 type Status =
@@ -353,6 +354,7 @@ export function ExportCard() {
             >
               {status.kind === 'working' && status.what === c.what ? t('export.working') : c.label}
             </button>
+            {status.kind === 'working' && status.what === c.what && <Bar />}
             <p className="text-xs text-fg-muted text-pretty">{c.note}</p>
             {pieces && c.what !== 'pdf' && (
               <p className="text-xs text-fg-muted text-pretty">

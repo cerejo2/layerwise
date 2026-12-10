@@ -3,10 +3,9 @@
  * was sent (a light passes over them while it looks) and the seconds it has taken. The steps
  * are the app's own; the AI's reasoning does not come back until its answer does.
  */
-import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-
-type Step = 'done' | 'now' | 'next';
+import { Step, Steps } from '../components/Progress';
+import { useSeconds } from '../lib/useSeconds';
 
 /** The free services can be slow when busy: say so after this long. */
 const SLOW_S = 15;
@@ -29,16 +28,21 @@ export function AIThinking({
 
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-3">
-      <ol className="flex flex-col gap-2 text-sm">
-        <Row step={asking ? 'done' : 'now'}>
+      <Steps>
+        <Step state={asking ? 'done' : 'now'}>
           {asking ? t('ai.think.drew') : t('ai.think.drawing')}
-        </Row>
-        <Row step={asking ? 'now' : 'next'}>
+        </Step>
+        <Step state={asking ? 'now' : 'next'}>
           {isFree ? t('ai.think.lookingFree') : t('ai.think.looking', { provider })}
-          {asking && <span className="tabular text-fg-subtle"> · {seconds} s</span>}
-        </Row>
-        <Row step="next">{t('ai.think.fill')}</Row>
-      </ol>
+          {asking && (
+            <span aria-hidden="true" className="tabular text-fg-subtle">
+              {' '}
+              · {seconds} s
+            </span>
+          )}
+        </Step>
+        <Step state="next">{t('ai.think.fill')}</Step>
+      </Steps>
 
       {asking && views.length > 0 && (
         <div className="lw-scan relative grid grid-cols-7 gap-1 overflow-hidden rounded-md">
@@ -58,40 +62,4 @@ export function AIThinking({
       )}
     </div>
   );
-}
-
-function Row({ step, children }: { step: Step; children: ReactNode }) {
-  return (
-    <li className={`flex items-center gap-2 ${step === 'next' ? 'text-fg-subtle' : 'text-fg'}`}>
-      <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
-        {step === 'done' ? (
-          <svg viewBox="0 0 16 16" className="size-4 text-accent" fill="none">
-            <path
-              d="m3.5 8.5 3 3 6-7"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        ) : step === 'now' ? (
-          <span className="lw-pulse size-2 rounded-full bg-accent" />
-        ) : (
-          <span className="size-2 rounded-full border border-border-strong" />
-        )}
-      </span>
-      <span>{children}</span>
-    </li>
-  );
-}
-
-/** Whole seconds since a time, ticking once a second (never below 0); 0 when there is none. */
-function useSeconds(since: number | null): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (since === null) return;
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, [since]);
-  return since === null ? 0 : Math.max(0, Math.floor((now - since) / 1000));
 }

@@ -5,6 +5,7 @@ import { AuthFailure, type AuthError } from './account/auth';
 import { accountsOn, auth, useSession } from './account/index';
 import { AppHeader, SkipLink } from './components/AppHeader';
 import { handOver, useFileDrop } from './lib/fileDrop';
+import { PrintingLayers } from './components/PrintingLayers';
 
 // three.js, the engine worker and the AI providers only load when a 3D screen is opened.
 const DebugPage = lazy(() => import('./debug/DebugPage'));
@@ -94,9 +95,9 @@ export function App() {
 function PageLoading() {
   const { t } = useTranslation();
   return (
-    <p role="status" className="grid min-h-dvh place-items-center text-sm text-fg-muted">
-      {t('tool.loading')}
-    </p>
+    <div className="grid min-h-dvh place-items-center">
+      <PrintingLayers label={t('tool.loading')} />
+    </div>
   );
 }
 
