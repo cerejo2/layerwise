@@ -1123,5 +1123,31 @@
     "limitsBody": "Functional parts: hooks, brackets, boxes, lids, spacers, adapters, knobs. Organic shapes such as figures are out of reach of a recipe; for those, open your own file in the app.\n\nThe engine decides how to print and Claude explains its reasons. Time and filament are ranges, not a slicer: check the slicer’s numbers before you print.",
     "partsTitle": "Your parts",
     "partsBody": "Each part made in the chat is kept in your account as its recipe, the shapes and measures it’s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink Claude in its connector settings. The connector never sees your chat, only what Claude passes to my tools."
+  },
+  "showpieces": {
+    "names": {
+      "nemaMount": "NEMA 17 motor mount",
+      "spurGear": "Spur gear, 36 teeth",
+      "impeller": "Blower impeller",
+      "enclosure": "Electronics enclosure",
+      "droneFrame": "5-inch quad frame",
+      "latticeShade": "Diagrid lamp shade",
+      "knurledKnob": "Knurled knob, M5",
+      "pillowBlock": "Pillow block, 608 bearing"
+    },
+    "notes": {
+      "nemaMount": "31 mm hole square, a 22 mm pilot, slots to tension the belt",
+      "spurGear": "Module 1.5, involute teeth, a D bore and a set screw",
+      "impeller": "Twelve backward-curved blades on a 62 mm disc",
+      "enclosure": "Honeycomb vents, four standoffs, a USB-C port, a lip for the lid",
+      "droneFrame": "16 mm motor patterns, a 30.5 mm stack, lightening slots",
+      "latticeShade": "Diamond windows that print without support",
+      "knurledKnob": "24 grip grooves and a trap for the nut",
+      "pillowBlock": "Two 608 seats with a shoulder between them"
+    },
+    "open": "Open it in the tool",
+    "building": "Building it here with Manifold",
+    "tried": "I tried {{count}} ways up in {{ms}} ms, on your computer",
+    "triangles": "{{count}} triangles"
   }
 }
