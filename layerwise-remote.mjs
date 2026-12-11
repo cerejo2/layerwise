@@ -19049,7 +19049,8 @@ var en_default = {
     privacy: {
       text: "I work right here, on your computer. Your file never leaves this browser, unless you send it to a print shop yourself.",
       small: "If you ask an AI for help, it sees seven pictures of the part and its measurements, never the file.",
-      link: "How I handle your data"
+      link: "How I handle your data",
+      walls: "{{n}} walls, as I'd print it"
     },
     ways: {
       title: "Three ways in",
@@ -20172,7 +20173,8 @@ var pt_default = {
     privacy: {
       text: "Trabalho aqui mesmo, no teu computador. O teu ficheiro nunca sai deste browser, a n\xE3o ser que o envies tu a uma loja de impress\xE3o.",
       small: "Se pedires ajuda a uma IA, ela v\xEA sete imagens da pe\xE7a e as medidas, nunca o ficheiro.",
-      link: "Como trato os teus dados"
+      link: "Como trato os teus dados",
+      walls: "{{n}} paredes, como a imprimiria"
     },
     ways: {
       title: "Tr\xEAs maneiras de come\xE7ar",
