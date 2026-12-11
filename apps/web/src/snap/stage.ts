@@ -54,14 +54,14 @@ const shot = (px: number, py: number, pz: number, lx: number, ly: number, lz: nu
 const INTRO: [number, Shot][] = [
   [0, shot(4.6, 0.5, 9.6, 0.1, -1.15, 0)],
   [2.2, shot(2.6, 0.15, 6.4, -0.15, -0.75, 0)],
-  [3.3, shot(-1.25, 0.12, 2.15, -0.5, -0.24, 0)],
-  [3.92, shot(-0.95, -0.02, 1.3, -0.5, -0.2, 0)],
+  [3.3, shot(-1.3, 0.12, 2.0, -0.6, -0.24, 0)],
+  [3.92, shot(-1.0, -0.04, 1.15, -0.6, -0.2, 0)],
   [4.15, shot(-0.35, -0.55, 4.1, -0.15, -1.05, 0)],
   [4.6, shot(1.9, -0.95, 5.9, 0, -1.9, 0.35)],
   [T.end, shot(3.3, -0.4, 8.2, 0.05, -1.75, 0.6)],
 ];
-const INSPECT = shot(-1.05, -0.72, -0.55, -0.5, -0.2, 0);
-const WHY = shot(-1.85, -0.28, 2.6, -0.48, -0.5, 0);
+const INSPECT = shot(-1.05, -0.62, -0.42, -0.6, -0.19, 0);
+const WHY = shot(-1.9, -0.3, 2.5, -0.58, -0.5, 0);
 const BED = shot(1.6, FLOOR_Y + 1.55, 4.6, BED_AT.x, FLOOR_Y + 0.25, BED_AT.z);
 const BED_CLOSE = shot(1.0, FLOOR_Y + 0.95, 3.3, BED_AT.x, FLOOR_Y + 0.08, BED_AT.z);
 const HOLD = shot(3.0, -0.45, 7.6, 0.05, -1.25, 0);
@@ -202,10 +202,10 @@ export class Stage {
     // the bolts hold whatever is on the extrusion
     for (const x of [-BOLTS_X, BOLTS_X]) {
       const b = makeBolt(this.steel, this.socket);
-      b.position.set(x, 0, 95);
+      b.position.set(x, 0, 96);
       this.top.add(b);
       const b2 = makeBolt(this.steel, this.socket);
-      b2.position.set(x, 0, 95);
+      b2.position.set(x, 0, 96);
       this.whole.add(b2);
     }
     this.root.add(this.spool);
