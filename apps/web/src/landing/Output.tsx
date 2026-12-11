@@ -3,12 +3,14 @@
  * engine run as the story (story.json), and the three things you can take to the printer.
  */
 import type { MaterialId, Setting } from '@layerwise/materials';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { appHref } from '../account/index';
 import { Readout } from '../components/ui';
 import { useMaterialText } from '../tool/materialText';
 import { useSettingFormat } from '../tool/settingsText';
+import { sheetKindOf, type SheetKind } from './sheet';
+import { SheetPreview } from './SheetPreview';
 import type { Story } from './story';
 import saved from './story.json';
 
@@ -18,6 +20,10 @@ const OUTPUTS = ['file', 'cut', 'report'] as const;
 export function Output() {
   const { t, i18n } = useTranslation();
   const fmt = useSettingFormat();
+  // The row under the pointer shows in the preview; the infill until then.
+  const [kind, setKind] = useState<SheetKind>('infill');
+  const walls = Number(story.settings.find((s) => s.key === 'walls')?.value ?? 3);
+  const infill = Number(story.settings.find((s) => s.key === 'infill')?.value ?? 20);
   const materials = useMaterialText();
   const lang = i18n.resolvedLanguage ?? 'en';
   const estimate = useMemo(() => {
@@ -68,6 +74,9 @@ export function Output() {
             material: materials.name(story.material as MaterialId),
           })}
         </figcaption>
+        <div data-rise-item className="mt-4">
+          <SheetPreview kind={kind} walls={walls} infill={infill} />
+        </div>
         <dl className="mt-5 divide-y divide-border border-y border-border">
           {story.settings.map((s) => {
             const shown = fmt.value(s as Setting);
@@ -75,7 +84,8 @@ export function Output() {
               <div
                 key={s.key}
                 data-rise-item
-                className="flex items-baseline justify-between gap-4 py-3"
+                onPointerEnter={() => setKind(sheetKindOf(s.key))}
+                className={`-mx-2 flex items-baseline justify-between gap-4 rounded-md px-2 py-3 transition-colors duration-150 ease-out ${kind === sheetKindOf(s.key) ? 'bg-surface-2' : ''}`}
               >
                 <dt className="text-fg-muted">{t(`print.key.${s.key}`)}</dt>
                 <dd>{typeof shown === 'string' ? shown : <Readout {...shown} />}</dd>

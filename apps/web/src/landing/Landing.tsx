@@ -5,7 +5,7 @@
  * The motion (GSAP, Lenis) loads after the page has painted and stays on this page.
  */
 import { MESH_FILE_ACCEPT } from '@layerwise/core';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { appHref } from '../account/index';
 import { SkipLink } from '../components/AppHeader';
@@ -16,6 +16,8 @@ import { Shelf } from '../showroom/Shelf';
 import { Output } from './Output';
 import { createProgress } from './progress';
 import { Story } from './Story';
+import type { Story as StoryData } from './story';
+import saved from './story.json';
 import { PrinterDisplay } from './PrinterDisplay';
 import { WayArt } from './WayArt';
 import { Wordmark } from './Wordmark';
@@ -23,6 +25,9 @@ import { ZRail } from './ZRail';
 import { button } from '../components/button';
 
 const HERO = ['--lw-dur-hero'] as const;
+const story = saved as unknown as StoryData;
+/** The walls I'd print the bracket with: the privacy sentence sits inside them. */
+const WALLS = Number(story.settings.find((s) => s.key === 'walls')?.value ?? 3);
 
 export function Landing() {
   const { t, i18n } = useTranslation();
@@ -133,23 +138,56 @@ export function Landing() {
           data-rail-label={t('landing.rail.privacy')}
           className="mx-auto max-w-[1440px] px-4 py-[clamp(4rem,9vw,8rem)] sm:px-6 wide:px-12"
         >
-          <p
-            data-reveal
-            className="max-w-[24ch] text-[clamp(1.9rem,1rem+2.8vw,3.75rem)] leading-[1.12] font-medium tracking-[-0.03em]"
-          >
-            <span className="sr-only">{privacy}</span>
-            <span aria-hidden="true">
-              {privacy.split(/(\s+)/).map((w, i) =>
-                w.trim() ? (
-                  <span key={i} data-piece className="inline-block">
-                    {w}
-                  </span>
-                ) : (
-                  w
-                ),
-              )}
-            </span>
-          </p>
+          {/* Inside the walls I would print it with: the innermost hot, drawn as you arrive. */}
+          <div data-walls className="relative w-fit p-[clamp(1.75rem,3.4vw,3.25rem)]">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 size-full overflow-visible"
+            >
+              {Array.from({ length: WALLS }, (_, i) => (
+                <rect
+                  key={i}
+                  pathLength={1}
+                  rx={Math.max(4, 22 - i * 4)}
+                  className={i === WALLS - 1 ? 'text-accent' : 'text-border-strong'}
+                  style={
+                    {
+                      x: i * 7,
+                      y: i * 7,
+                      width: `calc(100% - ${i * 14}px)`,
+                      height: `calc(100% - ${i * 14}px)`,
+                    } as CSSProperties
+                  }
+                  stroke="currentColor"
+                  strokeWidth={i === WALLS - 1 ? 1.5 : 1}
+                  fill="none"
+                />
+              ))}
+            </svg>
+            <p
+              data-reveal
+              className="max-w-[24ch] text-[clamp(1.9rem,1rem+2.8vw,3.75rem)] leading-[1.12] font-medium tracking-[-0.03em]"
+            >
+              <span className="sr-only">{privacy}</span>
+              <span aria-hidden="true">
+                {privacy.split(/(\s+)/).map((w, i) =>
+                  w.trim() ? (
+                    <span key={i} data-piece className="inline-block">
+                      {w}
+                    </span>
+                  ) : (
+                    w
+                  ),
+                )}
+              </span>
+            </p>
+            <p
+              aria-hidden="true"
+              className="absolute right-0 -bottom-7 font-mono text-xs text-fg-subtle"
+            >
+              {t('landing.privacy.walls', { n: WALLS })}
+            </p>
+          </div>
           <p className="mt-8 max-w-xl text-fg-muted text-pretty">
             {t('landing.privacy.small')}{' '}
             <a
@@ -214,12 +252,35 @@ export function Landing() {
           data-rail-label={t('landing.rail.final')}
           className="mx-auto max-w-[1440px] px-4 pt-[clamp(2rem,5vw,4rem)] pb-[clamp(5rem,10vw,9rem)] sm:px-6 wide:px-12"
         >
-          {/* A dashed edge only here: it's where a file will be dropped. */}
+          {/* Where a file is dropped: a part on the bed, with the skirt a slicer prints round it
+              first. It turns to the nozzle's colour and runs while a file is dragged over. */}
           <div
-            className={`grid place-items-center rounded-xl border border-dashed px-6 py-[clamp(4rem,8vw,7rem)] text-center transition-colors duration-150 ${
-              dragging ? 'border-accent bg-accent/10' : 'border-border-strong bg-surface'
+            className={`relative grid place-items-center rounded-xl border px-6 py-[clamp(4rem,8vw,7rem)] text-center transition-colors duration-150 ${
+              dragging ? 'border-accent bg-accent/10' : 'border-border bg-surface'
             }`}
           >
+            <svg
+              data-skirt
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-3 size-[calc(100%+1.5rem)] overflow-visible"
+            >
+              <rect
+                pathLength={1}
+                rx={34}
+                className={dragging ? 'lw-skirt-live text-accent' : 'text-border-strong'}
+                style={
+                  {
+                    x: 1,
+                    y: 1,
+                    width: 'calc(100% - 2px)',
+                    height: 'calc(100% - 2px)',
+                  } as CSSProperties
+                }
+                stroke="currentColor"
+                strokeWidth={1.5}
+                fill="none"
+              />
+            </svg>
             <h2
               id="final-title"
               className="text-[clamp(2.25rem,1rem+3.6vw,4.5rem)] leading-[1] font-medium tracking-[-0.035em] text-balance"

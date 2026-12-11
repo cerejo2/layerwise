@@ -112,6 +112,28 @@ export function startLanding(
       });
     }
 
+    // Lines that print round a part (the walls round the privacy note, the skirt round the drop
+    // zone) are drawn as they come into view, the outer ones first.
+    for (const el of q('[data-walls], [data-skirt]')) {
+      gsap.fromTo(
+        el.querySelectorAll('rect'),
+        { strokeDasharray: 1, strokeDashoffset: 1 },
+        {
+          strokeDashoffset: 0,
+          duration: 1.1,
+          ease: 'power2.inOut',
+          stagger: 0.14,
+          scrollTrigger: { trigger: el, start: 'top 82%', once: true },
+          onComplete() {
+            for (const r of el.querySelectorAll('rect')) {
+              r.style.removeProperty('stroke-dasharray');
+              r.style.removeProperty('stroke-dashoffset');
+            }
+          },
+        },
+      );
+    }
+
     // The privacy note, word by word out of a blur, at the pace of the scroll.
     for (const el of q('[data-reveal]')) {
       const pieces = Array.from(el.querySelectorAll<HTMLElement>('[data-piece]'));

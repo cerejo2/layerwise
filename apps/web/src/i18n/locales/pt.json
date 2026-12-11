@@ -126,7 +126,8 @@
     "privacy": {
       "text": "Trabalho aqui mesmo, no teu computador. O teu ficheiro nunca sai deste browser, a não ser que o envies tu a uma loja de impressão.",
       "small": "Se pedires ajuda a uma IA, ela vê sete imagens da peça e as medidas, nunca o ficheiro.",
-      "link": "Como trato os teus dados"
+      "link": "Como trato os teus dados",
+      "walls": "{{n}} paredes, como a imprimiria"
     },
     "ways": {
       "title": "Três maneiras de começar",

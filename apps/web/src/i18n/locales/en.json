@@ -126,7 +126,8 @@
     "privacy": {
       "text": "I work right here, on your computer. Your file never leaves this browser, unless you send it to a print shop yourself.",
       "small": "If you ask an AI for help, it sees seven pictures of the part and its measurements, never the file.",
-      "link": "How I handle your data"
+      "link": "How I handle your data",
+      "walls": "{{n}} walls, as I'd print it"
     },
     "ways": {
       "title": "Three ways in",
