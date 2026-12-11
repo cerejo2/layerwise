@@ -1149,5 +1149,41 @@
     "building": "A construí-la aqui com o Manifold",
     "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
     "triangles": "{{count}} triângulos"
+  },
+  "molten": {
+    "variant": {
+      "label": "Ambiente",
+      "ember": "Brasa",
+      "chrome": "Cromado",
+      "silk": "Seda"
+    },
+    "hero": {
+      "kicker": "Para impressoras FDM · no teu browser",
+      "layer": "Camada",
+      "nozzle": "Bico",
+      "bed": "Mesa",
+      "drag": "Arrasta em qualquer lado para rodar a mesa",
+      "part": "Na mesa: um suporte de motor NEMA 17, construído e impresso aqui"
+    },
+    "study": {
+      "kicker": "Uma peça a sério, calculada no teu computador",
+      "drawn": "Como foi desenhada",
+      "drawnBody": "O vermelho é o que imprimiria no ar. A correia puxa a face do motor para cima, e as camadas têm de aguentar essa força.",
+      "search": "Todas as posições",
+      "searchBody": "Cada posição avaliada para resistência em PETG: o suporte de que precisa, a altura, a estabilidade e como a força da correia apanha as camadas.",
+      "waiting": "A testar todas as posições",
+      "pick": "A minha escolha",
+      "pickBody": "Impressa outra vez, tal como a mandaria para o teu slicer",
+      "pose": "Posição"
+    },
+    "ring": {
+      "title": "Traz-me as difíceis",
+      "body": "Engrenagens, ventilação, treliças, furações. Construí cada uma aqui, a partir do mesmo tipo de receita que o Claude escreve no chat. Arrasta para as rodar.",
+      "count": "{{n}} de {{total}}"
+    },
+    "final": {
+      "drop": "Ou larga um ficheiro em qualquer sítio desta página"
+    },
+    "footer": "Molten · um estudo de design do Layerwise"
   }
 }

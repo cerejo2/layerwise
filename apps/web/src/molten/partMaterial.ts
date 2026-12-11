@@ -71,6 +71,7 @@ const fragment = /* glsl */ `
       vec3 cap = mix(uPlastic * 0.35, uPlastic * 0.6, line);
       cap = mix(cap, mix(uHot, uCore, line * 0.6), uHeat * (0.55 + 0.45 * line));
       gl_FragColor = vec4(mix(cap, uGround, uDim), 1.0);
+      #include <colorspace_fragment>
       return;
     }
 
@@ -117,6 +118,7 @@ const fragment = /* glsl */ `
 
     col = mix(col, uGround, uDim);
     gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
   }
 `;
 
