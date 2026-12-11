@@ -18948,6 +18948,25 @@ var en_default = {
       install: "Nothing to install",
       slicers: "Opens in PrusaSlicer, OrcaSlicer and Bambu Studio"
     },
+    play: {
+      title: "Your turn",
+      hint: "Drag the part to turn it, or click a face to lay it on the bed. I measure each pose as you go",
+      asDrawn: "As drawn",
+      yours: "Your pose",
+      minePose: "My pick",
+      choose: "Now show me yours",
+      searching: "Trying every way up",
+      tried: "I tried {{count}} ways in {{ms}} ms, here on your computer",
+      same: "You found my pick",
+      beats: "Yours beats {{count}} of my {{total}}",
+      again: "Start again",
+      label: {
+        face: "Lay it on this face",
+        support: "Support I'd need: {{cm3}} cm\xB3",
+        arrow: "The shelf's weight",
+        drag: "Let go to set it down"
+      }
+    },
     skip: "Skip to the settings",
     loading: "Printing the part",
     partLabel: "Shelf bracket",
@@ -20029,6 +20048,25 @@ var pt_default = {
       free: "Gr\xE1tis",
       install: "Nada para instalar",
       slicers: "Abre no PrusaSlicer, no OrcaSlicer e no Bambu Studio"
+    },
+    play: {
+      title: "A tua vez",
+      hint: "Arrasta a pe\xE7a para a rodar, ou clica numa face para a deitar na mesa. Me\xE7o cada posi\xE7\xE3o \xE0 medida que mexes",
+      asDrawn: "Como foi desenhada",
+      yours: "A tua posi\xE7\xE3o",
+      minePose: "A minha escolha",
+      choose: "Agora mostra-me a tua",
+      searching: "A testar todas as posi\xE7\xF5es",
+      tried: "Testei {{count}} posi\xE7\xF5es em {{ms}} ms, aqui no teu computador",
+      same: "Encontraste a minha escolha",
+      beats: "A tua \xE9 melhor do que {{count}} das minhas {{total}}",
+      again: "Recome\xE7ar",
+      label: {
+        face: "Deitar nesta face",
+        support: "Suporte de que precisaria: {{cm3}} cm\xB3",
+        arrow: "O peso da prateleira",
+        drag: "Larga para a pousar"
+      }
     },
     skip: "Saltar para as defini\xE7\xF5es",
     loading: "A imprimir a pe\xE7a",
