@@ -51,6 +51,12 @@ export function startLanding(
       tl.to(q('h1[data-hero]'), { opacity: 0, ...heroOut }, HERO_OUT.from);
       tl.to(q('div[data-hero]'), { autoAlpha: 0, ...heroOut }, HERO_OUT.from);
       tl.fromTo(
+        q('[data-meta].opacity-0'),
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: FADE },
+        STEPS[0].from,
+      );
+      tl.fromTo(
         q('[data-readouts]'),
         { opacity: 0, y: 16 },
         { opacity: 1, y: 0, duration: FADE },

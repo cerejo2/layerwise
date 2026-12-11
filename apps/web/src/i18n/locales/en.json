@@ -25,6 +25,25 @@
       "install": "Nothing to install",
       "slicers": "Opens in PrusaSlicer, OrcaSlicer and Bambu Studio"
     },
+    "play": {
+      "title": "Your turn",
+      "hint": "Drag the part to turn it, or click a face to lay it on the bed. I measure each pose as you go",
+      "asDrawn": "As drawn",
+      "yours": "Your pose",
+      "minePose": "My pick",
+      "choose": "Now show me yours",
+      "searching": "Trying every way up",
+      "tried": "I tried {{count}} ways in {{ms}} ms, here on your computer",
+      "same": "You found my pick",
+      "beats": "Yours beats {{count}} of my {{total}}",
+      "again": "Start again",
+      "label": {
+        "face": "Lay it on this face",
+        "support": "Support I'd need: {{cm3}} cm³",
+        "arrow": "The shelf's weight",
+        "drag": "Let go to set it down"
+      }
+    },
     "skip": "Skip to the settings",
     "loading": "Printing the part",
     "partLabel": "Shelf bracket",

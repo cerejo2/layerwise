@@ -13,6 +13,8 @@ import { appHref } from '../account/index';
 import { AppHeader } from '../components/AppHeader';
 import { PrintingLayers } from '../components/PrintingLayers';
 import { onFirstIntent } from '../lib/whenIdle';
+import { createPlay } from './play';
+import { PlayPanel, PointerLabel } from './PlayPanel';
 import type { StoryProgress } from './progress';
 import type { Story as StoryData, StoryPose } from './story';
 import saved from './story.json';
@@ -24,6 +26,11 @@ const StoryScene = lazy(() => import('./StoryScene'));
 const story = saved as unknown as StoryData;
 const [AS_DRAWN, , ON_BACK, PICK] = story.poses;
 const LOWER_PCT = Math.round((1 - PICK.height / AS_DRAWN.height) * 100);
+const AS_DRAWN_READOUT = {
+  support: AS_DRAWN.support,
+  height: AS_DRAWN.height,
+  along: AS_DRAWN.alongLoad,
+};
 const STEP_KEYS = ['holds', 'search', 'pick'] as const;
 
 export interface StoryProps {
@@ -39,6 +46,17 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
   const section = useRef<HTMLElement>(null);
   const [load, setLoad] = useState(false);
   const [ready, setReady] = useState(false);
+  // Your turn (play.ts): on a computer with motion allowed, the part answers the pointer.
+  const [play] = useState(createPlay);
+  const [desk, setDesk] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const update = () => setDesk(m.matches);
+    update();
+    m.addEventListener('change', update);
+    return () => m.removeEventListener('change', update);
+  }, []);
+  const playing = motion && desk ? play : null;
   // The 3D (three.js and its first frames) waits for you: your first scroll, touch, pointer or
   // key, or a quiet moment a few seconds in. The headline is the first thing you see.
   useEffect(() => onFirstIntent(() => setLoad(true)), []);
@@ -118,7 +136,12 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
       <div className="lw-stage sticky top-0 h-svh min-h-[34rem] overflow-clip bg-viewport motion-reduce:relative">
         {load && (
           <Suspense fallback={null}>
-            <StoryScene progress={progress} still={!motion} onReady={() => setReady(true)} />
+            <StoryScene
+              progress={progress}
+              still={!motion}
+              play={playing}
+              onReady={() => setReady(true)}
+            />
           </Suspense>
         )}
         {!ready && (
@@ -140,7 +163,7 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
           <div className="absolute inset-x-4 top-[calc(4.75rem+2svh)] sm:inset-x-6 wide:inset-x-12 wide:top-[15svh]">
             <h1
               data-hero
-              className="pointer-events-auto max-w-[17ch] text-[clamp(2.4rem,min(5.6vw,9.5svh),6rem)] leading-[0.98] font-medium tracking-[-0.04em] text-balance sm:max-w-none"
+              className="max-w-[17ch] text-[clamp(2.4rem,min(5.6vw,9.5svh),6rem)] leading-[0.98] font-medium tracking-[-0.04em] text-balance sm:max-w-none"
             >
               <span className="lw-enter block">{t('landing.title1')}</span>
               <span className="lw-enter block text-fg-muted" style={{ animationDelay: '110ms' }}>
@@ -258,33 +281,44 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
             )}
           </div>
 
-          {/* Bottom right: which part, and how far along the story is. */}
+          {/* Bottom right: your turn in the first screen, then which part and how far along the
+              story is; and the way past it. */}
           {motion && (
             <div
-              className="lw-enter pointer-events-auto absolute right-12 bottom-[8svh] hidden w-60 flex-col gap-2 wide:flex"
+              className="lw-enter pointer-events-auto absolute right-12 bottom-[8svh] hidden flex-col items-end gap-2 wide:flex"
               style={{ animationDelay: '520ms' }}
             >
-              <p
-                aria-hidden="true"
-                className="flex justify-between gap-4 font-mono text-xs whitespace-nowrap text-fg-subtle"
-              >
-                <span>{t('landing.partLabel')}</span>
-                <span ref={index} className="tabular" />
-              </p>
-              <span aria-hidden="true" className="block h-px overflow-hidden bg-border">
-                <span data-bar className="block h-full origin-left scale-x-0 bg-fg-muted" />
-              </span>
-              <button
-                type="button"
-                onClick={skip}
-                className={`${button.ghost} -mx-2 mt-1 self-end px-2`}
-              >
+              <div className="relative">
+                {playing && (
+                  <div data-hero>
+                    {ready && <PlayPanel play={playing} asDrawn={AS_DRAWN_READOUT} />}
+                  </div>
+                )}
+                <div
+                  data-meta
+                  className={`pointer-events-none flex w-60 flex-col gap-2 ${playing ? 'absolute right-0 bottom-0 opacity-0' : ''}`}
+                >
+                  <p
+                    aria-hidden="true"
+                    className="flex justify-between gap-4 font-mono text-xs whitespace-nowrap text-fg-subtle"
+                  >
+                    <span>{t('landing.partLabel')}</span>
+                    <span ref={index} className="tabular" />
+                  </p>
+                  <span aria-hidden="true" className="block h-px overflow-hidden bg-border">
+                    <span data-bar className="block h-full origin-left scale-x-0 bg-fg-muted" />
+                  </span>
+                </div>
+              </div>
+              <button type="button" onClick={skip} className={`${button.ghost} -mx-2 mt-1 px-2`}>
                 {t('landing.skip')}
               </button>
             </div>
           )}
         </div>
       </div>
+
+      {playing && ready && <PointerLabel play={playing} support={AS_DRAWN.support} />}
 
       {/* Reduced motion: the story as plain text, with the engine's numbers. */}
       {!motion && (

@@ -25,6 +25,25 @@
       "install": "Nada para instalar",
       "slicers": "Abre no PrusaSlicer, no OrcaSlicer e no Bambu Studio"
     },
+    "play": {
+      "title": "A tua vez",
+      "hint": "Arrasta a peça para a rodar, ou clica numa face para a deitar na mesa. Meço cada posição à medida que mexes",
+      "asDrawn": "Como foi desenhada",
+      "yours": "A tua posição",
+      "minePose": "A minha escolha",
+      "choose": "Agora mostra-me a tua",
+      "searching": "A testar todas as posições",
+      "tried": "Testei {{count}} posições em {{ms}} ms, aqui no teu computador",
+      "same": "Encontraste a minha escolha",
+      "beats": "A tua é melhor do que {{count}} das minhas {{total}}",
+      "again": "Recomeçar",
+      "label": {
+        "face": "Deitar nesta face",
+        "support": "Suporte de que precisaria: {{cm3}} cm³",
+        "arrow": "O peso da prateleira",
+        "drag": "Larga para a pousar"
+      }
+    },
     "skip": "Saltar para as definições",
     "loading": "A imprimir a peça",
     "partLabel": "Suporte de prateleira",
