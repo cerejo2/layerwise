@@ -1,0 +1,215 @@
+/*
+ * Gallery (claude/design-gallery): the parts as a collection on an endless wall. Editorial serif,
+ * catalogue numbers, frames. Three rooms: Museum (plaster casts on warm white), Noir (casts in the
+ * dark with a gold rim) and Riso (two fluorescent inks in halftone on paper).
+ */
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/inter-tight/wght.css';
+
+:root[data-variant='museum'],
+:root:not([data-variant]) {
+  --ga-bg: #f1ede4;
+  --ga-fg: #171614;
+  --ga-muted: #6a655c;
+  --ga-line: rgb(23 22 20 / 0.14);
+  --ga-frame: #e9e3d7;
+  --ga-frame-2: #f6f2ea;
+  --ga-card: #fbf9f4;
+  --ga-accent: #a3311c;
+  --ga-on-accent: #fbf9f4;
+  --ga-part: #f7f3ec;
+  --ga-ink-a: #ffffff;
+  --ga-ink-b: #ffffff;
+  --ga-rim: #ffffff;
+  --ga-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 30px 50px -30px rgb(60 45 20 / 0.35);
+}
+
+:root[data-variant='noir'] {
+  --ga-bg: #09090a;
+  --ga-fg: #ece6da;
+  --ga-muted: #8e877b;
+  --ga-line: rgb(236 230 218 / 0.12);
+  --ga-frame: #0f0f11;
+  --ga-frame-2: #1d1b19;
+  --ga-card: #121214;
+  --ga-accent: #d8ad60;
+  --ga-on-accent: #09090a;
+  --ga-part: #3b3936;
+  --ga-ink-a: #ffffff;
+  --ga-ink-b: #ffffff;
+  --ga-rim: #e2b66b;
+  --ga-shadow: 0 0 0 1px rgb(236 230 218 / 0.06) inset;
+}
+
+:root[data-variant='riso'] {
+  --ga-bg: #efe6d8;
+  --ga-fg: #1f45c4;
+  --ga-muted: #5a6fb8;
+  --ga-line: rgb(31 69 196 / 0.22);
+  --ga-frame: #f6eee2;
+  --ga-frame-2: #f6eee2;
+  --ga-card: #f6eee2;
+  --ga-accent: #ff3f9a;
+  --ga-on-accent: #f6eee2;
+  --ga-part: #f6eee2;
+  --ga-ink-a: #ff4fa3;
+  --ga-ink-b: #2a52d8;
+  --ga-rim: #ff4fa3;
+  --ga-shadow: none;
+}
+
+:root {
+  --ga-swatch-museum: #e9e3d7;
+  --ga-swatch-noir: #09090a;
+  --ga-swatch-riso: #ff4fa3;
+}
+
+@layer components {
+  .ga-root {
+    --ga-serif: 'Instrument Serif', 'Times New Roman', serif;
+    --ga-sans: 'Inter Tight Variable', 'IBM Plex Sans', system-ui, sans-serif;
+    font-family: var(--ga-sans);
+    background: var(--ga-bg);
+    color: var(--ga-fg);
+    transition:
+      background-color 600ms var(--lw-ease-out),
+      color 600ms var(--lw-ease-out);
+  }
+  .ga-serif {
+    font-family: var(--ga-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 0.92;
+  }
+  .ga-caps {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .ga-muted {
+    color: var(--ga-muted);
+  }
+  .ga-accent {
+    color: var(--ga-accent);
+  }
+  .ga-line {
+    border-color: var(--ga-line);
+  }
+
+  /* A frame on the wall: the picture area on top, the label below. */
+  .ga-frame {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    background: var(--ga-frame);
+    box-shadow: var(--ga-shadow);
+    transition:
+      transform 500ms var(--lw-ease-out),
+      background-color 600ms;
+  }
+  :root[data-variant='noir'] .ga-frame {
+    background: radial-gradient(70% 55% at 50% 30%, var(--ga-frame-2), var(--ga-frame) 70%);
+  }
+  :root[data-variant='riso'] .ga-frame {
+    border: 1.5px solid var(--ga-fg);
+    border-radius: 0;
+  }
+  .ga-frame[data-hover='true'] {
+    transform: translateY(-6px);
+  }
+  .ga-frame:focus-visible {
+    outline: 2px solid var(--ga-accent);
+    outline-offset: 6px;
+  }
+
+  .ga-card {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem;
+    border: 1px solid var(--ga-line);
+    background: var(--ga-card);
+  }
+  :root[data-variant='riso'] .ga-card {
+    border: 1.5px solid var(--ga-fg);
+  }
+
+  .ga-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--ga-fg);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 200ms,
+      color 200ms;
+  }
+  .ga-btn[data-solid] {
+    background: var(--ga-fg);
+    color: var(--ga-bg);
+  }
+  .ga-btn:hover {
+    background: var(--ga-fg);
+    color: var(--ga-bg);
+  }
+  .ga-btn[data-solid]:hover {
+    background: var(--ga-accent);
+    border-color: var(--ga-accent);
+    color: var(--ga-on-accent);
+  }
+  .ga-btn:focus-visible,
+  .ga-chip:focus-visible,
+  .ga-link:focus-visible {
+    outline: 2px solid var(--ga-accent);
+    outline-offset: 3px;
+  }
+  .ga-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    color: var(--ga-muted);
+    cursor: pointer;
+  }
+  .ga-chip:hover {
+    color: var(--ga-fg);
+  }
+  .ga-chip[aria-pressed='true'] {
+    color: var(--ga-fg);
+    box-shadow: 0 0 0 1px var(--ga-fg) inset;
+  }
+  .ga-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--swatch);
+    box-shadow: 0 0 0 1px var(--ga-line);
+  }
+  .ga-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .ga-link:hover {
+    color: var(--ga-accent);
+  }
+
+  .ga-panel {
+    background: var(--ga-card);
+    border-left: 1px solid var(--ga-line);
+  }
+  :root[data-variant='riso'] .ga-title {
+    text-shadow: 3px 2px 0 color-mix(in oklab, var(--ga-accent) 75%, transparent);
+  }
+}

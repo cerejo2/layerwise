@@ -4,7 +4,7 @@ import { AuthFailure, type AuthError } from './account/auth';
 import { accountsOn, auth, useSession } from './account/index';
 import { Backdrop } from './components/Backdrop';
 import { PrintingLayers } from './components/PrintingLayers';
-import { Landing } from './landing/Landing';
+import { GalleryLanding } from './gallery/GalleryLanding';
 
 // three.js, the engine worker and the AI providers only load when a 3D screen is opened.
 const DebugPage = lazy(() => import('./debug/DebugPage'));
@@ -122,7 +122,7 @@ export function App() {
   // A plain word the app doesn't know: the page that came off the bed. Anything else (a sign-in's
   // tokens, a jump inside the landing) stays on the landing.
   if (/^#[a-z][a-z-]*$/i.test(hash) && hash !== '#main') return page(<NotFoundPage />);
-  return <Landing />;
+  return <GalleryLanding />;
 }
 
 function PageLoading() {

@@ -1149,5 +1149,33 @@
     "building": "Building it here with Manifold",
     "tried": "I tried {{count}} ways up in {{ms}} ms, on your computer",
     "triangles": "{{count}} triangles"
+  },
+  "gallery": {
+    "variant": {
+      "label": "Room",
+      "museum": "Museum",
+      "noir": "Noir",
+      "riso": "Riso"
+    },
+    "collection": "The collection",
+    "hint": "Drag in any direction. Click a part to see how I'd print it",
+    "kind": {
+      "fixture": "Test part",
+      "showpiece": "Showpiece"
+    },
+    "no": "No. {{n}}",
+    "index": "Index",
+    "indexTitle": "Every part in the collection",
+    "home": "Back to the title",
+    "where": "Where you are on the wall",
+    "plate": {
+      "drawn": "As drawn",
+      "pick": "My pick",
+      "goal": "Ranked for {{goal}}",
+      "load": "Load across layers",
+      "close": "Back to the collection",
+      "open": "Open it in the tool"
+    },
+    "footer": "Gallery · a Layerwise design study"
   }
 }
