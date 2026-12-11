@@ -33,6 +33,8 @@ export interface Study {
   /** The engine's pick for strength, then the runners-up. */
   pick: StudyPose & { reasons: Reason[] };
   others: StudyPose[];
+  /** Every pose tried, in the order the engine tried them: down, and support in mm³. */
+  poses: { down: Vec3; support: number }[];
 }
 
 const built = new Map<ShowpieceId, Promise<BuiltPiece>>();
@@ -89,6 +91,7 @@ export function studyShowpiece(id: ShowpieceId): Promise<Study> {
       others: rest
         .slice(0, 3)
         .map((o) => ({ down: o.evaluation.down, metrics: o.evaluation.metrics })),
+      poses: search.evaluations.map((e) => ({ down: e.down, support: e.metrics.supportVolume })),
     };
   });
   studies.set(id, job);
