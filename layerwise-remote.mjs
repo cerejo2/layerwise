@@ -18996,7 +18996,8 @@ var en_default = {
       },
       panel: "{{part}} \xB7 on its side \xB7 {{material}}",
       plastic: "Plastic",
-      time: "Time"
+      time: "Time",
+      open: "Open this bracket"
     },
     privacy: {
       text: "I work right here, on your computer. Your file never leaves this browser, unless you send it to a print shop yourself.",
@@ -20071,7 +20072,8 @@ var pt_default = {
       },
       panel: "{{part}} \xB7 de lado \xB7 {{material}}",
       plastic: "Pl\xE1stico",
-      time: "Tempo"
+      time: "Tempo",
+      open: "Abrir este suporte"
     },
     privacy: {
       text: "Trabalho aqui mesmo, no teu computador. O teu ficheiro nunca sai deste browser, a n\xE3o ser que o envies tu a uma loja de impress\xE3o.",
