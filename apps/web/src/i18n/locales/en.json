@@ -1123,5 +1123,90 @@
     "limitsBody": "Functional parts: hooks, brackets, boxes, lids, spacers, adapters, knobs. Organic shapes such as figures are out of reach of a recipe; for those, open your own file in the app.\n\nThe engine decides how to print and Claude explains its reasons. Time and filament are ranges, not a slicer: check the slicer’s numbers before you print.",
     "partsTitle": "Your parts",
     "partsBody": "Each part made in the chat is kept in your account as its recipe, the shapes and measures it’s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink Claude in its connector settings. The connector never sees your chat, only what Claude passes to my tools."
+  },
+  "showpieces": {
+    "names": {
+      "nemaMount": "NEMA 17 motor mount",
+      "spurGear": "Spur gear, 36 teeth",
+      "impeller": "Blower impeller",
+      "enclosure": "Electronics enclosure",
+      "droneFrame": "5-inch quad frame",
+      "latticeShade": "Diagrid lamp shade",
+      "knurledKnob": "Knurled knob, M5",
+      "pillowBlock": "Pillow block, 608 bearing"
+    },
+    "notes": {
+      "nemaMount": "31 mm hole square, a 22 mm pilot, slots to tension the belt",
+      "spurGear": "Module 1.5, involute teeth, a D bore and a set screw",
+      "impeller": "Twelve backward-curved blades on a 62 mm disc",
+      "enclosure": "Honeycomb vents, four standoffs, a USB-C port, a lip for the lid",
+      "droneFrame": "16 mm motor patterns, a 30.5 mm stack, lightening slots",
+      "latticeShade": "Diamond windows that print without support",
+      "knurledKnob": "24 grip grooves and a trap for the nut",
+      "pillowBlock": "Two 608 seats with a shoulder between them"
+    },
+    "open": "Open it in the tool",
+    "building": "Building it here with Manifold",
+    "tried": "I tried {{count}} ways up in {{ms}} ms, on your computer",
+    "triangles": "{{count}} triangles"
+  },
+  "firmware": {
+    "variant": {
+      "label": "Screen",
+      "phosphor": "Phosphor",
+      "amber": "Amber",
+      "lcd": "LCD"
+    },
+    "boot": {
+      "line1": "Layerwise firmware, built for FDM printers",
+      "line2": "Engine: orientation, settings and cuts, in this browser",
+      "line3": "Checking the bed… flat",
+      "line4": "Building the showpieces with Manifold",
+      "line5": "Ready",
+      "skip": "Press any key to skip"
+    },
+    "windows": {
+      "main": "LAYERWISE.EXE",
+      "view": "VIEW.3D",
+      "term": "TERMINAL",
+      "readme": "README.TXT",
+      "close": "Close",
+      "front": "Bring to front"
+    },
+    "status": {
+      "engine": "Engine",
+      "idle": "idle",
+      "busy": "searching",
+      "parts": "Parts built",
+      "fps": "Frames a second, here"
+    },
+    "view": {
+      "drag": "Drag to turn it",
+      "prev": "Previous part",
+      "next": "Next part",
+      "pose": "My pick",
+      "drawn": "As drawn",
+      "orient": "ORIENT"
+    },
+    "term": {
+      "prompt": "Type a command",
+      "welcome": "Type help for the commands. Try orient.",
+      "help": "Commands: help, parts, show <n>, orient, open <n>, clear, lang, screen <phosphor|amber|lcd>, G28, M84, M115, M300",
+      "unknown": "I don't know {{cmd}}. Type help",
+      "parts": "{{n}}  {{name}}",
+      "showing": "On screen: {{name}}",
+      "orienting": "Trying every way up for {{name}}…",
+      "result": "Tried {{count}} ways in {{ms}} ms. As drawn: {{s0}} cm³ of support, {{h0}} mm tall. My pick: {{s1}} cm³, {{h1}} mm",
+      "opening": "Opening {{name}} in the tool",
+      "badNumber": "Give me a part number from 1 to {{max}}",
+      "home": "G28: the windows are back home",
+      "off": "M84: motors off, nothing moves by itself",
+      "beep": "M300: beep",
+      "lang": "Language: English"
+    },
+    "readme": {
+      "title": "Read me"
+    },
+    "footer": "Firmware · a Layerwise design study"
   }
 }
