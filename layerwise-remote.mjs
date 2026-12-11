@@ -18937,6 +18937,96 @@ var en_default = {
     openFile: "Choose a file",
     dropNow: "Drop it to open it"
   },
+  landing: {
+    title1: "Tell me what it's for.",
+    title2: "I'll tell you which way up.",
+    subtitle: "I try about two hundred ways to put your part on the bed, pick the one that suits its job, and give you the settings and my reasons. All here, in your browser.",
+    open: "Open a part",
+    watch: "Watch me choose",
+    loading: "Printing the part",
+    partLabel: "Shelf bracket",
+    sceneLabel: "The shelf bracket on the bed, turning as you scroll from the way it was drawn to the pose I pick",
+    stepIndex: "{{n}} of {{total}}",
+    steps: {
+      holds: {
+        title: "It holds a shelf",
+        body: "So strength comes first. As drawn, the arm hangs in the air: it needs support, and the shelf's weight pries the layers apart."
+      },
+      search: {
+        title: "I try {{count}} ways up",
+        body: "Each one scored for this job: the support it needs, its height, how steady it stands, and how the load meets the layers."
+      },
+      pick: {
+        title: "On its side",
+        body: "My pick. The shelf's weight runs along the layers, nothing needs support, and it stands {{pct}}% lower."
+      }
+    },
+    now: {
+      upsideDown: "Upside down: no support, but the weight still pries the layers apart",
+      onBack: "On its back: the layers run along the load, but it's still {{mm}} mm tall"
+    },
+    readout: {
+      support: "Support",
+      height: "Height",
+      load: "The shelf's weight",
+      tried: "Ways tried",
+      along: "Along the layers",
+      across: "Across the layers",
+      summary: "Support {{cm3}} cm\xB3, height {{mm}} mm, the weight {{load}}",
+      alongShort: "along the layers",
+      acrossShort: "across the layers"
+    },
+    shelf: {
+      title: "Six parts, six lessons"
+    },
+    output: {
+      title: "What you take to the printer",
+      body: "A file that opens in your slicer with the part already turned and my settings filled in.",
+      file: {
+        title: "The file",
+        body: "A 3MF for PrusaSlicer, OrcaSlicer or Bambu Studio, with the part on the bed and the settings in it. Or an STL and a settings sheet for any other slicer."
+      },
+      cut: {
+        title: "Too big for your bed",
+        body: "I cut it into pieces that fit, with holes for dowels to join them."
+      },
+      report: {
+        title: "The report",
+        body: "A PDF with the pose, the settings and my reasons, to keep or to send to a client."
+      },
+      panel: "{{part}} \xB7 on its side \xB7 {{material}}",
+      plastic: "Plastic",
+      time: "Time"
+    },
+    privacy: {
+      text: "I work right here, on your computer. Your file never leaves this browser, unless you send it to a print shop yourself.",
+      small: "If you ask an AI for help, it sees seven pictures of the part and its measurements, never the file.",
+      link: "How I handle your data"
+    },
+    ways: {
+      title: "Three ways in",
+      browser: {
+        title: "In your browser",
+        body: "Open a part, tell me what it's for, and take the file to your slicer. There's nothing to install.",
+        link: "Open a part"
+      },
+      chat: {
+        title: "In your chat",
+        body: "Ask Claude for a part in words: I build it, find the best way to print it, and the app makes the file.",
+        link: "Make one in Claude"
+      },
+      shop: {
+        title: "For print shops",
+        body: "Give your clients a link. They send the part, I quote it with your prices, and it lands in your queue.",
+        link: "Set up your shop"
+      }
+    },
+    final: {
+      title: "Show me the part",
+      body: "STL, 3MF or OBJ. I read it here, in your browser, and never send it anywhere.",
+      sample: "Start with one of mine"
+    }
+  },
   showroom: {
     title: "No file at hand? Try one of mine",
     hint: "Each one turns to the pose I'd pick for it. Open one and I'll run the whole search on it.",
@@ -19921,6 +20011,96 @@ var pt_default = {
     tryEngine: "V\xEA como eu escolho",
     openFile: "Escolher ficheiro",
     dropNow: "Larga-a para a abrir"
+  },
+  landing: {
+    title1: "Diz-me para que serve.",
+    title2: "Eu digo-te de que lado imprimir.",
+    subtitle: "Experimento cerca de duzentas maneiras de p\xF4r a pe\xE7a na mesa, escolho a que serve o trabalho dela e dou-te as defini\xE7\xF5es e as minhas raz\xF5es. Tudo aqui, no teu browser.",
+    open: "Abrir uma pe\xE7a",
+    watch: "V\xEA-me escolher",
+    loading: "A imprimir a pe\xE7a",
+    partLabel: "Suporte de prateleira",
+    sceneLabel: "O suporte de prateleira na mesa, a rodar enquanto fazes scroll, da forma como foi desenhado at\xE9 \xE0 posi\xE7\xE3o que escolho",
+    stepIndex: "{{n}} de {{total}}",
+    steps: {
+      holds: {
+        title: "Segura uma prateleira",
+        body: "Por isso, a resist\xEAncia vem primeiro. Como foi desenhado, o bra\xE7o fica no ar: precisa de suporte, e o peso da prateleira separa as camadas."
+      },
+      search: {
+        title: "Experimento {{count}} posi\xE7\xF5es",
+        body: "Cada uma avaliada para este trabalho: o suporte de que precisa, a altura, a estabilidade, e como a carga apanha as camadas."
+      },
+      pick: {
+        title: "De lado",
+        body: "A minha escolha. O peso da prateleira segue as camadas, nada precisa de suporte e fica {{pct}}% mais baixo."
+      }
+    },
+    now: {
+      upsideDown: "Ao contr\xE1rio: sem suporte, mas o peso continua a separar as camadas",
+      onBack: "De costas: as camadas seguem a carga, mas continua com {{mm}} mm de altura"
+    },
+    readout: {
+      support: "Suporte",
+      height: "Altura",
+      load: "O peso da prateleira",
+      tried: "Posi\xE7\xF5es testadas",
+      along: "Segue as camadas",
+      across: "Contra as camadas",
+      summary: "Suporte {{cm3}} cm\xB3, altura {{mm}} mm, o peso {{load}}",
+      alongShort: "segue as camadas",
+      acrossShort: "vai contra as camadas"
+    },
+    shelf: {
+      title: "Seis pe\xE7as, seis li\xE7\xF5es"
+    },
+    output: {
+      title: "O que levas para a impressora",
+      body: "Um ficheiro que abre no teu slicer com a pe\xE7a j\xE1 virada e as minhas defini\xE7\xF5es preenchidas.",
+      file: {
+        title: "O ficheiro",
+        body: "Um 3MF para o PrusaSlicer, o OrcaSlicer ou o Bambu Studio, com a pe\xE7a na mesa e as defini\xE7\xF5es l\xE1 dentro. Ou um STL e uma folha de defini\xE7\xF5es para qualquer outro slicer."
+      },
+      cut: {
+        title: "Grande demais para a tua mesa",
+        body: "Corto-a em pe\xE7as que cabem, com furos para cavilhas que as juntam."
+      },
+      report: {
+        title: "O relat\xF3rio",
+        body: "Um PDF com a posi\xE7\xE3o, as defini\xE7\xF5es e as minhas raz\xF5es, para guardares ou enviares a um cliente."
+      },
+      panel: "{{part}} \xB7 de lado \xB7 {{material}}",
+      plastic: "Pl\xE1stico",
+      time: "Tempo"
+    },
+    privacy: {
+      text: "Trabalho aqui mesmo, no teu computador. O teu ficheiro nunca sai deste browser, a n\xE3o ser que o envies tu a uma loja de impress\xE3o.",
+      small: "Se pedires ajuda a uma IA, ela v\xEA sete imagens da pe\xE7a e as medidas, nunca o ficheiro.",
+      link: "Como trato os teus dados"
+    },
+    ways: {
+      title: "Tr\xEAs maneiras de come\xE7ar",
+      browser: {
+        title: "No teu browser",
+        body: "Abre uma pe\xE7a, diz-me para que serve e leva o ficheiro para o teu slicer. N\xE3o h\xE1 nada para instalar.",
+        link: "Abrir uma pe\xE7a"
+      },
+      chat: {
+        title: "No teu chat",
+        body: "Pede uma pe\xE7a ao Claude por palavras: eu construo-a, encontro a melhor forma de a imprimir e a app faz o ficheiro.",
+        link: "Fazer uma no Claude"
+      },
+      shop: {
+        title: "Para lojas de impress\xE3o",
+        body: "D\xE1 um link aos teus clientes. Eles enviam a pe\xE7a, eu fa\xE7o o or\xE7amento com os teus pre\xE7os e ela entra na tua fila.",
+        link: "Criar a tua loja"
+      }
+    },
+    final: {
+      title: "Mostra-me a pe\xE7a",
+      body: "STL, 3MF ou OBJ. Leio-a aqui, no teu browser, e nunca a envio para lado nenhum.",
+      sample: "Come\xE7ar com uma das minhas"
+    }
   },
   showroom: {
     title: "Sem ficheiro \xE0 m\xE3o? Experimenta uma das minhas",
