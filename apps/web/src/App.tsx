@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthFailure, type AuthError } from './account/auth';
 import { accountsOn, auth, useSession } from './account/index';
+import { Backdrop } from './components/Backdrop';
 import { PrintingLayers } from './components/PrintingLayers';
 import { Landing } from './landing/Landing';
 
@@ -74,12 +75,22 @@ export function App() {
   const hash = useHash();
   const session = useSession();
   const { finishing, failure } = useFinishSignIn();
-  const page = (node: ReactNode) => <Suspense fallback={<PageLoading />}>{node}</Suspense>;
+  // Every page but the tool, the debug view and the pages for reading has the filament field
+  // behind it (Backdrop).
+  const page = (node: ReactNode, backdrop = true) => (
+    <>
+      {backdrop && <Backdrop />}
+      <div className="relative z-[1]">
+        <Suspense fallback={<PageLoading />}>{node}</Suspense>
+      </div>
+    </>
+  );
 
   if (finishing) return <PageLoading />;
   if (onConsentPath()) return page(<ConsentPage />);
-  if (hash === '#privacy') return page(<PrivacyPage />);
-  if (hash === '#claude') return page(<ClaudePage />);
+  // Pages for reading keep a still background: the field would move behind the words.
+  if (hash === '#privacy') return page(<PrivacyPage />, false);
+  if (hash === '#claude') return page(<ClaudePage />, false);
   if (hash === '#signin')
     return page(<SignInPage returnTo="#ask" failure={failure ?? undefined} />);
   if (hash === '#parts') {
@@ -103,9 +114,11 @@ export function App() {
   // it and moves to "#ask". The tool asks for an account (D11); the sign-in brings the person
   // back to the same part.
   if (hash === '#ask' || hash.startsWith('#make=') || hash.startsWith('#try=')) {
-    return page(accountsOn && !session ? <SignInPage returnTo={hash} /> : <ToolPage />);
+    return accountsOn && !session
+      ? page(<SignInPage returnTo={hash} />)
+      : page(<ToolPage />, false);
   }
-  if (hash === '#debug') return page(<DebugPage />);
+  if (hash === '#debug') return page(<DebugPage />, false);
   // A plain word the app doesn't know: the page that came off the bed. Anything else (a sign-in's
   // tokens, a jump inside the landing) stays on the landing.
   if (/^#[a-z][a-z-]*$/i.test(hash) && hash !== '#main') return page(<NotFoundPage />);

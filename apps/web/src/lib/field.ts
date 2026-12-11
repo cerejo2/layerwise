@@ -1,12 +1,13 @@
 /**
- * The landing page's background on a computer (design-system v2): a field of short beads of
+ * The site's background on a computer (design-system v2): a field of short beads of
  * filament, laid like a toolpath that bends as you scroll. Around the pointer they part into a
  * ring and turn to follow it, and the beads it passes heat up to the nozzle's orange, then cool
  * back to grey behind it. A click on the page sends a ring out across the field.
  *
  * Drawn in 2D, so the page keeps its one WebGL canvas per scene. It only draws while something
  * moves (the pointer, the scroll, a ring, beads still cooling) and stops when the tab is hidden.
- * Started only on a computer with motion allowed (Landing.tsx); the page is whole without it.
+ * Started only on a computer with motion allowed (components/Backdrop.tsx); the page is whole
+ * without it.
  */
 
 /** Pixels between beads at rest. */

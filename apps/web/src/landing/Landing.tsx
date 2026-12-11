@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { appHref } from '../account/index';
 import { SkipLink } from '../components/AppHeader';
+import { Backdrop } from '../components/Backdrop';
 import { durationMs, useCssVars } from '../lib/cssVars';
 import { handOver, useFileDrop } from '../lib/fileDrop';
 import { whenIdle } from '../lib/whenIdle';
@@ -57,31 +58,6 @@ export function Landing() {
     };
   }, [progress, i18n.resolvedLanguage]);
 
-  // The filament field behind the page, on a computer with motion allowed (field.ts).
-  const field = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = field.current;
-    const desk = window.matchMedia(
-      '(hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)',
-    );
-    if (!canvas || !desk.matches) return;
-    let stop = () => {};
-    let gone = false;
-    const cancel = whenIdle(() => {
-      void import('./field').then((m) => {
-        if (gone) return;
-        stop = m.startField(canvas);
-        document.documentElement.dataset.field = 'on';
-      });
-    }, 600);
-    return () => {
-      gone = true;
-      cancel();
-      stop();
-      delete document.documentElement.dataset.field;
-    };
-  }, []);
-
   // A word for whoever opens the console.
   useEffect(() => {
     const accent = getComputedStyle(document.documentElement).getPropertyValue('--lw-accent');
@@ -98,11 +74,7 @@ export function Landing() {
 
   return (
     <div ref={root} className="relative flex min-h-dvh flex-col">
-      <canvas
-        ref={field}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 size-full"
-      />
+      <Backdrop />
       <SkipLink />
       {motion && <ZRail scrollTo={scrollTo} />}
       {motion && <PrinterDisplay scrollTo={scrollTo} />}
