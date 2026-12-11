@@ -68,6 +68,8 @@ export function startField(canvas: HTMLCanvasElement): () => void {
 
   let frame = 0;
   let lastScroll = window.scrollY;
+  // M84 turns the motors off (firmware.ts): the field clears and waits for M17.
+  let stopped = document.documentElement.dataset.motors === 'off';
 
   const read = (name: string, fallback: string) =>
     getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
@@ -218,7 +220,15 @@ export function startField(canvas: HTMLCanvasElement): () => void {
   };
 
   const wake = () => {
-    if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && !document.hidden && !stopped) frame = requestAnimationFrame(draw);
+  };
+  const onMotors = (e: Event) => {
+    stopped = !(e as CustomEvent<boolean>).detail;
+    if (stopped) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    } else wake();
   };
 
   const onMove = (e: PointerEvent) => {
@@ -271,8 +281,10 @@ export function startField(canvas: HTMLCanvasElement): () => void {
   window.addEventListener('scroll', wake, { passive: true });
   window.addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('lw:motors', onMotors);
 
   return () => {
+    window.removeEventListener('lw:motors', onMotors);
     cancelAnimationFrame(frame);
     themes.disconnect();
     window.removeEventListener('pointermove', onMove);

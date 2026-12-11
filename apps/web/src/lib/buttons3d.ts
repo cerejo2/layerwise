@@ -29,6 +29,12 @@ export function installButtons3d(): () => void {
     frame = 0;
     const e = last;
     if (!e) return;
+    // M84 on the landing page turns the motors off: nothing leans until M17.
+    if (document.documentElement.dataset.motors === 'off') {
+      if (current) release(current);
+      current = null;
+      return;
+    }
     const hit =
       e.target instanceof Element ? e.target.closest<HTMLElement>('.lw-btn, .lw-card') : null;
     const button = hit && !hit.matches(':disabled, [aria-disabled="true"]') ? hit : null;

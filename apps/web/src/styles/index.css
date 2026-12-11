@@ -351,6 +351,131 @@
   }
 }
 
+/* The name at the foot of the landing (landing/Wordmark.tsx): letters made of layers. Pointing
+   at one shifts its top layers sideways, as a slipping belt would, then they step back. The
+   last letter finishes printing as it comes into view, the nozzle's line climbing it. */
+.lw-wordmark {
+  --lw-pitch: 0.052em;
+  --lw-bead: 0.036em;
+}
+.lw-glyph {
+  position: relative;
+  display: inline-block;
+}
+.lw-glyph-base,
+.lw-glyph-top {
+  display: block;
+  /* Room for the tail of a y and the dot of an i: the stripes are painted on the box only. */
+  padding-block: 0.12em 0.3em;
+  margin-block: -0.12em -0.3em;
+  color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--lw-fg-muted) 0 var(--lw-bead),
+    transparent var(--lw-bead) var(--lw-pitch)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.lw-glyph-base {
+  clip-path: inset(var(--lw-left, 0%) -0.1em -0.4em -0.1em);
+  transition: clip-path 0s 280ms;
+}
+.lw-glyph-last .lw-glyph-base {
+  transition: clip-path 1.6s steps(14, end);
+}
+.lw-glyph-top {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-0.1em -0.1em 54% -0.1em);
+  opacity: 0;
+  transition:
+    transform 260ms steps(4, end),
+    opacity 0s 280ms;
+}
+.lw-glyph-nozzle {
+  position: absolute;
+  inset-inline: 6%;
+  top: var(--lw-left, 0%);
+  height: max(2px, 0.02em);
+  background: var(--lw-accent);
+  transition:
+    top 1.6s steps(14, end),
+    opacity 0.4s 1.7s;
+}
+.lw-glyph-nozzle::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 40%;
+  width: 0.07em;
+  height: 0.1em;
+  background: var(--lw-accent);
+  animation: lw-sweep 255ms ease-in-out infinite alternate both;
+}
+.lw-glyph-last[data-done='true'] .lw-glyph-nozzle {
+  opacity: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lw-glyph:not([data-done='false']):hover .lw-glyph-base {
+    clip-path: inset(46% -0.1em -0.4em -0.1em);
+    transition: none;
+  }
+  .lw-glyph:not([data-done='false']):hover .lw-glyph-top {
+    opacity: 1;
+    transform: translateX(calc(var(--lw-shift) * 0.08em));
+    transition:
+      transform 140ms steps(3, end),
+      opacity 0s;
+  }
+}
+
+/* The Konami code (landing/PrinterDisplay.tsx): the page prints again from the bed up. */
+.lw-reprint-page {
+  background: var(--lw-bg);
+  animation: lw-page-print 1.9s steps(28, end) both;
+}
+.lw-reprint-nozzle {
+  height: 2px;
+  background: var(--lw-accent);
+  animation: lw-page-nozzle 1.9s steps(28, end) both;
+}
+@keyframes lw-page-print {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+@keyframes lw-page-nozzle {
+  from {
+    bottom: 0;
+  }
+  to {
+    bottom: 100%;
+  }
+}
+.lw-caret {
+  animation: lw-caret 1s steps(2, jump-none) infinite;
+}
+@keyframes lw-caret {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* M84 (landing/firmware.ts): the motors are off, so nothing leans or slides. */
+[data-motors='off'] :is(.lw-btn, .lw-card) {
+  --lw-rx: 0deg !important;
+  --lw-ry: 0deg !important;
+  --lw-mx: 0px !important;
+  --lw-my: 0px !important;
+}
+
 /* A landing title's line printing in (landing/motion.ts): what is printed so far shows, the
    newest layer hot on top. --lw-print runs from 130% (nothing) to 0% (all). */
 .lw-line {

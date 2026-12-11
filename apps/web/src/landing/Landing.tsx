@@ -16,7 +16,9 @@ import { Shelf } from '../showroom/Shelf';
 import { Output } from './Output';
 import { createProgress } from './progress';
 import { Story } from './Story';
+import { PrinterDisplay } from './PrinterDisplay';
 import { WayArt } from './WayArt';
+import { Wordmark } from './Wordmark';
 import { ZRail } from './ZRail';
 import { button } from '../components/button';
 
@@ -75,6 +77,18 @@ export function Landing() {
     };
   }, []);
 
+  // A word for whoever opens the console.
+  useEffect(() => {
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--lw-accent');
+    console.info(
+      `%c▬▬\n▬▬▬\n▬▬▬▬ Layerwise%c\n${t('landing.gcode.console')}`,
+      `color: ${accent}; font: 600 14px ui-monospace, monospace; line-height: 1.1`,
+      'font: 12px ui-monospace, monospace',
+    );
+    // Once per page load is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const privacy = t('landing.privacy.text');
 
   return (
@@ -86,6 +100,7 @@ export function Landing() {
       />
       <SkipLink />
       {motion && <ZRail scrollTo={scrollTo} />}
+      {motion && <PrinterDisplay scrollTo={scrollTo} />}
       <main id="main" tabIndex={-1} className="relative z-[1] flex-1">
         <Story progress={progress} motion={motion} scrollTo={scrollTo} />
         <Output />
@@ -241,6 +256,9 @@ export function Landing() {
         </section>
       </main>
 
+      <div className="relative z-[1] mx-auto w-full max-w-[1440px] px-4 sm:px-6 wide:px-12">
+        <Wordmark />
+      </div>
       <footer className="relative z-[1] mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-5 text-xs text-fg-muted sm:px-6 wide:px-12">
         <p>
           {t('footer.privacy')} ·{' '}
@@ -255,7 +273,13 @@ export function Landing() {
             {t('claude.title')}
           </a>
         </p>
-        <p className="font-mono">{t('footer.license')}</p>
+        <p className="font-mono">
+          {t('footer.license')}
+          <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">
+            {' · '}
+            {t('landing.gcode.hint')}
+          </span>
+        </p>
       </footer>
     </div>
   );

@@ -53,6 +53,19 @@
       "ways": "Três maneiras de entrar",
       "final": "Abre a tua peça"
     },
+    "gcode": {
+      "home": "G28: a ir à origem. De volta ao topo",
+      "off": "M84: motores desligados. A página fica parada",
+      "on": "M17: motores ligados",
+      "beep": "M300: é assim que uma impressora diz que acabou",
+      "firmware": "Firmware Layerwise. Percebo G28, M84, M17, M300, M117 e um código que talvez conheças",
+      "reprint": "A reimprimir a página",
+      "hint": "fala G-code, experimenta M115",
+      "console": "Viro as peças para imprimirem melhor. Escreve M115 na página para veres o que mais percebo. O motor é open source: github.com/cerejo2/layerwise"
+    },
+    "wordmark": {
+      "done": "Impressão concluída"
+    },
     "skip": "Saltar para as definições",
     "loading": "A imprimir a peça",
     "partLabel": "Suporte de prateleira",

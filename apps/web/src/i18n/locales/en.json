@@ -53,6 +53,19 @@
       "ways": "Three ways in",
       "final": "Open your part"
     },
+    "gcode": {
+      "home": "G28: homing. Back to the top",
+      "off": "M84: motors off. The page stands still",
+      "on": "M17: motors on",
+      "beep": "M300: that's how a printer says it's done",
+      "firmware": "Layerwise firmware. I understand G28, M84, M17, M300, M117 and a code you may know",
+      "reprint": "Reprinting the page",
+      "hint": "speaks G-code, try M115",
+      "console": "I turn parts the way they print best. Type M115 on the page for what else I understand. The engine is open source: github.com/cerejo2/layerwise"
+    },
+    "wordmark": {
+      "done": "Print complete"
+    },
     "skip": "Skip to the settings",
     "loading": "Printing the part",
     "partLabel": "Shelf bracket",
