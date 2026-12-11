@@ -253,12 +253,12 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
           {/* Bottom right: which part, and how far along the story is. */}
           {motion && (
             <div
-              className="lw-enter pointer-events-auto absolute right-12 bottom-[8svh] hidden w-44 flex-col gap-2 wide:flex"
+              className="lw-enter pointer-events-auto absolute right-12 bottom-[8svh] hidden w-60 flex-col gap-2 wide:flex"
               style={{ animationDelay: '520ms' }}
             >
               <p
                 aria-hidden="true"
-                className="flex justify-between font-mono text-xs text-fg-subtle"
+                className="flex justify-between gap-4 font-mono text-xs whitespace-nowrap text-fg-subtle"
               >
                 <span>{t('landing.partLabel')}</span>
                 <span ref={index} className="tabular" />

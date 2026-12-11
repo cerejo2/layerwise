@@ -346,20 +346,7 @@ function Bench({ progress, still }: { progress: StoryProgress; still: boolean })
       <directionalLight position={[-260, 160, 320]} intensity={2.4} />
       <directionalLight position={[300, 420, 80]} intensity={0.9} />
       <directionalLight position={[0, 120, -400]} intensity={0.5} />
-      <Grid
-        position={[0, -0.02, 0]}
-        args={[600, 600]}
-        cellSize={10}
-        sectionSize={50}
-        cellThickness={0.6}
-        sectionThickness={1.1}
-        cellColor={tokens['--lw-bed-cell']}
-        sectionColor={tokens['--lw-bed-section']}
-        fadeDistance={900}
-        fadeStrength={2.2}
-        followCamera={false}
-        infiniteGrid
-      />
+      <Bed cell={tokens['--lw-bed-cell']} section={tokens['--lw-bed-section']} />
       {/* The bed's frame: Z up, as the engine's. */}
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group ref={pose}>
@@ -392,6 +379,36 @@ function Bench({ progress, still }: { progress: StoryProgress; still: boolean })
         </group>
       </group>
     </>
+  );
+}
+
+/**
+ * The bed's grid, drawn first and never hiding what's under it: the support's feet stand on
+ * it, and when the load comes from below, its arrow reads through it.
+ */
+function Bed({ cell, section }: { cell: string; section: string }) {
+  const grid = useRef<THREE.Mesh>(null);
+  useLayoutEffect(() => {
+    const material = grid.current?.material as THREE.Material | undefined;
+    if (material) material.depthWrite = false;
+  }, []);
+  return (
+    <Grid
+      ref={grid}
+      renderOrder={-1}
+      position={[0, -0.02, 0]}
+      args={[600, 600]}
+      cellSize={10}
+      sectionSize={50}
+      cellThickness={0.6}
+      sectionThickness={1.1}
+      cellColor={cell}
+      sectionColor={section}
+      fadeDistance={900}
+      fadeStrength={2.2}
+      followCamera={false}
+      infiniteGrid
+    />
   );
 }
 
