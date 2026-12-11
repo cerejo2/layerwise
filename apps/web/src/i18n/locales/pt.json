@@ -14,6 +14,96 @@
     "openFile": "Escolher ficheiro",
     "dropNow": "Larga-a para a abrir"
   },
+  "landing": {
+    "title1": "Diz-me para que serve.",
+    "title2": "Eu digo-te de que lado imprimir.",
+    "subtitle": "Experimento cerca de duzentas maneiras de pôr a peça na mesa, escolho a que serve o trabalho dela e dou-te as definições e as minhas razões. Tudo aqui, no teu browser.",
+    "open": "Abrir uma peça",
+    "watch": "Vê-me escolher",
+    "loading": "A imprimir a peça",
+    "partLabel": "Suporte de prateleira",
+    "sceneLabel": "O suporte de prateleira na mesa, a rodar enquanto fazes scroll, da forma como foi desenhado até à posição que escolho",
+    "stepIndex": "{{n}} de {{total}}",
+    "steps": {
+      "holds": {
+        "title": "Segura uma prateleira",
+        "body": "Por isso, a resistência vem primeiro. Como foi desenhado, o braço fica no ar: precisa de suporte, e o peso da prateleira separa as camadas."
+      },
+      "search": {
+        "title": "Experimento {{count}} posições",
+        "body": "Cada uma avaliada para este trabalho: o suporte de que precisa, a altura, a estabilidade, e como a carga apanha as camadas."
+      },
+      "pick": {
+        "title": "De lado",
+        "body": "A minha escolha. O peso da prateleira segue as camadas, nada precisa de suporte e fica {{pct}}% mais baixo."
+      }
+    },
+    "now": {
+      "upsideDown": "Ao contrário: sem suporte, mas o peso continua a separar as camadas",
+      "onBack": "De costas: as camadas seguem a carga, mas continua com {{mm}} mm de altura"
+    },
+    "readout": {
+      "support": "Suporte",
+      "height": "Altura",
+      "load": "O peso da prateleira",
+      "tried": "Posições testadas",
+      "along": "Segue as camadas",
+      "across": "Contra as camadas",
+      "summary": "Suporte {{cm3}} cm³, altura {{mm}} mm, o peso {{load}}",
+      "alongShort": "segue as camadas",
+      "acrossShort": "vai contra as camadas"
+    },
+    "shelf": {
+      "title": "Seis peças, seis lições"
+    },
+    "output": {
+      "title": "O que levas para a impressora",
+      "body": "Um ficheiro que abre no teu slicer com a peça já virada e as minhas definições preenchidas.",
+      "file": {
+        "title": "O ficheiro",
+        "body": "Um 3MF para o PrusaSlicer, o OrcaSlicer ou o Bambu Studio, com a peça na mesa e as definições lá dentro. Ou um STL e uma folha de definições para qualquer outro slicer."
+      },
+      "cut": {
+        "title": "Grande demais para a tua mesa",
+        "body": "Corto-a em peças que cabem, com furos para cavilhas que as juntam."
+      },
+      "report": {
+        "title": "O relatório",
+        "body": "Um PDF com a posição, as definições e as minhas razões, para guardares ou enviares a um cliente."
+      },
+      "panel": "{{part}} · de lado · {{material}}",
+      "plastic": "Plástico",
+      "time": "Tempo"
+    },
+    "privacy": {
+      "text": "Trabalho aqui mesmo, no teu computador. O teu ficheiro nunca sai deste browser, a não ser que o envies tu a uma loja de impressão.",
+      "small": "Se pedires ajuda a uma IA, ela vê sete imagens da peça e as medidas, nunca o ficheiro.",
+      "link": "Como trato os teus dados"
+    },
+    "ways": {
+      "title": "Três maneiras de começar",
+      "browser": {
+        "title": "No teu browser",
+        "body": "Abre uma peça, diz-me para que serve e leva o ficheiro para o teu slicer. Não há nada para instalar.",
+        "link": "Abrir uma peça"
+      },
+      "chat": {
+        "title": "No teu chat",
+        "body": "Pede uma peça ao Claude por palavras: eu construo-a, encontro a melhor forma de a imprimir e a app faz o ficheiro.",
+        "link": "Fazer uma no Claude"
+      },
+      "shop": {
+        "title": "Para lojas de impressão",
+        "body": "Dá um link aos teus clientes. Eles enviam a peça, eu faço o orçamento com os teus preços e ela entra na tua fila.",
+        "link": "Criar a tua loja"
+      }
+    },
+    "final": {
+      "title": "Mostra-me a peça",
+      "body": "STL, 3MF ou OBJ. Leio-a aqui, no teu browser, e nunca a envio para lado nenhum.",
+      "sample": "Começar com uma das minhas"
+    }
+  },
   "showroom": {
     "title": "Sem ficheiro à mão? Experimenta uma das minhas",
     "hint": "Cada uma vira-se para a posição que eu escolheria. Abre uma e eu faço a pesquisa toda nela.",

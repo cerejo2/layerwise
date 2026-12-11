@@ -14,6 +14,96 @@
     "openFile": "Choose a file",
     "dropNow": "Drop it to open it"
   },
+  "landing": {
+    "title1": "Tell me what it's for.",
+    "title2": "I'll tell you which way up.",
+    "subtitle": "I try about two hundred ways to put your part on the bed, pick the one that suits its job, and give you the settings and my reasons. All here, in your browser.",
+    "open": "Open a part",
+    "watch": "Watch me choose",
+    "loading": "Printing the part",
+    "partLabel": "Shelf bracket",
+    "sceneLabel": "The shelf bracket on the bed, turning as you scroll from the way it was drawn to the pose I pick",
+    "stepIndex": "{{n}} of {{total}}",
+    "steps": {
+      "holds": {
+        "title": "It holds a shelf",
+        "body": "So strength comes first. As drawn, the arm hangs in the air: it needs support, and the shelf's weight pries the layers apart."
+      },
+      "search": {
+        "title": "I try {{count}} ways up",
+        "body": "Each one scored for this job: the support it needs, its height, how steady it stands, and how the load meets the layers."
+      },
+      "pick": {
+        "title": "On its side",
+        "body": "My pick. The shelf's weight runs along the layers, nothing needs support, and it stands {{pct}}% lower."
+      }
+    },
+    "now": {
+      "upsideDown": "Upside down: no support, but the weight still pries the layers apart",
+      "onBack": "On its back: the layers run along the load, but it's still {{mm}} mm tall"
+    },
+    "readout": {
+      "support": "Support",
+      "height": "Height",
+      "load": "The shelf's weight",
+      "tried": "Ways tried",
+      "along": "Along the layers",
+      "across": "Across the layers",
+      "summary": "Support {{cm3}} cm³, height {{mm}} mm, the weight {{load}}",
+      "alongShort": "along the layers",
+      "acrossShort": "across the layers"
+    },
+    "shelf": {
+      "title": "Six parts, six lessons"
+    },
+    "output": {
+      "title": "What you take to the printer",
+      "body": "A file that opens in your slicer with the part already turned and my settings filled in.",
+      "file": {
+        "title": "The file",
+        "body": "A 3MF for PrusaSlicer, OrcaSlicer or Bambu Studio, with the part on the bed and the settings in it. Or an STL and a settings sheet for any other slicer."
+      },
+      "cut": {
+        "title": "Too big for your bed",
+        "body": "I cut it into pieces that fit, with holes for dowels to join them."
+      },
+      "report": {
+        "title": "The report",
+        "body": "A PDF with the pose, the settings and my reasons, to keep or to send to a client."
+      },
+      "panel": "{{part}} · on its side · {{material}}",
+      "plastic": "Plastic",
+      "time": "Time"
+    },
+    "privacy": {
+      "text": "I work right here, on your computer. Your file never leaves this browser, unless you send it to a print shop yourself.",
+      "small": "If you ask an AI for help, it sees seven pictures of the part and its measurements, never the file.",
+      "link": "How I handle your data"
+    },
+    "ways": {
+      "title": "Three ways in",
+      "browser": {
+        "title": "In your browser",
+        "body": "Open a part, tell me what it's for, and take the file to your slicer. There's nothing to install.",
+        "link": "Open a part"
+      },
+      "chat": {
+        "title": "In your chat",
+        "body": "Ask Claude for a part in words: I build it, find the best way to print it, and the app makes the file.",
+        "link": "Make one in Claude"
+      },
+      "shop": {
+        "title": "For print shops",
+        "body": "Give your clients a link. They send the part, I quote it with your prices, and it lands in your queue.",
+        "link": "Set up your shop"
+      }
+    },
+    "final": {
+      "title": "Show me the part",
+      "body": "STL, 3MF or OBJ. I read it here, in your browser, and never send it anywhere.",
+      "sample": "Start with one of mine"
+    }
+  },
   "showroom": {
     "title": "No file at hand? Try one of mine",
     "hint": "Each one turns to the pose I'd pick for it. Open one and I'll run the whole search on it.",

@@ -1,12 +1,9 @@
-import { MESH_FILE_ACCEPT } from '@layerwise/core';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthFailure, type AuthError } from './account/auth';
 import { accountsOn, auth, useSession } from './account/index';
-import { AppHeader, SkipLink } from './components/AppHeader';
-import { handOver, useFileDrop } from './lib/fileDrop';
 import { PrintingLayers } from './components/PrintingLayers';
-import { Shelf } from './showroom/Shelf';
+import { Landing } from './landing/Landing';
 
 // three.js, the engine worker and the AI providers only load when a 3D screen is opened.
 const DebugPage = lazy(() => import('./debug/DebugPage'));
@@ -108,7 +105,7 @@ export function App() {
     return page(accountsOn && !session ? <SignInPage returnTo={hash} /> : <ToolPage />);
   }
   if (hash === '#debug') return page(<DebugPage />);
-  return <Home />;
+  return <Landing />;
 }
 
 function PageLoading() {
@@ -117,109 +114,5 @@ function PageLoading() {
     <div className="grid min-h-dvh place-items-center">
       <PrintingLayers label={t('tool.loading')} />
     </div>
-  );
-}
-
-/**
- * The first screen: where to drop a part, and the Showroom's shelf of sample parts (§5.3).
- * The designed landing page comes after the 1b prints.
- */
-function Home() {
-  const { t } = useTranslation();
-  // A file dropped anywhere here opens on the questions screen.
-  const dragging = useFileDrop(handOver);
-
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <SkipLink />
-      <AppHeader />
-
-      <main
-        id="main"
-        tabIndex={-1}
-        className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-10 sm:px-6 lg:py-16"
-      >
-        <p className="text-sm text-fg-subtle">{t('home.eyebrow')}</p>
-        <h1 className="mt-3 max-w-3xl text-4xl font-medium tracking-[-0.02em] text-balance sm:text-5xl lg:text-6xl">
-          {t('home.title')}
-        </h1>
-        <p className="mt-5 max-w-2xl text-lg text-fg-muted text-pretty">{t('home.subtitle')}</p>
-
-        {/* A dashed edge only here: it's where a file will be dropped. */}
-        <section
-          aria-labelledby="drop-title"
-          className={`mt-12 grid place-items-center rounded-lg border border-dashed px-6 py-16 text-center transition-colors duration-150 ${
-            dragging ? 'border-accent bg-accent/10' : 'border-border-strong bg-surface'
-          }`}
-        >
-          <LayersGlyph />
-          <h2 id="drop-title" className="mt-5 text-xl font-medium text-balance">
-            {dragging ? t('home.dropNow') : t('home.dropTitle')}
-          </h2>
-          <p className="mt-2 max-w-md text-sm text-fg-muted text-pretty">{t('home.dropHint')}</p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <a
-              href="#ask"
-              className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90"
-            >
-              {t('home.start')}
-            </a>
-            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-border-strong px-4 text-sm font-medium transition-colors duration-150 ease-out focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:bg-surface-2">
-              <input
-                type="file"
-                accept={MESH_FILE_ACCEPT}
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = '';
-                  if (file) handOver(file);
-                }}
-              />
-              {t('home.openFile')}
-            </label>
-            <a
-              href="#debug"
-              className="inline-flex min-h-11 items-center rounded-md px-4 text-sm text-fg-muted transition-colors duration-150 ease-out hover:text-fg"
-            >
-              {t('home.tryEngine')}
-            </a>
-          </div>
-        </section>
-
-        <Shelf />
-      </main>
-
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-5 text-xs text-fg-muted sm:px-6">
-        <p>
-          {t('footer.privacy')} ·{' '}
-          <a href="#privacy" className="underline-offset-4 hover:text-fg hover:underline">
-            {t('account.privacyLink')}
-          </a>{' '}
-          ·{' '}
-          <a href="#claude" className="underline-offset-4 hover:text-fg hover:underline">
-            {t('claude.title')}
-          </a>
-        </p>
-        <p className="font-mono">{t('footer.license')}</p>
-      </footer>
-    </div>
-  );
-}
-
-function LayersGlyph() {
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      className="size-12 text-fg-muted"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M24 6 42 15 24 24 6 15z" />
-      <path d="m6 24 18 9 18-9" opacity=".7" />
-      <path d="m6 33 18 9 18-9" opacity=".45" />
-    </svg>
   );
 }

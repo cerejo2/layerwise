@@ -1,6 +1,6 @@
 /**
- * The Showroom's shelf on the first screen (WORKFLOW §5.3): sample parts you can open without a
- * file. Each card is a link that opens the part on the questions screen and runs the search.
+ * The Showroom's shelf on the landing page (WORKFLOW §5.3): sample parts you can open without a
+ * file; the page gives it its heading. Each card is a link that opens the part on the questions screen and runs the search.
  * The cards and their captions are plain HTML, here at once; the 3D comes after, on its own.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -51,11 +51,7 @@ export function Shelf() {
   }, []);
 
   return (
-    <section aria-labelledby="shelf-title" className="mt-12">
-      <h2 id="shelf-title" className="text-xl font-medium text-balance">
-        {t('showroom.title')}
-      </h2>
-      <p className="mt-2 max-w-2xl text-sm text-fg-muted text-pretty">{t('showroom.hint')}</p>
+    <div className="mt-10">
       <div ref={container} className="relative mt-5">
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {SHELF.map((e, i) => (
@@ -99,6 +95,6 @@ export function Shelf() {
           </Suspense>
         )}
       </div>
-    </section>
+    </div>
   );
 }

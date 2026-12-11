@@ -1,0 +1,120 @@
+/**
+ * The landing page's motion (WORKFLOW §5.5: GSAP, Lenis), loaded on its own after the page has
+ * painted and never by the tool. Lenis smooths the scroll and runs on GSAP's ticker; one
+ * ScrollTrigger turns the story's scroll into `progress` (the 3D and the readouts follow it) and
+ * scrubs the crossfades between its steps; the sections below rise in once; the privacy note's
+ * words come out of the blur as it scrolls past (adapted from React Bits' ScrollReveal).
+ * Everything sits in gsap.matchMedia: with reduced motion none of it runs and the page is still.
+ */
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
+import type { StoryProgress } from './progress';
+import { HERO_OUT, STEPS, TURNS } from './timeline';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const FADE = 0.035;
+
+export function startLanding(
+  root: HTMLElement,
+  progress: StoryProgress,
+  setScrollTo: (fn: (y: number) => void) => void,
+): () => void {
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    const lenis = new Lenis({ autoRaf: false });
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    setScrollTo((y) => lenis.scrollTo(y, { duration: 1.6 }));
+
+    const q = gsap.utils.selector(root);
+    const storyEl = q('[data-story]')[0];
+    if (storyEl) {
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: storyEl,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true,
+          onUpdate: (self) => progress.set(self.progress),
+        },
+      });
+      tl.set({}, {}, 1);
+      tl.to(
+        q('[data-hero]'),
+        { autoAlpha: 0, y: -28, duration: HERO_OUT.to - HERO_OUT.from },
+        HERO_OUT.from,
+      );
+      tl.fromTo(
+        q('[data-readouts]'),
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: FADE },
+        STEPS[0].from,
+      );
+      STEPS.forEach((s, i) => {
+        const step = q(`[data-step="${i}"]`);
+        tl.fromTo(step, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: FADE }, s.from);
+        if (i < STEPS.length - 1) tl.to(step, { opacity: 0, y: -24, duration: FADE }, s.to - FADE);
+      });
+      const [now0, now1] = [q('[data-now="0"]'), q('[data-now="1"]')];
+      tl.fromTo(now0, { opacity: 0 }, { opacity: 1, duration: FADE }, TURNS[0].from + 0.02);
+      tl.to(now0, { opacity: 0, duration: FADE }, TURNS[1].from);
+      tl.fromTo(now1, { opacity: 0 }, { opacity: 1, duration: FADE }, TURNS[1].from + FADE);
+      tl.fromTo(q('[data-bar]'), { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0);
+      progress.set(tl.scrollTrigger?.progress ?? 0);
+    }
+
+    // The sections below: each group rises in once, as it comes into view.
+    for (const group of q('[data-rise]')) {
+      gsap.from(group.querySelectorAll('[data-rise-item]'), {
+        y: 28,
+        autoAlpha: 0,
+        duration: 0.9,
+        ease: 'expo.out',
+        stagger: 0.09,
+        scrollTrigger: { trigger: group, start: 'top 85%', once: true },
+      });
+    }
+
+    // The privacy note, word by word out of a blur, at the pace of the scroll.
+    for (const el of q('[data-reveal]')) {
+      const pieces = Array.from(el.querySelectorAll<HTMLElement>('[data-piece]'));
+      const state = { p: 0 };
+      const span = 0.5;
+      const gap = 0.05;
+      const total = span + (pieces.length - 1) * gap;
+      const render = () => {
+        const at = state.p * total;
+        pieces.forEach((piece, i) => {
+          const t = Math.min(1, Math.max(0, (at - i * gap) / span));
+          piece.style.opacity = t >= 1 ? '' : (0.12 + 0.88 * t).toFixed(3);
+          piece.style.filter = t >= 1 ? '' : `blur(${(4 * (1 - t)).toFixed(2)}px)`;
+        });
+      };
+      render();
+      gsap.to(state, {
+        p: 1,
+        ease: 'none',
+        onUpdate: render,
+        scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 45%', scrub: true },
+      });
+    }
+
+    return () => {
+      gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy();
+      setScrollTo((y) => window.scrollTo({ top: y }));
+      for (const el of q('[data-piece]')) {
+        el.style.opacity = '';
+        el.style.filter = '';
+      }
+    };
+  });
+  return () => mm.revert();
+}

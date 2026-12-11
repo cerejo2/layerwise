@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+/* A screen wide enough for the landing story's copy and part side by side (landing/). */
+@custom-variant wide (@media (min-width: 1024px) and (min-aspect-ratio: 23/20));
+
 /* Map tokens to Tailwind utilities: bg-surface, text-fg-muted, border-border-strong, ... */
 @theme inline {
   --color-bg: var(--lw-bg);
@@ -143,6 +146,18 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* The landing page's first screen comes in as it loads (landing/Landing.tsx): each line rises a
+   little into place, one after another. Reduced motion: it is there at once. */
+.lw-enter {
+  animation: lw-enter 820ms var(--lw-ease-out) both;
+}
+@keyframes lw-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
   }
 }
 
