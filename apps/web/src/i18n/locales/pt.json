@@ -1226,5 +1226,33 @@
       "or": "ou"
     },
     "footer": "Toybox · um estudo de design do Layerwise"
+  },
+  "gallery": {
+    "variant": {
+      "label": "Sala",
+      "museum": "Museu",
+      "noir": "Noir",
+      "riso": "Riso"
+    },
+    "collection": "A coleção",
+    "hint": "Arrasta em qualquer direção. Clica numa peça para veres como a imprimiria",
+    "kind": {
+      "fixture": "Peça de teste",
+      "showpiece": "Peça de mostra"
+    },
+    "no": "N.º {{n}}",
+    "index": "Índice",
+    "indexTitle": "Todas as peças da coleção",
+    "home": "Voltar ao título",
+    "where": "Onde estás na parede",
+    "plate": {
+      "drawn": "Como foi desenhada",
+      "pick": "A minha escolha",
+      "goal": "Ordenada para {{goal}}",
+      "load": "Carga contra as camadas",
+      "close": "Voltar à coleção",
+      "open": "Abrir na ferramenta"
+    },
+    "footer": "Gallery · um estudo de design do Layerwise"
   }
 }

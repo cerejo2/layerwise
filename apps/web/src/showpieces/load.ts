@@ -43,7 +43,7 @@ const built = new Map<ShowpieceId, Promise<BuiltPiece>>();
 let queue: Promise<unknown> = Promise.resolve();
 
 /** One at a time: the worker holds a single current part. */
-function inTurn<T>(job: () => Promise<T>): Promise<T> {
+export function inTurn<T>(job: () => Promise<T>): Promise<T> {
   const next = queue.then(job, job);
   queue = next.catch(() => undefined);
   return next;
