@@ -3,7 +3,7 @@
  * recipe, the engine tries every way up and ranks them for strength. Nothing here is a canned
  * number: it all runs on the visitor's computer, the way the tool runs on their own part.
  */
-import type { Metrics, Reason, Vec3 } from '@layerwise/core';
+import type { Goal, Metrics, Reason, Vec3 } from '@layerwise/core';
 import { recipeLink } from '@layerwise/cut';
 import { appUrl } from '../account/index';
 import { getEngine } from '../engine/client';
@@ -26,6 +26,8 @@ export interface StudyPose {
 
 export interface Study {
   id: ShowpieceId;
+  /** Strength when the part carries a load (SHOWPIECE_LOADS), a balance otherwise. */
+  goal: Goal;
   /** Ways up the engine tried, and how long it took here, ms. */
   tried: number;
   ms: number;
@@ -33,6 +35,8 @@ export interface Study {
   /** The engine's pick for strength, then the runners-up. */
   pick: StudyPose & { reasons: Reason[] };
   others: StudyPose[];
+  /** Every pose tried, in the order the engine tried them: down, and support in mm³. */
+  poses: { down: Vec3; support: number }[];
 }
 
 const built = new Map<ShowpieceId, Promise<BuiltPiece>>();
@@ -64,7 +68,7 @@ export function buildShowpiece(id: ShowpieceId): Promise<BuiltPiece> {
 
 const studies = new Map<ShowpieceId, Promise<Study>>();
 
-/** Every way up, ranked for strength in PETG, with the part's load when it has one. */
+/** Every way up, ranked in PETG: for strength with the part's load, for a balance without. */
 export function studyShowpiece(id: ShowpieceId): Promise<Study> {
   const hit = studies.get(id);
   if (hit) return hit;
@@ -73,11 +77,13 @@ export function studyShowpiece(id: ShowpieceId): Promise<Study> {
     await engine.loadRecipe(showpieceRecipe(id));
     const load = SHOWPIECE_LOADS[id];
     const search = await engine.search(45, undefined, { loads: load ? [{ direction: load }] : [] });
-    const ranked = await engine.rank('strength', 'PETG');
+    const goal: Goal = load ? 'strength' : 'balanced';
+    const ranked = await engine.rank(goal, 'PETG');
     const base = search.evaluations[search.baselineIndex];
     const [first, ...rest] = ranked.options;
     return {
       id,
+      goal,
       tried: search.evaluations.length,
       ms: search.elapsedMs,
       asDrawn: { down: base.down, metrics: base.metrics },
@@ -89,6 +95,7 @@ export function studyShowpiece(id: ShowpieceId): Promise<Study> {
       others: rest
         .slice(0, 3)
         .map((o) => ({ down: o.evaluation.down, metrics: o.evaluation.metrics })),
+      poses: search.evaluations.map((e) => ({ down: e.down, support: e.metrics.supportVolume })),
     };
   });
   studies.set(id, job);

@@ -5,15 +5,15 @@ the others: animated, 3D, interactive backgrounds, things to drag everywhere, bu
 Each branch is one direction with **2 or 3 style variants** you switch between on the page
 (the switcher sits in the corner; `?v=<name>` in the address opens one directly).
 
-Every branch starts from `claude/modest-curie-y4c356` (main + `motion` installed) and replaces only
+Every branch starts from `claude/modest-curie-y4c356` (main + `motion` installed + the shared showpieces in `apps/web/src/showpieces/`: eight complex, specific parts written as recipes, built with Manifold and studied by the real engine) and replaces only
 what the root of the site shows. The tool (`#ask`), the account pages and farm mode stay as they are,
 so each branch still builds, tests and lints green.
 
 | Branch | Direction | Variants | Status |
 |---|---|---|---|
 | `claude/design-molten` | Molten: a cinematic WebGL foundry, the part printed live by a glowing nozzle you steer | Ember · Chrome · Resin | planned |
-| `claude/design-toybox` | Toybox: bright printed toys with real physics you grab and throw, sticker UI, springs | Candy · Pop · Bauhaus | planned |
-| `claude/design-gallery` | Gallery: an endless canvas of the 20 test parts you drag in every direction, editorial serif | Museum · Noir · Riso | planned |
+| `claude/design-toybox` | Toybox: bright printed toys with real physics you grab and throw, sticker UI, springs | Candy · Pop · Bauhaus | done: [#3](https://github.com/cerejo2/layerwise/pull/3) |
+| `claude/design-gallery` | Gallery: an endless canvas of the 20 test parts you drag in every direction, editorial serif | Museum · Noir · Riso | in progress |
 | `claude/design-blueprint` | Blueprint: an engineering drawing on a drafting table; sheets you pan, drag and zoom | Cyanotype · Drafting · CAD | planned |
 | `claude/design-firmware` | Firmware: the site as a printer's CRT terminal, ASCII 3D, draggable windows, G-code prompt | Phosphor · Amber · LCD | planned |
 
