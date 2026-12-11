@@ -1,4 +1,4 @@
-# Passagem de trabalho (2026-12-11)
+# Passagem de trabalho (2026-12-11, v2)
 
 Para uma conversa nova do Claude Code que continua o Layerwise. Lê isto, depois o `CLAUDE.md`, e depois as secções do `docs/WORKFLOW.md` e do `docs/phase7-plan.md` que este ficheiro indica. Atualiza este ficheiro quando parares.
 
@@ -59,6 +59,20 @@ Para uma conversa nova do Claude Code que continua o Layerwise. Lê isto, depois
   - `motion.ts`: GSAP ScrollTrigger + Lenis, carregados depois de a página pintar.
 - **Verificado:** Lighthouse 95 · 100 · 100 · 91 (telemóvel) e 100 · 100 · 100 · 91 (desktop); axe sem nada com movimento, sem movimento e em tema claro; capturas em 1440×900 e 390×844.
 - **Para rever no browser:** `cd apps/web; pnpm exec vite --port 5199` e abre a raiz. O Playwright precisa de `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` para o WebGL.
+
+## A reformulação v2 (2026-12-11, o computador primeiro)
+
+O dono pediu o site inteiro "espantoso", com botões, fundos e 3D interativo, easter eggs e sempre alguma coisa para mexer. Depois disse para focar no computador e deixar o telemóvel só a funcionar. Um conselho de cinco conselheiros (o skill `council`) fixou a regra: o motor é o brinquedo e cada efeito vem da impressão. Está em `docs/design-system.md` → v2 e em `docs/WORKFLOW.md` §5.1.
+
+- **O que há:**
+  - "A tua vez" no primeiro ecrã: `landing/StoryScene.tsx` + `play.ts` + `PlayPanel.tsx`;
+  - o fundo de filamento: `lib/field.ts` + `components/Backdrop.tsx`, em todas as páginas menos a ferramenta, o debug e as páginas de leitura;
+  - botões e cartões em placa impressa: `components/button.ts`, `.lw-btn`/`.lw-card` no `index.css`, `lib/buttons3d.ts`, com íman em `[data-magnet]`;
+  - títulos que se imprimem e o trilho Z (`ZRail.tsx`), as paredes e a saia, a pré-visualização da ficha (`SheetPreview.tsx`);
+  - o nome em camadas (`Wordmark.tsx`), o G-code e o Konami (`firmware.ts` + `PrinterDisplay.tsx`) e a 404 (`NotFound.tsx`).
+- **Easter eggs no computador:** escrever G28, M84, M17, M300, M117 <texto> + Enter ou M115 em qualquer sítio da landing; o código Konami reimprime a página.
+- **Superdesign:** a conta do dono está ligada (as credenciais ficam só no contentor desta sessão; uma sessão nova pede `superdesign login --no-browser` e o dono aprova o código pela app). O projeto "Layerwise" tem a página #shop reproduzida e duas variantes ("Workshop console" e "Quote-first") para o dono escolher: https://superdesign.dev/teams/06da531e-7bc1-4054-b300-2abace9076d8/projects/b48f3727-35f9-4703-86f6-19fcfbbce94e. A pasta `.superdesign/` está no `.gitignore`. Quando o dono escolher uma variante, implementa-se no código.
+- **Rede do ambiente "layerwise":** passou a permitir www.hostinger.com, www.awwwards.com, assets.awwwards.com, antigravity.google e api.superdesign.dev. O Awwwards corta o TLS a este servidor, por isso o site "Lorenzi" ficou por ver; se o dono der o endereço do próprio site, pode estudar-se.
 
 ## O que fazer agora
 

@@ -7,7 +7,11 @@ Goal-driven 3D-print assistant that runs entirely in the browser. The plan is [d
 ```
 apps/web/        Vite + React app
   src/landing/   the landing page, the site's root: the scroll story of one part (story.json from
-                 pnpm showroom, timeline.ts), what you take to the printer; GSAP and Lenis only here
+                 pnpm showroom, timeline.ts), your turn (play.ts), the G-code easter eggs
+                 (firmware.ts), the printed name; GSAP and Lenis only here
+  src/components/button.ts, src/lib/buttons3d.ts, src/lib/field.ts, src/components/Backdrop.tsx
+                 the printed-slab buttons and cards, and the filament field behind every page
+                 but the tool (design-system.md → v2)
   src/tool/      the questions screen (#ask): store, 3D picking, AI card and dialogs
   src/account/   the one-click account (Supabase Auth, plain fetch), the connector's consent
                  step (/oauth/consent), My parts (#parts), the privacy page (#privacy)

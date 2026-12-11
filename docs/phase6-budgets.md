@@ -20,7 +20,8 @@ Production build without accounts (`VITE_ACCOUNTS=off`), served by `vite preview
 
 | Page | Phone | Desktop |
 |------|-------|---------|
-| The landing page (2026-12-11, with accounts on) | 95 · 100 · 100 · 91 | 100 · 100 · 100 · 91 |
+| The landing page v2 (2026-12-11: your turn, the field, the printed slabs) | 93 · 100 · 100 · 91 | 100 · 100 · 100 · 91 |
+| The landing page v1 (2026-12-11, with accounts on) | 95 · 100 · 100 · 91 | 100 · 100 · 100 · 91 |
 | Home: the drop zone and the Showroom (before the landing page) | 95 · 100 · 100 · 91 | 97 · 100 · 100 · 91 |
 | The tool (`#ask`, a part open) | 64 · 100 · 100 · 91 | 98 · 100 · 100 · 91 |
 | Sign-in (`#signin`) | 74 · 100 · 100 · 91 | 97 · 100 · 100 · 91 |
