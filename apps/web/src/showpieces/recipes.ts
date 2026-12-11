@@ -400,10 +400,11 @@ export function showpieceRecipe(id: ShowpieceId): Recipe {
 
 /**
  * What each part carries, for the engine's strength goal, in the part's frame as drawn.
- * The motor mount: the belt pulls the motor face sideways. The others: their own weight, or none.
+ * The motor mount: the belt runs up from the motor, so it pulls the motor face up. The pillow
+ * block: the shaft's weight. The quad plate: the arms bend up under thrust.
  */
 export const SHOWPIECE_LOADS: Partial<Record<ShowpieceId, Vec3Tuple>> = {
-  nemaMount: [1, 0, 0],
+  nemaMount: [0, 0, 1],
   pillowBlock: [0, 0, -1],
   droneFrame: [0, 0, 1],
 };
