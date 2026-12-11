@@ -92,25 +92,20 @@ export function FirmwareLanding() {
     };
   }, []);
 
-  // The boot: a line every 280 ms; any key or click skips it.
+  // The boot: a line every 280 ms, then the desktop; any key or click skips it.
   useEffect(() => {
     if (!booting) return;
-    const id = window.setInterval(() => setBootLines((n) => n + 1), 280);
+    const timers = [1, 2, 3, 4, 5, 6].map((n) => window.setTimeout(() => setBootLines(n), n * 280));
+    timers.push(window.setTimeout(() => setBooting(false), 7 * 280 + 400));
     const skip = () => setBooting(false);
     window.addEventListener('keydown', skip);
     window.addEventListener('pointerdown', skip);
     return () => {
-      window.clearInterval(id);
+      timers.forEach((id) => window.clearTimeout(id));
       window.removeEventListener('keydown', skip);
       window.removeEventListener('pointerdown', skip);
     };
   }, [booting]);
-  useEffect(() => {
-    if (booting && bootLines > 6) {
-      const id = window.setTimeout(() => setBooting(false), 400);
-      return () => window.clearTimeout(id);
-    }
-  }, [booting, bootLines]);
 
   // Build the showpieces in the engine worker, the motor mount first.
   useEffect(() => {
