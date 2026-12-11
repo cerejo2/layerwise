@@ -19102,6 +19102,11 @@ var en_default = {
     privacy: "Your files never leave this browser: I work right here, on your computer",
     license: "Open source \xB7 Apache 2.0"
   },
+  notFound: {
+    title: "This page didn't stick to the bed",
+    body: "It came loose halfway and turned to spaghetti. It happens to the best prints. Start again from the top, or bring me a part.",
+    home: "Back to the start"
+  },
   debug: {
     eyebrow: "Phase 1 \xB7 behind the scenes",
     title: "How I choose the orientation",
@@ -20225,6 +20230,11 @@ var pt_default = {
   footer: {
     privacy: "Os teus ficheiros nunca saem deste browser: trabalho aqui mesmo, no teu computador",
     license: "Open source \xB7 Apache 2.0"
+  },
+  notFound: {
+    title: "Esta p\xE1gina n\xE3o colou \xE0 mesa",
+    body: "Soltou-se a meio e virou esparguete. Acontece \xE0s melhores impress\xF5es. Recome\xE7a do in\xEDcio, ou traz-me uma pe\xE7a.",
+    home: "Voltar ao in\xEDcio"
   },
   debug: {
     eyebrow: "Fase 1 \xB7 nos bastidores",
