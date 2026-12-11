@@ -218,7 +218,7 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
                 className="lw-enter mt-6 flex flex-wrap items-center gap-x-5 gap-y-3"
                 style={{ animationDelay: '340ms' }}
               >
-                <a href={appHref('#ask')} className={`${button.primary} lw-btn--lg`}>
+                <a href={appHref('#ask')} data-magnet className={`${button.primary} lw-btn--lg`}>
                   {t('landing.open')}
                 </a>
                 {motion && (

@@ -264,6 +264,7 @@ export function Landing() {
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <label
+                data-magnet
                 className={`${button.primary} lw-btn--lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}
               >
                 <input
