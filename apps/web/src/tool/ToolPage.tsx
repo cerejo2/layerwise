@@ -21,6 +21,7 @@ import { MetricRow, OptionCard } from '../components/OptionCard';
 import { PartCard } from '../components/PartCard';
 import { PrintingLayers } from '../components/PrintingLayers';
 import { Chevron, Field, chip, chipOff, chipOn, overlay, panel } from '../components/ui';
+import { button } from '../components/button';
 import { BedScene } from '../debug/PartView';
 import { durationMs, useCssVars } from '../lib/cssVars';
 import { PRINT_IN_OF_HERO, TURN_OF_HERO } from '../lib/motion';
@@ -64,10 +65,8 @@ const printInMs = () =>
   durationMs(getComputedStyle(document.documentElement).getPropertyValue('--lw-dur-hero')) *
   PRINT_IN_OF_HERO;
 
-const primary =
-  'inline-flex min-h-11 w-full items-center justify-center rounded-md bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50';
-const quiet =
-  'min-h-11 rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg';
+const primary = `${button.primary} lw-btn--block`;
+const quiet = button.ghost;
 
 export default function ToolPage() {
   const { t } = useTranslation();

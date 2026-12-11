@@ -17,6 +17,7 @@ import type { StoryProgress } from './progress';
 import type { Story as StoryData, StoryPose } from './story';
 import saved from './story.json';
 import { readoutAt, stepAt, STEPS } from './timeline';
+import { button } from '../components/button';
 
 const StoryScene = lazy(() => import('./StoryScene'));
 
@@ -128,10 +129,7 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
 
         <div className="absolute inset-x-0 top-0 z-20">
           <AppHeader wide>
-            <a
-              href={appHref('#ask')}
-              className="hidden min-h-10 items-center rounded-md bg-accent px-3.5 text-sm font-medium whitespace-nowrap text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90 active:scale-[0.97] sm:inline-flex"
-            >
+            <a href={appHref('#ask')} className={`${button.primary} hidden sm:inline-flex`}>
               {t('landing.open')}
             </a>
           </AppHeader>
@@ -195,22 +193,19 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
                 className="lw-enter mt-6 flex flex-wrap items-center gap-x-5 gap-y-3"
                 style={{ animationDelay: '340ms' }}
               >
-                <a
-                  href={appHref('#ask')}
-                  className="inline-flex min-h-12 items-center rounded-md bg-accent px-5 text-base font-medium text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90 active:scale-[0.97]"
-                >
+                <a href={appHref('#ask')} className={`${button.primary} lw-btn--lg`}>
                   {t('landing.open')}
                 </a>
                 {motion && (
                   <button
                     type="button"
                     onClick={watch}
-                    className="group inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md text-base text-fg-muted transition-colors duration-150 ease-out hover:text-fg"
+                    className={`${button.ghost} lw-btn--lg -ml-3`}
                   >
                     {t('landing.watch')}
                     <svg
                       viewBox="0 0 16 16"
-                      className="size-4 transition-transform duration-150 ease-out group-hover:translate-y-0.5"
+                      className="lw-arrow-down size-4"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="1.5"
@@ -223,6 +218,19 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
                   </button>
                 )}
               </div>
+              <ul
+                className="lw-enter mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-subtle"
+                style={{ animationDelay: '440ms' }}
+              >
+                {(['free', 'install', 'slicers'] as const).map((key, i) => (
+                  <li key={key} className="flex items-center gap-2">
+                    {i > 0 && (
+                      <span aria-hidden="true" className="size-1 rounded-full bg-fg-subtle/60" />
+                    )}
+                    {t(`landing.facts.${key}`)}
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {motion && (
@@ -269,7 +277,7 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
               <button
                 type="button"
                 onClick={skip}
-                className="-mx-2 mt-1 inline-flex min-h-11 cursor-pointer items-center self-end rounded-md px-2 text-sm text-fg-muted transition-colors duration-150 ease-out hover:text-fg"
+                className={`${button.ghost} -mx-2 mt-1 self-end px-2`}
               >
                 {t('landing.skip')}
               </button>

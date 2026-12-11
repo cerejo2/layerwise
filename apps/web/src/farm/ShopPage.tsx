@@ -24,7 +24,8 @@ import { MATERIAL_IDS, type MaterialId } from '@layerwise/materials';
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { auth, appUrl, project } from '../account/index';
-import { AccountShell, primaryButton, secondaryButton } from '../account/SignIn';
+import { AccountShell } from '../account/SignIn';
+import { button } from '../components/button';
 import { Skeleton } from '../components/Progress';
 import { PrinterFields } from '../components/PrinterFields';
 import { Chevron, chip, chipOff, chipOn, panel, select } from '../components/ui';
@@ -377,7 +378,7 @@ function ShopForm({
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="submit"
-            className={primaryButton}
+            className={button.primary}
             disabled={busy || (shop !== null && !dirty)}
           >
             {busy ? t('shop.saving') : shop ? t('shop.save') : t('shop.open')}
@@ -424,14 +425,14 @@ function ShopStatus({ shop, busy, onToggle }: { shop: Shop; busy: boolean; onTog
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
-          className={secondaryButton}
+          className={button.secondary}
           onClick={() => {
             void navigator.clipboard.writeText(link).then(() => setCopied(true));
           }}
         >
           {t('shop.copy')}
         </button>
-        <a href={`#s=${shop.slug}`} className={secondaryButton}>
+        <a href={`#s=${shop.slug}`} className={button.secondary}>
           {t('shop.preview')}
         </a>
       </div>
@@ -452,7 +453,7 @@ function ShopStatus({ shop, busy, onToggle }: { shop: Shop; busy: boolean; onTog
         </p>
         <button
           type="button"
-          className={`${secondaryButton} mt-3`}
+          className={`${button.secondary} mt-3`}
           disabled={busy}
           onClick={onToggle}
         >

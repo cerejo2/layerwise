@@ -4,7 +4,8 @@ import { panel } from '../components/ui';
 import { AuthFailure, type AuthError } from './auth';
 import { answerAuthorization, readAuthorization, type Authorization } from './connect';
 import { auth, useSession } from './index';
-import { AccountShell, SignInPanel, primaryButton, secondaryButton } from './SignIn';
+import { AccountShell, SignInPanel } from './SignIn';
+import { button } from '../components/button';
 import { Skeleton } from '../components/Progress';
 
 /**
@@ -110,7 +111,7 @@ export function ConsentPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <button
                 type="button"
-                className={primaryButton}
+                className={button.primary}
                 disabled={busy}
                 onClick={() => answer('approve')}
               >
@@ -118,7 +119,7 @@ export function ConsentPage() {
               </button>
               <button
                 type="button"
-                className={secondaryButton}
+                className={button.secondary}
                 disabled={busy}
                 onClick={() => answer('deny')}
               >

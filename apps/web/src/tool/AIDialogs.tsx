@@ -6,6 +6,7 @@ import { CLAUDE_MODES, listModels, PROVIDER_IDS, type ProviderId } from '@layerw
 import { useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Chevron } from '../components/ui';
+import { button } from '../components/button';
 import { connectorUrl } from '../account/index';
 import { forgetAIKeys } from '../ai/settings';
 import { FreeUsage } from './FreeUsage';
@@ -18,12 +19,9 @@ export interface DialogHandle {
 const input =
   'h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2';
 const selectClass = `${input} cursor-pointer appearance-none pr-9`;
-const secondary =
-  'inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong px-4 text-sm font-medium text-fg transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50';
-const primary =
-  'inline-flex min-h-11 items-center justify-center rounded-md border border-accent bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 hover:bg-accent/90';
-const quiet =
-  'min-h-11 rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg';
+const secondary = button.secondary;
+const primary = button.primary;
+const quiet = button.ghost;
 
 const HOSTS: Record<'claude' | 'gemini', string> = {
   claude: 'api.anthropic.com',

@@ -10,6 +10,7 @@ import { blocks as blocksPrint, type Estimate, type Setting } from '@layerwise/m
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { panel } from '../components/ui';
+import { button } from '../components/button';
 import { getEngine } from '../engine/client';
 import { useFormat } from '../lib/format';
 import { renderShot } from './capture';
@@ -28,10 +29,8 @@ type Status =
   | { kind: 'saved'; what: Kind; name: string }
   | { kind: 'error'; what: Kind };
 
-const button =
-  'inline-flex min-h-11 w-full items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
-const primary = `${button} border-accent bg-accent text-on-accent hover:bg-accent/90`;
-const secondary = `${button} border-border-strong text-fg hover:bg-surface-2`;
+const primary = `${button.primary} lw-btn--block`;
+const secondary = `${button.secondary} lw-btn--block`;
 
 const sumEstimates = (list: { estimate: Estimate; copies: number }[]): Estimate => {
   const add = (key: 'grams' | 'minutes' | 'cost'): [number, number] => [

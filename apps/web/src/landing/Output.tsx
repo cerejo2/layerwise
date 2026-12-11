@@ -96,10 +96,7 @@ export function Output() {
           className="group mt-8 inline-flex min-h-11 items-center gap-2 text-fg transition-colors duration-150 ease-out hover:text-accent"
         >
           {t('landing.output.open')}
-          <span
-            aria-hidden="true"
-            className="transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-          >
+          <span aria-hidden="true" className="lw-arrow">
             →
           </span>
         </a>

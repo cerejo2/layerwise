@@ -1,4 +1,4 @@
-# Layerwise design system (v1)
+# Layerwise design system (v2)
 
 > Tokens, voice and rules. Screens, components and motion come in Phase 6, after the 1b design gate (WORKFLOW §5.5).
 > Implementation: [`apps/web/src/styles/tokens.css`](../apps/web/src/styles/tokens.css) and [`index.css`](../apps/web/src/styles/index.css).
@@ -122,5 +122,19 @@ From the unslop pass (v1), checked on every screen before a UI phase closes (WOR
 - Template check: swap "Layerwise" for another product's name. If the screen still fits, push the voice, the moment or the signature harder.
 
 **Phase 6 pass (2026-12-10),** over the screens and motion added in Phase 6 (the drop zone, the waits, the AI's steps, the Showroom, the sign-in page, the 3D moments): two things were orange that aren't the action, the selection or the best. The repair pulse is now `success` (what was fixed), and the sweep over the AI's views is the foreground at 16%. The nozzle in the loading graphic stays orange: it is the logo's layers, printing. The rest passed: the 4 px scale, equal cards at equal sizes, no gradients of hue, glows, glass or decorative grids, hover as a colour step, quiet badges, the voice. The loops that remain are live (a wait, the AI looking) or asked for by §5.3 and §5.4 (a part spinning while you point at it, the sign-in page's three parts).
+
+## v2: the landing as a print, the PC first (2026-12-11)
+
+The owner asked for the landing page, and then the whole site, to be astonishing: out-of-the-box buttons and backgrounds, 3D you can play with, easter eggs, something to touch or watch at every moment, at the level of detail of antigravity.google. A council of five advisors (2026-12-11) agreed on how to do that without turning into the generic: **the engine is the toy, and every effect comes from printing.** The owner then set the focus: **the computer first**; phones get a simpler version that still works, and the desktop extras are not even downloaded there.
+
+What changes from v1:
+
+- **Effects come from printing:** layers building bottom-up in steps, the nozzle, the bed, the infill, the walls, the skirt, supports, a layer shift, a print coming off the bed. The template check now covers effects too: if an effect would fit another product's site (a particle swirl, a glowing blob, a generic cursor trail), it's out.
+- **Backgrounds may move, if they are print data** at a scale you can read: the bed grid, the infill the engine recommends, the walls, the skirt around a part. They may answer the pointer on a computer. Still banned: hue gradients, gradient text, glows, glass, blobs, coloured shadows.
+- **The pointer and the keyboard are part of the page on a computer** (`(hover: hover) and (pointer: fine)`): the cursor can become the nozzle, buttons can lean towards it, keys can be G-code. Each has a plain fallback: on a phone the page works by touch, and with reduced motion everything is still.
+- **The landing shows a still of the part at once;** WebGL starts at the first pointer, scroll, touch or key, so the first screen is never a black wait.
+- **Anything that moves by itself for more than 5 s can be paused** (WCAG 2.2.2): the pause in the landing's Z rail, or M84.
+- **Numbers say what they are:** measured on your device, worked out by the engine, or my estimate.
+- **One button for the whole site** (`components/button.ts`, `.lw-btn` in index.css): on hover the colour prints in from the bottom, six layers in steps with a faint line between them, and unprints the same way; a press squashes a little; on a touch screen the fill prints on press. Primary is the accent; secondary is outlined and prints `surface-2`; ghost is text that steps to `fg`; danger is the danger colour. This replaces v1's "hover is a colour step" for buttons: it is still a colour step, delivered the way a printer would.
 
 *The unslop rules are adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0.*

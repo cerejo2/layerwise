@@ -6,7 +6,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { auth, project, useSession } from '../account/index';
-import { AccountShell, secondaryButton } from '../account/SignIn';
+import { AccountShell } from '../account/SignIn';
+import { button } from '../components/button';
 import { PrintingLayers } from '../components/PrintingLayers';
 import { panel } from '../components/ui';
 import ToolPage from '../tool/ToolPage';
@@ -80,7 +81,7 @@ export function ClientPage({ slug }: { slug: string }) {
             </p>
           </>
         )}
-        <a href="#" className={`${secondaryButton} mt-6`}>
+        <a href="#" className={`${button.secondary} mt-6`}>
           {t('client.home')}
         </a>
       </div>

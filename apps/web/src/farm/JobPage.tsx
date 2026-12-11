@@ -6,7 +6,8 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { project } from '../account/index';
-import { AccountShell, secondaryButton } from '../account/SignIn';
+import { AccountShell } from '../account/SignIn';
+import { button } from '../components/button';
 import { Skeleton } from '../components/Progress';
 import { panel } from '../components/ui';
 import { FarmFailure, readJob, withdrawJob, type FarmError, type Job } from './api';
@@ -207,7 +208,7 @@ export function JobPage({ id }: { id: string }) {
           {job.status === 'new' && (
             <>
               <p className="text-fg-muted text-pretty">{t('job.canWithdraw')}</p>
-              <button type="button" className={secondaryButton} disabled={busy} onClick={withdraw}>
+              <button type="button" className={button.secondary} disabled={busy} onClick={withdraw}>
                 {busy ? t('job.withdrawing') : t('job.withdraw')}
               </button>
             </>
@@ -216,7 +217,7 @@ export function JobPage({ id }: { id: string }) {
             {failure ? t(farmErrorKey(failure)) : ''}
           </p>
           {job.shop && (
-            <a href={`#s=${job.shop.slug}`} className={secondaryButton}>
+            <a href={`#s=${job.shop.slug}`} className={button.secondary}>
               {t('job.another', { shop: job.shop.name })}
             </a>
           )}

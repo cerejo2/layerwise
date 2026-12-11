@@ -16,6 +16,7 @@ import { Shelf } from '../showroom/Shelf';
 import { Output } from './Output';
 import { createProgress } from './progress';
 import { Story } from './Story';
+import { button } from '../components/button';
 
 const HERO = ['--lw-dur-hero'] as const;
 
@@ -138,10 +139,7 @@ export function Landing() {
                   className="group mt-5 inline-flex min-h-11 items-center gap-2 self-start text-fg transition-colors duration-150 ease-out hover:text-accent"
                 >
                   {t(`landing.ways.${key}.link`)}
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-                  >
+                  <span aria-hidden="true" className="lw-arrow">
                     →
                   </span>
                 </a>
@@ -170,7 +168,9 @@ export function Landing() {
               {t('landing.final.body')}
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <label className="inline-flex min-h-12 cursor-pointer items-center rounded-md bg-accent px-5 text-base font-medium text-on-accent transition-colors duration-150 ease-out focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:bg-accent/90">
+              <label
+                className={`${button.primary} lw-btn--lg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring`}
+              >
                 <input
                   type="file"
                   accept={MESH_FILE_ACCEPT}
@@ -183,16 +183,10 @@ export function Landing() {
                 />
                 {t('home.openFile')}
               </label>
-              <a
-                href={appHref('#ask')}
-                className="inline-flex min-h-12 items-center rounded-md border border-border-strong px-5 text-base font-medium transition-colors duration-150 ease-out hover:bg-surface-2"
-              >
+              <a href={appHref('#ask')} className={`${button.secondary} lw-btn--lg`}>
                 {t('landing.final.sample')}
               </a>
-              <a
-                href={appHref('#debug')}
-                className="inline-flex min-h-12 items-center rounded-md px-4 text-base text-fg-muted transition-colors duration-150 ease-out hover:text-fg"
-              >
+              <a href={appHref('#debug')} className={`${button.ghost} lw-btn--lg`}>
                 {t('home.tryEngine')}
               </a>
             </div>

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { panel } from '../components/ui';
+import { button } from '../components/button';
 import { durationMs, useCssVars } from '../lib/cssVars';
 import { TURN_OF_HERO } from '../lib/motion';
 import { partFileBase, saveFile } from './files';
@@ -81,7 +82,7 @@ export function ShareCard() {
         type="button"
         disabled={status.kind === 'recording'}
         onClick={() => void run()}
-        className="mt-4 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md border border-border-strong px-4 text-sm font-medium text-fg transition-colors duration-150 ease-out hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
+        className={`mt-4 ${button.secondary} lw-btn--block`}
       >
         {status.kind === 'recording'
           ? t('share.recording', { count: status.left })

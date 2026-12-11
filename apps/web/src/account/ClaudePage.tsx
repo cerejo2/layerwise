@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { connectorUrl } from './index';
 import { AccountShell } from './SignIn';
+import { button } from '../components/button';
 
 /**
  * How to use Layerwise in Claude: the page the connector's directory listing links to as its
@@ -53,11 +54,7 @@ export function ClaudePage() {
               onFocus={(e) => e.currentTarget.select()}
               className="min-w-0 flex-1 rounded-md border border-border-strong bg-surface px-3 py-2 font-mono text-xs text-fg"
             />
-            <button
-              type="button"
-              onClick={() => void copy()}
-              className="rounded-md border border-border-strong px-3 py-2 text-sm hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
-            >
+            <button type="button" onClick={() => void copy()} className={button.secondary}>
               {copied ? t('ai.inClaude.copied') : t('ai.inClaude.copy')}
             </button>
           </div>

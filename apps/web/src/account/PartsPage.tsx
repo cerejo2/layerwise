@@ -5,7 +5,8 @@ import { panel } from '../components/ui';
 import { AuthFailure, type AuthError } from './auth';
 import { deletePart, listParts, type SavedPart } from './connect';
 import { auth, project } from './index';
-import { AccountShell, secondaryButton } from './SignIn';
+import { AccountShell } from './SignIn';
+import { button } from '../components/button';
 import { Skeleton } from '../components/Progress';
 
 /** "My parts": what Claude made through the connector, newest first. Each opens in the tool. */
@@ -84,10 +85,10 @@ export function PartsPage() {
                 </p>
               </div>
               <div className="flex gap-2">
-                <a href={`#make=${encodeRecipe(p.recipe)}`} className={secondaryButton}>
+                <a href={`#make=${encodeRecipe(p.recipe)}`} className={button.secondary}>
                   {t('parts.open')}
                 </a>
-                <button type="button" className={secondaryButton} onClick={() => remove(p)}>
+                <button type="button" className={button.secondary} onClick={() => remove(p)}>
                   {t('parts.delete')}
                 </button>
               </div>

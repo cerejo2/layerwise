@@ -77,6 +77,127 @@
   }
 }
 
+/* The site's buttons (components/ui.tsx → button). On hover the colour prints in from the bottom,
+   six layers in steps, with a faint line between layers; leaving, it unprints the same way. A
+   press squashes a little. On touch screens the fill prints on press instead (no hover there).
+   Reduced motion: the durations are 0, so the fill is simply there. */
+@layer components {
+  .lw-btn {
+    --lw-btn-bg: transparent;
+    --lw-btn-fg: var(--lw-fg);
+    --lw-btn-border: transparent;
+    --lw-btn-fill: var(--lw-surface-2);
+    --lw-btn-line: color-mix(in oklab, var(--lw-fg) 8%, transparent);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border: 1px solid var(--lw-btn-border);
+    border-radius: var(--radius-md);
+    background-color: var(--lw-btn-bg);
+    color: var(--lw-btn-fg);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--lw-dur-fast) var(--lw-ease-out),
+      border-color var(--lw-dur-fast) var(--lw-ease-out),
+      transform var(--lw-dur-instant) var(--lw-ease-out);
+  }
+  .lw-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--lw-btn-fill);
+    background-image: repeating-linear-gradient(
+      to top,
+      transparent 0 3px,
+      var(--lw-btn-line) 3px 4px
+    );
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path var(--lw-dur-base) steps(6, jump-start);
+  }
+  @media (hover: hover) {
+    .lw-btn:hover::before {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  .lw-btn:focus-visible::before,
+  .lw-btn:active::before {
+    clip-path: inset(0 0 0 0);
+  }
+  .lw-btn:disabled,
+  .lw-btn[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .lw-btn:disabled::before,
+  .lw-btn[aria-disabled='true']::before {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  .lw-btn--primary {
+    --lw-btn-bg: var(--lw-accent);
+    --lw-btn-fg: var(--lw-on-accent);
+    --lw-btn-border: var(--lw-accent);
+    --lw-btn-fill: color-mix(in oklab, var(--lw-accent) 92%, var(--lw-fg));
+    --lw-btn-line: color-mix(in oklab, var(--lw-on-accent) 22%, transparent);
+  }
+  .lw-btn--secondary {
+    --lw-btn-border: var(--lw-border-strong);
+  }
+  .lw-btn--ghost {
+    --lw-btn-fg: var(--lw-fg-muted);
+    padding-inline: 0.75rem;
+  }
+  @media (hover: hover) {
+    .lw-btn--ghost:hover {
+      --lw-btn-fg: var(--lw-fg);
+    }
+  }
+  .lw-btn--danger {
+    --lw-btn-bg: var(--lw-danger);
+    --lw-btn-fg: var(--lw-on-danger);
+    --lw-btn-border: var(--lw-danger);
+    --lw-btn-fill: color-mix(in oklab, var(--lw-danger) 84%, var(--lw-fg));
+    --lw-btn-line: color-mix(in oklab, var(--lw-on-danger) 16%, transparent);
+  }
+  .lw-btn--lg {
+    min-height: 3rem;
+    padding-inline: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+  .lw-btn--block {
+    width: 100%;
+  }
+
+  /* An arrow in a button or link nudges the way it points. */
+  .lw-arrow,
+  .lw-arrow-down {
+    transition: transform var(--lw-dur-fast) var(--lw-ease-out);
+  }
+  @media (hover: hover) {
+    :is(.lw-btn, .group):hover .lw-arrow {
+      transform: translateX(3px);
+    }
+    :is(.lw-btn, .group):hover .lw-arrow-down {
+      transform: translateY(3px);
+    }
+  }
+}
+
 /* While a part loads (components/PrintingLayers.tsx): the layers build up one step at a time
    and the nozzle climbs with them. Reduced motion keeps the last frame: the part printed. */
 .lw-print {
@@ -221,6 +342,7 @@
    (design-system.md → Rules). None with reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   button:not(:disabled):active,
+  a.lw-btn:active,
   label:has(> input[type='file']:not(:disabled)):active {
     transform: scale(0.98);
   }

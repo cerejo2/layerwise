@@ -20,6 +20,11 @@
     "subtitle": "Experimento cerca de duzentas maneiras de pôr a peça na mesa, escolho a que serve o trabalho dela e dou-te as definições e as minhas razões. Tudo aqui, no teu browser.",
     "open": "Abrir uma peça",
     "watch": "Vê-me escolher",
+    "facts": {
+      "free": "Grátis",
+      "install": "Nada para instalar",
+      "slicers": "Abre no PrusaSlicer, no OrcaSlicer e no Bambu Studio"
+    },
     "skip": "Saltar para as definições",
     "loading": "A imprimir a peça",
     "partLabel": "Suporte de prateleira",

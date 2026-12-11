@@ -7,7 +7,7 @@ import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AuthFailure } from '../account/auth';
 import { captchaSiteKey, captchaToken } from '../account/captcha';
-import { primaryButton, secondaryButton } from '../account/SignIn';
+import { button } from '../components/button';
 import { getEngine } from '../engine/client';
 import { renderShot } from '../tool/capture';
 import { currentFile, useTool } from '../tool/store';
@@ -123,7 +123,7 @@ export function SendJob() {
     <div className="mt-4 border-t border-border pt-4">
       <button
         type="button"
-        className={`${primaryButton} w-full`}
+        className={`${button.primary} w-full`}
         disabled={!fileName}
         onClick={() => {
           setFailure(null);
@@ -231,13 +231,13 @@ export function SendJob() {
           <div className="flex flex-wrap justify-end gap-2">
             <button
               type="button"
-              className={secondaryButton}
+              className={button.secondary}
               disabled={busy}
               onClick={() => dialog.current?.close()}
             >
               {t('client.cancel')}
             </button>
-            <button type="submit" className={primaryButton} disabled={busy}>
+            <button type="submit" className={button.primary} disabled={busy}>
               {t('client.sendNow', { shop: shop.name })}
             </button>
           </div>

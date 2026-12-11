@@ -6,14 +6,14 @@ import { MAX_QUANTITY } from '@layerwise/farm';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { panel } from '../components/ui';
+import { button } from '../components/button';
 import { useMaterialText } from '../tool/materialText';
 import { useTool } from '../tool/store';
 import { setQuantity, useOrder } from './order';
 import { useShopQuote } from './quoteLines';
 import { SendJob } from './SendJob';
 
-const step =
-  'inline-flex size-11 items-center justify-center rounded-md border border-border-strong text-lg text-fg transition-colors duration-150 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50';
+const step = `${button.secondary} size-11 px-0 text-lg`;
 
 export function QuoteCard() {
   const { t, i18n } = useTranslation();

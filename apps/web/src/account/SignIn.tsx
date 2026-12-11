@@ -7,11 +7,8 @@ import { Showcase } from '../showroom/Showcase';
 import { AuthFailure, type AuthError, type Provider } from './auth';
 import { captchaSiteKey, captchaToken } from './captcha';
 import { appHref, auth } from './index';
+import { button } from '../components/button';
 
-export const primaryButton =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-on-accent transition-colors duration-150 ease-out hover:bg-accent/90 disabled:cursor-not-allowed disabled:opacity-50';
-export const secondaryButton =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border-strong px-4 text-sm font-medium text-fg transition-colors duration-150 ease-out hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50';
 const textInput =
   'h-11 w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-fg transition-colors duration-150 hover:bg-surface-2';
 
@@ -101,7 +98,11 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
             <Step state="next">{t('account.wait.next')}</Step>
           </Steps>
         </div>
-        <button type="button" className={`${secondaryButton} mt-6`} onClick={() => setSentTo(null)}>
+        <button
+          type="button"
+          className={`${button.secondary} mt-6`}
+          onClick={() => setSentTo(null)}
+        >
           {t('account.sentAgain')}
         </button>
       </div>
@@ -112,7 +113,7 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
     <div className="flex max-w-sm flex-col gap-3">
       <button
         type="button"
-        className={secondaryButton}
+        className={button.secondary}
         disabled={busy !== null}
         onClick={() => go('google')}
       >
@@ -121,7 +122,7 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
       </button>
       <button
         type="button"
-        className={secondaryButton}
+        className={button.secondary}
         disabled={busy !== null}
         onClick={() => go('github')}
       >
@@ -150,7 +151,7 @@ export function SignInPanel({ returnTo, failure }: { returnTo: string; failure?:
         />
         {/* Turnstile draws here only when Cloudflare wants a click (captcha.ts). */}
         {captchaSiteKey && <div ref={captchaBox} className="empty:hidden" />}
-        <button type="submit" className={primaryButton} disabled={busy !== null}>
+        <button type="submit" className={button.primary} disabled={busy !== null}>
           {busy === 'email' ? t('account.sending') : t('account.sendLink')}
         </button>
       </form>

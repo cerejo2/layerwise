@@ -8,9 +8,10 @@ import { isMaterialId } from '@layerwise/materials';
 import { useCallback, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { auth, project } from '../account/index';
-import { primaryButton, secondaryButton } from '../account/SignIn';
+
 import { Skeleton } from '../components/Progress';
 import { chip, chipOff, chipOn, panel } from '../components/ui';
+import { button } from '../components/button';
 import { useMaterialText } from '../tool/materialText';
 import {
   FarmFailure,
@@ -295,12 +296,12 @@ function JobRow({
             <div className="flex flex-wrap gap-2">
               <button
                 type="submit"
-                className={primaryButton}
+                className={button.primary}
                 disabled={busy || (asking === 'accepted' && !priceOk)}
               >
                 {asking === 'accepted' ? t('queue.confirmAccept') : t('queue.confirmDecline')}
               </button>
-              <button type="button" className={secondaryButton} onClick={() => setAsking(null)}>
+              <button type="button" className={button.secondary} onClick={() => setAsking(null)}>
                 {t('client.cancel')}
               </button>
             </div>
@@ -312,7 +313,7 @@ function JobRow({
                 key={to}
                 type="button"
                 disabled={busy}
-                className={i === 0 ? primaryButton : secondaryButton}
+                className={i === 0 ? button.primary : button.secondary}
                 onClick={() => {
                   if (to === 'accepted' && job.status === 'new') {
                     setPrice(total ? String(total[1]) : '');
@@ -331,7 +332,7 @@ function JobRow({
               <button
                 type="button"
                 disabled={busy}
-                className={secondaryButton}
+                className={button.secondary}
                 onClick={() => void open()}
               >
                 {t('queue.open')}
@@ -341,7 +342,7 @@ function JobRow({
             <button
               type="button"
               disabled={busy}
-              className="ml-auto inline-flex min-h-11 items-center rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 ease-out hover:bg-surface-2 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+              className={`${button.ghost} ml-auto hover:text-danger`}
               onClick={remove}
             >
               {t('queue.delete')}

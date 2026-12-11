@@ -16,6 +16,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PrinterFields } from '../components/PrinterFields';
 import { Chevron, chip, chipOff, chipOn, select } from '../components/ui';
+import { button } from '../components/button';
 import {
   MAX_MARKED_LOADS,
   clearCosmetic,
@@ -113,14 +114,14 @@ export function Questions() {
                       <button
                         type="button"
                         onClick={() => flipLoad(i)}
-                        className="min-h-11 rounded-md px-2 text-sm text-fg-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg"
+                        className={`${button.ghost} px-2`}
                       >
                         {t('tool.load.flip')}
                       </button>
                       <button
                         type="button"
                         onClick={() => removeLoad(i)}
-                        className="min-h-11 rounded-md px-2 text-sm text-fg-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg"
+                        className={`${button.ghost} px-2`}
                       >
                         {t('tool.load.remove')}
                       </button>
@@ -172,11 +173,7 @@ export function Questions() {
         <div className="flex flex-wrap items-center gap-2">
           <PickToggle mode="looks" label={t('tool.q.markLooks')} disabled={!ready} />
           {s.cosmetic.length > 0 && (
-            <button
-              type="button"
-              onClick={clearCosmetic}
-              className="min-h-11 rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg"
-            >
+            <button type="button" onClick={clearCosmetic} className={button.ghost}>
               {t('tool.q.clear')}
             </button>
           )}

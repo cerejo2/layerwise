@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../account/index';
 import { panel } from '../components/ui';
+import { button } from '../components/button';
 import { providerConfig, sendsOutside } from '../ai/settings';
 import { AISettingsDialog, ConsentDialog, type DialogHandle } from './AIDialogs';
 import { FreeUsage } from './FreeUsage';
@@ -20,12 +21,9 @@ import {
   useTool,
 } from './store';
 
-const button =
-  'inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors duration-150 ease-out cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
-const primary = `${button} border-accent bg-accent text-on-accent hover:bg-accent/90`;
-const secondary = `${button} border-border-strong text-fg hover:bg-surface-2`;
-const quiet =
-  'min-h-11 rounded-md px-3 text-sm text-fg-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg';
+const primary = button.primary;
+const secondary = button.secondary;
+const quiet = button.ghost;
 
 export function InsightCard() {
   const { t, i18n } = useTranslation();
