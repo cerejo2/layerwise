@@ -18967,6 +18967,15 @@ var en_default = {
         drag: "Let go to set it down"
       }
     },
+    rail: {
+      label: "On this page",
+      story: "Your turn and the story",
+      output: "What you take to the printer",
+      shelf: "Six parts",
+      privacy: "Your file stays here",
+      ways: "Three ways in",
+      final: "Open your part"
+    },
     skip: "Skip to the settings",
     loading: "Printing the part",
     partLabel: "Shelf bracket",
@@ -20067,6 +20076,15 @@ var pt_default = {
         arrow: "O peso da prateleira",
         drag: "Larga para a pousar"
       }
+    },
+    rail: {
+      label: "Nesta p\xE1gina",
+      story: "A tua vez e a hist\xF3ria",
+      output: "O que levas para a impressora",
+      shelf: "Seis pe\xE7as",
+      privacy: "O teu ficheiro fica aqui",
+      ways: "Tr\xEAs maneiras de entrar",
+      final: "Abre a tua pe\xE7a"
     },
     skip: "Saltar para as defini\xE7\xF5es",
     loading: "A imprimir a pe\xE7a",
