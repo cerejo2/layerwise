@@ -179,6 +179,11 @@
     "privacy": "Your files never leave this browser: I work right here, on your computer",
     "license": "Open source · Apache 2.0"
   },
+  "notFound": {
+    "title": "This page didn't stick to the bed",
+    "body": "It came loose halfway and turned to spaghetti. It happens to the best prints. Start again from the top, or bring me a part.",
+    "home": "Back to the start"
+  },
   "debug": {
     "eyebrow": "Phase 1 · behind the scenes",
     "title": "How I choose the orientation",

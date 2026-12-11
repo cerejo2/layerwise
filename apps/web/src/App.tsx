@@ -9,6 +9,7 @@ import { Landing } from './landing/Landing';
 const DebugPage = lazy(() => import('./debug/DebugPage'));
 const ToolPage = lazy(() => import('./tool/ToolPage'));
 const SignInPage = lazy(() => import('./account/SignIn').then((m) => ({ default: m.SignInPage })));
+const NotFoundPage = lazy(() => import('./NotFound').then((m) => ({ default: m.NotFoundPage })));
 const ConsentPage = lazy(() =>
   import('./account/ConsentPage').then((m) => ({ default: m.ConsentPage })),
 );
@@ -105,6 +106,9 @@ export function App() {
     return page(accountsOn && !session ? <SignInPage returnTo={hash} /> : <ToolPage />);
   }
   if (hash === '#debug') return page(<DebugPage />);
+  // A plain word the app doesn't know: the page that came off the bed. Anything else (a sign-in's
+  // tokens, a jump inside the landing) stays on the landing.
+  if (/^#[a-z][a-z-]*$/i.test(hash) && hash !== '#main') return page(<NotFoundPage />);
   return <Landing />;
 }
 

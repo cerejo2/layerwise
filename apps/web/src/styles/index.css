@@ -487,6 +487,22 @@
   }
 }
 
+/* The 404's tangle (NotFound.tsx): the filament draws itself once. */
+@media (prefers-reduced-motion: no-preference) {
+  .lw-spaghetti {
+    stroke-dasharray: 1;
+    animation: lw-spaghetti 3.2s var(--lw-ease-in-out) both;
+  }
+}
+@keyframes lw-spaghetti {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* A drawing that prints in when it appears (the settings sheet's preview, landing v2). */
 @media (prefers-reduced-motion: no-preference) {
   .lw-print-once {
