@@ -63,7 +63,7 @@ export default function StoryScene({ progress, still, onReady }: StorySceneProps
   return (
     <Canvas
       frameloop="demand"
-      dpr={[1, 2]}
+      dpr={[1, 1.75]}
       gl={{ alpha: true, antialias: true }}
       camera={{ fov: FOV, near: 5, far: 4000, position: [300, 200, 300] }}
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}

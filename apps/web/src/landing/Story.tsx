@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { appHref } from '../account/index';
 import { AppHeader } from '../components/AppHeader';
 import { PrintingLayers } from '../components/PrintingLayers';
-import { whenIdle } from '../lib/whenIdle';
+import { onFirstIntent } from '../lib/whenIdle';
 import type { StoryProgress } from './progress';
 import type { Story as StoryData, StoryPose } from './story';
 import saved from './story.json';
@@ -38,8 +38,9 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
   const section = useRef<HTMLElement>(null);
   const [load, setLoad] = useState(false);
   const [ready, setReady] = useState(false);
-  // The 3D waits for the page to paint: the headline is the first thing you see.
-  useEffect(() => whenIdle(() => setLoad(true), 1200), []);
+  // The 3D (three.js and its first frames) waits for you: your first scroll, touch, pointer or
+  // key, or a quiet moment a few seconds in. The headline is the first thing you see.
+  useEffect(() => onFirstIntent(() => setLoad(true)), []);
 
   // The readouts follow the scroll: written straight into the page, not through React.
   const support = useRef<HTMLSpanElement>(null);

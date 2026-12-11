@@ -45,11 +45,11 @@ export function startLanding(
         },
       });
       tl.set({}, {}, 1);
-      tl.to(
-        q('[data-hero]'),
-        { autoAlpha: 0, y: -28, duration: HERO_OUT.to - HERO_OUT.from },
-        HERO_OUT.from,
-      );
+      // The headline only fades, so it stays the page's heading for a screen reader; the
+      // buttons are hidden too, so the keyboard can't land on them while they're gone.
+      const heroOut = { y: -28, duration: HERO_OUT.to - HERO_OUT.from };
+      tl.to(q('h1[data-hero]'), { opacity: 0, ...heroOut }, HERO_OUT.from);
+      tl.to(q('div[data-hero]'), { autoAlpha: 0, ...heroOut }, HERO_OUT.from);
       tl.fromTo(
         q('[data-readouts]'),
         { opacity: 0, y: 16 },
@@ -88,7 +88,11 @@ export function startLanding(
       const span = 0.5;
       const gap = 0.05;
       const total = span + (pieces.length - 1) * gap;
+      // The words dim only as the sentence reaches the screen, so until then (and for a page
+      // checker reading the whole page) they're at full contrast.
+      let armed = false;
       const render = () => {
+        if (!armed) return;
         const at = state.p * total;
         pieces.forEach((piece, i) => {
           const t = Math.min(1, Math.max(0, (at - i * gap) / span));
@@ -96,7 +100,21 @@ export function startLanding(
           piece.style.filter = t >= 1 ? '' : `blur(${(4 * (1 - t)).toFixed(2)}px)`;
         });
       };
-      render();
+      ScrollTrigger.create({
+        trigger: el,
+        start: 'top bottom',
+        onEnter: () => {
+          armed = true;
+          render();
+        },
+        onLeaveBack: () => {
+          armed = false;
+          for (const piece of pieces) {
+            piece.style.opacity = '';
+            piece.style.filter = '';
+          }
+        },
+      });
       gsap.to(state, {
         p: 1,
         ease: 'none',

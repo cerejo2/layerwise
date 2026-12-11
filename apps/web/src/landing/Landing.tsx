@@ -81,9 +81,9 @@ export function Landing() {
         >
           <p
             data-reveal
-            aria-label={privacy}
             className="max-w-[24ch] text-[clamp(1.9rem,1rem+2.8vw,3.75rem)] leading-[1.12] font-medium tracking-[-0.03em]"
           >
+            <span className="sr-only">{privacy}</span>
             <span aria-hidden="true">
               {privacy.split(/(\s+)/).map((w, i) =>
                 w.trim() ? (
