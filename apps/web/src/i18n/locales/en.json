@@ -1436,5 +1436,30 @@
     },
     "openHook": "Open this hook in the tool",
     "footer": "Snap · a Layerwise design study"
+  },
+  "preview": {
+    "title": "Six designs for the first page",
+    "intro": "Each one opens as the site's first page. The bar at the bottom steps to the next one, switches its variant, or brings you back here.",
+    "bar": "Design studies",
+    "previous": "Previous design",
+    "next": "Next design",
+    "names": {
+      "snap": "Snap",
+      "molten": "Molten",
+      "toybox": "Toybox",
+      "gallery": "Gallery",
+      "blueprint": "Blueprint",
+      "firmware": "Firmware",
+      "current": "The page on main"
+    },
+    "about": {
+      "snap": "A hook printed as drawn breaks along a layer, on camera. Then why, the engine turns it, it's printed again on its side, and it holds",
+      "molten": "A foundry at night: the part printed live by a glowing nozzle you steer, then studied by the engine as you scroll",
+      "toybox": "Printed parts as toys with real physics: grab and throw them, stickers to peel, a slot machine of poses",
+      "gallery": "An endless wall of 28 parts you drag in every direction; click one and the engine studies it on the spot",
+      "blueprint": "The landing as engineering drawings: hidden lines, hatched overhangs, dimensions, a crosshair in millimetres",
+      "firmware": "The site as the printer's own screen: a CRT, windows to drag, a part in characters, a terminal that runs the engine",
+      "current": "The landing page as it is now, to compare"
+    }
   }
 }

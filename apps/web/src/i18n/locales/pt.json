@@ -1436,5 +1436,30 @@
     },
     "openHook": "Abrir este gancho na ferramenta",
     "footer": "Snap · um estudo de design do Layerwise"
+  },
+  "preview": {
+    "title": "Seis designs para a primeira página",
+    "intro": "Cada um abre como a primeira página do site. A barra em baixo passa para o seguinte, troca a variante ou traz-te de volta aqui.",
+    "bar": "Estudos de design",
+    "previous": "Design anterior",
+    "next": "Design seguinte",
+    "names": {
+      "snap": "Snap",
+      "molten": "Molten",
+      "toybox": "Toybox",
+      "gallery": "Gallery",
+      "blueprint": "Blueprint",
+      "firmware": "Firmware",
+      "current": "A página da main"
+    },
+    "about": {
+      "snap": "Um gancho impresso como foi desenhado parte-se por uma camada, em câmara. Depois o porquê, o motor vira-o, é impresso outra vez de lado, e aguenta",
+      "molten": "Uma fundição à noite: a peça impressa ao vivo por um bico incandescente que tu guias, depois estudada pelo motor enquanto fazes scroll",
+      "toybox": "Peças impressas como brinquedos com física a sério: agarra-as e atira-as, autocolantes para descolar, uma slot machine de posições",
+      "gallery": "Uma parede infinita de 28 peças que arrastas em todas as direções; clica numa e o motor estuda-a na hora",
+      "blueprint": "A página como desenhos técnicos: linhas ocultas, balanços tramados, cotas, uma mira em milímetros",
+      "firmware": "O site como o ecrã da própria impressora: um CRT, janelas para arrastar, uma peça em caracteres, um terminal que corre o motor",
+      "current": "A página inicial como está agora, para comparar"
+    }
   }
 }
