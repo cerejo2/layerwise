@@ -18943,6 +18943,11 @@ var en_default = {
     subtitle: "I try about two hundred ways to put your part on the bed, pick the one that suits its job, and give you the settings and my reasons. All here, in your browser.",
     open: "Open a part",
     watch: "Watch me choose",
+    facts: {
+      free: "Free",
+      install: "Nothing to install",
+      slicers: "Opens in PrusaSlicer, OrcaSlicer and Bambu Studio"
+    },
     skip: "Skip to the settings",
     loading: "Printing the part",
     partLabel: "Shelf bracket",
@@ -20020,6 +20025,11 @@ var pt_default = {
     subtitle: "Experimento cerca de duzentas maneiras de p\xF4r a pe\xE7a na mesa, escolho a que serve o trabalho dela e dou-te as defini\xE7\xF5es e as minhas raz\xF5es. Tudo aqui, no teu browser.",
     open: "Abrir uma pe\xE7a",
     watch: "V\xEA-me escolher",
+    facts: {
+      free: "Gr\xE1tis",
+      install: "Nada para instalar",
+      slicers: "Abre no PrusaSlicer, no OrcaSlicer e no Bambu Studio"
+    },
     skip: "Saltar para as defini\xE7\xF5es",
     loading: "A imprimir a pe\xE7a",
     partLabel: "Suporte de prateleira",
