@@ -1,0 +1,350 @@
+/*
+ * Molten (claude/design-molten): a foundry at night. The part is printed live by a nozzle you
+ * steer; hot plastic is the only light. Three moods: Ember (matte PLA, orange heat), Chrome
+ * (polished, a cold blue-white heat) and Silk (two-tone silk PLA, magenta heat).
+ * Components read these through the .mo-* classes below and the scene reads them at runtime.
+ */
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root[data-variant='ember'],
+:root:not([data-variant]) {
+  --mo-bg: #0b0908;
+  --mo-fg: #f3ece3;
+  --mo-muted: #aa9f94;
+  --mo-subtle: #7d736a;
+  --mo-line: rgb(243 236 227 / 0.12);
+  --mo-panel: rgb(20 16 14 / 0.72);
+  --mo-hot: #ff4d12;
+  --mo-core: #ffd9a0;
+  --mo-on-hot: #0b0908;
+  --mo-plastic: #5a524c;
+  --mo-danger: #ff2e4d;
+  --mo-sky: #8a7d72;
+  --mo-ground: #0b0908;
+  --mo-bed: #1b1715;
+  --mo-grid: #3d332d;
+  --mo-silk-a: #5a524c;
+  --mo-silk-b: #5a524c;
+  --mo-metal: 0;
+  --mo-silk: 0;
+}
+
+:root[data-variant='chrome'] {
+  --mo-bg: #090a0c;
+  --mo-fg: #eef1f5;
+  --mo-muted: #9ea7b1;
+  --mo-subtle: #6f7882;
+  --mo-line: rgb(238 241 245 / 0.12);
+  --mo-panel: rgb(14 16 19 / 0.72);
+  --mo-hot: #6cbcff;
+  --mo-core: #ffffff;
+  --mo-on-hot: #090a0c;
+  --mo-plastic: #c3c9d1;
+  --mo-danger: #ff5470;
+  --mo-sky: #e4ebf3;
+  --mo-ground: #101317;
+  --mo-bed: #111316;
+  --mo-grid: #2c3138;
+  --mo-silk-a: #c3c9d1;
+  --mo-silk-b: #c3c9d1;
+  --mo-metal: 1;
+  --mo-silk: 0;
+}
+
+:root[data-variant='silk'] {
+  --mo-bg: #0e0718;
+  --mo-fg: #f6eeff;
+  --mo-muted: #b6a5cb;
+  --mo-subtle: #85749b;
+  --mo-line: rgb(246 238 255 / 0.13);
+  --mo-panel: rgb(22 12 36 / 0.72);
+  --mo-hot: #ff3fbf;
+  --mo-core: #ffe3f6;
+  --mo-on-hot: #0e0718;
+  --mo-plastic: #8c6bd4;
+  --mo-danger: #ff5a5a;
+  --mo-sky: #cdb0ff;
+  --mo-ground: #12091f;
+  --mo-bed: #170d24;
+  --mo-grid: #3b2853;
+  --mo-silk-a: #ffb547;
+  --mo-silk-b: #4fd8ff;
+  --mo-metal: 0.15;
+  --mo-silk: 1;
+}
+
+@layer components {
+  .mo-root {
+    --mo-display: 'Archivo Variable', 'IBM Plex Sans', system-ui, sans-serif;
+    background: var(--mo-bg);
+    color: var(--mo-fg);
+    transition:
+      background-color 600ms var(--lw-ease-out),
+      color 600ms var(--lw-ease-out);
+  }
+
+  .mo-display {
+    font-family: var(--mo-display);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.86;
+  }
+
+  .mo-display .mo-ch {
+    display: inline-block;
+    font-variation-settings:
+      'wdth' var(--wdth, 125),
+      'wght' var(--wght, 800);
+    transition:
+      font-variation-settings 380ms var(--lw-ease-out),
+      color 380ms var(--lw-ease-out);
+  }
+
+  .mo-muted {
+    color: var(--mo-muted);
+  }
+  .mo-subtle {
+    color: var(--mo-subtle);
+  }
+  .mo-hot {
+    color: var(--mo-hot);
+  }
+  .mo-line {
+    border-color: var(--mo-line);
+  }
+  .mo-panel {
+    background: var(--mo-panel);
+    border: 1px solid var(--mo-line);
+    backdrop-filter: blur(10px);
+  }
+
+  .mo-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--mo-fg);
+  }
+
+  .mo-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  /* The hot button: the colour rises from the bottom in layers, a bead of hot plastic at the top. */
+  .mo-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 3.25rem;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--mo-hot);
+    color: var(--mo-fg);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition:
+      color 300ms var(--lw-ease-out),
+      transform 300ms var(--lw-ease-out);
+  }
+  .mo-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--mo-hot);
+    transform: translateY(102%);
+    transition: transform 520ms steps(7, end);
+  }
+  .mo-btn::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    bottom: 0;
+    z-index: -1;
+    background: var(--mo-core);
+    opacity: 0;
+    transition:
+      bottom 520ms steps(7, end),
+      opacity 200ms;
+  }
+  .mo-btn[data-solid] {
+    color: var(--mo-on-hot);
+    background: var(--mo-hot);
+  }
+  .mo-btn[data-solid]::before {
+    background: var(--mo-core);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mo-btn:hover::before {
+      transform: translateY(0);
+    }
+    .mo-btn:hover::after {
+      bottom: calc(100% - 3px);
+      opacity: 1;
+    }
+    .mo-btn:hover {
+      color: var(--mo-on-hot);
+    }
+  }
+  .mo-btn:active {
+    transform: scale(0.97, 0.94);
+  }
+  .mo-btn:focus-visible,
+  .mo-link:focus-visible,
+  .mo-chip:focus-visible {
+    outline: 2px solid var(--mo-fg);
+    outline-offset: 4px;
+  }
+
+  .mo-link {
+    color: var(--mo-muted);
+    text-underline-offset: 6px;
+    transition: color 200ms;
+  }
+  .mo-link:hover {
+    color: var(--mo-fg);
+  }
+
+  .mo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--mo-line);
+    color: var(--mo-muted);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition:
+      color 200ms,
+      border-color 200ms,
+      background-color 200ms;
+  }
+  .mo-chip[aria-pressed='true'],
+  .mo-chip[aria-current='true'] {
+    color: var(--mo-on-hot);
+    background: var(--mo-hot);
+    border-color: var(--mo-hot);
+  }
+  .mo-chip:hover {
+    color: var(--mo-fg);
+    border-color: var(--mo-fg);
+  }
+  .mo-chip[aria-pressed='true']:hover {
+    color: var(--mo-on-hot);
+  }
+
+  .mo-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--swatch);
+    box-shadow: 0 0 0 1px var(--mo-line);
+  }
+
+  /* Cards that heat where the pointer is. */
+  .mo-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--mo-line);
+    border-radius: 1.25rem;
+    background: var(--mo-panel);
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      transform 500ms var(--lw-ease-out),
+      border-color 300ms;
+  }
+  .mo-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    pointer-events: none;
+    background: radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--mo-hot) 26%, transparent),
+      transparent 70%
+    );
+    opacity: var(--heat, 0);
+    transition: opacity 400ms;
+  }
+  .mo-card:hover {
+    border-color: color-mix(in oklab, var(--mo-hot) 55%, transparent);
+  }
+
+  /* The three ways in: a band of hot colour rises behind the row, its words run as a marquee. */
+  .mo-row {
+    position: relative;
+    overflow: hidden;
+    border-top: 1px solid var(--mo-line);
+  }
+  .mo-row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--mo-hot);
+    transform: translateY(101%);
+    transition: transform 560ms steps(8, end);
+  }
+  .mo-row .mo-row-marquee {
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mo-row:hover::before {
+      transform: translateY(0);
+    }
+    .mo-row:hover .mo-row-still {
+      opacity: 0;
+    }
+    .mo-row:hover .mo-row-marquee {
+      opacity: 1;
+    }
+  }
+  .mo-row-marquee span {
+    animation: mo-marquee 9s linear infinite;
+  }
+  @keyframes mo-marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* While the visitor drags the parts, nothing gets selected. */
+  .mo-dragging,
+  .mo-dragging * {
+    user-select: none;
+    cursor: grabbing !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mo-display .mo-ch,
+    .mo-btn,
+    .mo-btn::before,
+    .mo-btn::after,
+    .mo-row::before,
+    .mo-card {
+      transition: none;
+    }
+    .mo-row-marquee span {
+      animation: none;
+    }
+  }
+}
+
+/* The switcher's swatches: each mood's heat. */
+:root {
+  --mo-swatch-ember: #ff4d12;
+  --mo-swatch-chrome: #6cbcff;
+  --mo-swatch-silk: #ff3fbf;
+}
+
+/* The mood's colour behind the scrollbar's gutter too. */
+html:has(.mo-root) {
+  background: var(--mo-bg);
+}

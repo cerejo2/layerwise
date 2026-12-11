@@ -1123,5 +1123,343 @@
     "limitsBody": "Peças funcionais: ganchos, suportes, caixas, tampas, espaçadores, adaptadores, botões. Formas orgânicas, como figuras, estão fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o Claude explica as razões. O tempo e o filamento são intervalos, não um fatiador: confere os números do fatiador antes de imprimir.",
     "partsTitle": "As tuas peças",
     "partsBody": "Cada peça feita na conversa fica na tua conta como receita, as formas e medidas de que é feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas peças e desligar o Claude nas definições do conector. O conector nunca vê a tua conversa, só o que o Claude passa às minhas ferramentas."
+  },
+  "showpieces": {
+    "names": {
+      "nemaMount": "Suporte de motor NEMA 17",
+      "spurGear": "Roda dentada, 36 dentes",
+      "impeller": "Turbina de ventilador",
+      "enclosure": "Caixa para eletrónica",
+      "droneFrame": "Chassis de drone de 5 polegadas",
+      "latticeShade": "Abajur em treliça",
+      "knurledKnob": "Botão serrilhado, M5",
+      "pillowBlock": "Chumaceira para rolamento 608"
+    },
+    "notes": {
+      "nemaMount": "Quadrado de furos de 31 mm, guia de 22 mm, rasgos para esticar a correia",
+      "spurGear": "Módulo 1,5, dentes em evolvente, furo em D e parafuso de aperto",
+      "impeller": "Doze pás curvas para trás num disco de 62 mm",
+      "enclosure": "Ventilação em favo de mel, quatro espaçadores, porta USB-C, encaixe para a tampa",
+      "droneFrame": "Furação de motor de 16 mm, stack de 30,5 mm, rasgos de alívio",
+      "latticeShade": "Janelas em losango que imprimem sem suporte",
+      "knurledKnob": "24 estrias para agarrar e um encaixe para a porca",
+      "pillowBlock": "Dois assentos de 608 com um ressalto entre eles"
+    },
+    "open": "Abrir na ferramenta",
+    "building": "A construí-la aqui com o Manifold",
+    "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
+    "triangles": "{{count}} triângulos"
+  },
+  "molten": {
+    "variant": {
+      "label": "Ambiente",
+      "ember": "Brasa",
+      "chrome": "Cromado",
+      "silk": "Seda"
+    },
+    "hero": {
+      "kicker": "Para impressoras FDM · no teu browser",
+      "layer": "Camada",
+      "nozzle": "Bico",
+      "bed": "Mesa",
+      "drag": "Arrasta em qualquer lado para rodar a mesa",
+      "part": "Na mesa: um suporte de motor NEMA 17, construído e impresso aqui"
+    },
+    "study": {
+      "kicker": "Uma peça a sério, calculada no teu computador",
+      "drawn": "Como foi desenhada",
+      "drawnBody": "O vermelho é o que imprimiria no ar. A correia puxa a face do motor para cima, e as camadas têm de aguentar essa força.",
+      "search": "Todas as posições",
+      "searchBody": "Cada posição avaliada para resistência em PETG: o suporte de que precisa, a altura, a estabilidade e como a força da correia apanha as camadas.",
+      "waiting": "A testar todas as posições",
+      "pick": "A minha escolha",
+      "pickBody": "Impressa outra vez, tal como a mandaria para o teu slicer",
+      "pose": "Posição"
+    },
+    "ring": {
+      "title": "Traz-me as difíceis",
+      "body": "Engrenagens, ventilação, treliças, furações. Construí cada uma aqui, a partir do mesmo tipo de receita que o Claude escreve no chat. Arrasta para as rodar.",
+      "count": "{{n}} de {{total}}"
+    },
+    "final": {
+      "drop": "Ou larga um ficheiro em qualquer sítio desta página"
+    },
+    "footer": "Molten · um estudo de design do Layerwise"
+  },
+  "toybox": {
+    "variant": {
+      "label": "Cores",
+      "candy": "Rebuçado",
+      "pop": "Pop",
+      "bauhaus": "Bauhaus"
+    },
+    "hero": {
+      "kicker": "Um assistente de impressão 3D com que podes brincar",
+      "grab": "Agarra uma peça e atira-a. Clica no chão para outra",
+      "shake": "Abanar a caixa",
+      "count": "{{count}} peças na mesa",
+      "sceneLabel": "Peças impressas a cair numa caixa. Podes agarrá-las e atirá-las"
+    },
+    "study": {
+      "title": "Vê-me escolher",
+      "panel1": "Como foi desenhada",
+      "panel1Body": "{{cm3}} cm³ de suporte (o vermelho), {{mm}} mm de altura, e a força da correia vai {{load}}",
+      "across": "contra as camadas",
+      "along": "ao longo das camadas",
+      "panel2": "Todas as posições",
+      "panel2Body": "Rodo-a por todas as posições e avalio cada uma para resistência",
+      "panel3": "A minha escolha",
+      "spin": "Rodar outra vez",
+      "drag": "Arrasta os painéis à vontade"
+    },
+    "board": {
+      "title": "Peças difíceis, feitas fáceis",
+      "body": "Oito peças que dão luta: engrenagens, ventilação, treliças, furações. Atira-as pelo quadro e depois abre uma na ferramenta.",
+      "tidy": "Arrumar",
+      "hint": "Arrasta os autocolantes para onde quiseres"
+    },
+    "privacy": {
+      "badge": "Fica aqui"
+    },
+    "final": {
+      "drop": "Larga-a na caixa",
+      "or": "ou"
+    },
+    "footer": "Toybox · um estudo de design do Layerwise"
+  },
+  "gallery": {
+    "variant": {
+      "label": "Sala",
+      "museum": "Museu",
+      "noir": "Noir",
+      "riso": "Riso"
+    },
+    "collection": "A coleção",
+    "hint": "Arrasta em qualquer direção. Clica numa peça para veres como a imprimiria",
+    "kind": {
+      "fixture": "Peça de teste",
+      "showpiece": "Peça de mostra"
+    },
+    "no": "N.º {{n}}",
+    "index": "Índice",
+    "indexTitle": "Todas as peças da coleção",
+    "home": "Voltar ao título",
+    "where": "Onde estás na parede",
+    "plate": {
+      "drawn": "Como foi desenhada",
+      "pick": "A minha escolha",
+      "goal": "Ordenada para {{goal}}",
+      "load": "Carga contra as camadas",
+      "close": "Voltar à coleção",
+      "open": "Abrir na ferramenta"
+    },
+    "footer": "Gallery · um estudo de design do Layerwise"
+  },
+  "blueprint": {
+    "variant": {
+      "label": "Papel",
+      "cyanotype": "Cianótipo",
+      "drafting": "Desenho",
+      "cad": "CAD"
+    },
+    "sheet": "Folha {{n}} de {{total}}",
+    "sheets": {
+      "ga": "Disposição geral",
+      "study": "Estudo de orientação",
+      "parts": "Lista de peças",
+      "notes": "Notas e entregas"
+    },
+    "block": {
+      "drawn": "Desenhado por",
+      "scale": "Escala",
+      "material": "Material",
+      "date": "Data",
+      "units": "Unidades",
+      "part": "Peça"
+    },
+    "views": {
+      "iso": "Isométrica",
+      "front": "Frente",
+      "top": "Topo",
+      "side": "Lado"
+    },
+    "study": {
+      "drawn": "Como foi desenhada",
+      "option": "Opção {{n}}",
+      "pick": "A minha escolha",
+      "selected": "Escolhida",
+      "hatch": "Tracejado: faces que imprimiriam no ar",
+      "support": "Suporte",
+      "height": "Altura",
+      "load": "Carga contra as camadas"
+    },
+    "bom": {
+      "item": "Item",
+      "name": "Descrição",
+      "tris": "Triângulos",
+      "volume": "Volume"
+    },
+    "drag": "Arrasta o desenho para o rodar",
+    "cursor": "Onde está o ponteiro na folha, em milímetros",
+    "notes": "Notas gerais",
+    "deliverables": "Entregas",
+    "stamp": "Aprovado para impressão",
+    "drop": "Larga aqui um desenho: STL, 3MF ou OBJ",
+    "footer": "Blueprint · um estudo de design do Layerwise",
+    "partsTitle": "Peças que dão luta"
+  },
+  "firmware": {
+    "variant": {
+      "label": "Ecrã",
+      "phosphor": "Fósforo",
+      "amber": "Âmbar",
+      "lcd": "LCD"
+    },
+    "boot": {
+      "line1": "Firmware Layerwise, feito para impressoras FDM",
+      "line2": "Motor: orientação, definições e cortes, neste browser",
+      "line3": "A verificar a mesa… plana",
+      "line4": "A construir as peças de mostra com o Manifold",
+      "line5": "Pronto",
+      "skip": "Carrega numa tecla para saltar"
+    },
+    "windows": {
+      "main": "LAYERWISE.EXE",
+      "view": "VISTA.3D",
+      "term": "TERMINAL",
+      "readme": "LEIA-ME.TXT",
+      "close": "Fechar",
+      "front": "Trazer para a frente"
+    },
+    "status": {
+      "engine": "Motor",
+      "idle": "parado",
+      "busy": "a procurar",
+      "parts": "Peças construídas",
+      "fps": "Imagens por segundo, aqui"
+    },
+    "view": {
+      "drag": "Arrasta para a rodar",
+      "prev": "Peça anterior",
+      "next": "Peça seguinte",
+      "pose": "A minha escolha",
+      "drawn": "Como foi desenhada",
+      "orient": "ORIENT"
+    },
+    "term": {
+      "prompt": "Escreve um comando",
+      "welcome": "Escreve help para os comandos. Experimenta orient.",
+      "help": "Comandos: help, parts, show <n>, orient, open <n>, clear, lang, screen <phosphor|amber|lcd>, G28, M84, M115, M300",
+      "unknown": "Não conheço {{cmd}}. Escreve help",
+      "parts": "{{n}}  {{name}}",
+      "showing": "No ecrã: {{name}}",
+      "orienting": "A testar todas as posições de {{name}}…",
+      "result": "Testei {{count}} posições em {{ms}} ms. Como foi desenhada: {{s0}} cm³ de suporte, {{h0}} mm de altura. A minha escolha: {{s1}} cm³, {{h1}} mm",
+      "opening": "A abrir {{name}} na ferramenta",
+      "badNumber": "Dá-me um número de peça de 1 a {{max}}",
+      "home": "G28: as janelas voltaram à origem",
+      "off": "M84: motores desligados, nada se mexe sozinho",
+      "beep": "M300: bip",
+      "lang": "Idioma: português"
+    },
+    "readme": {
+      "title": "Leia-me"
+    },
+    "footer": "Firmware · um estudo de design do Layerwise"
+  },
+  "snap": {
+    "variant": {
+      "label": "Cenário",
+      "studio": "Estúdio",
+      "workshop": "Oficina",
+      "night": "Noite"
+    },
+    "sceneLabel": "Um suporte de bobine impresso parte-se por uma camada debaixo de uma bobine de filamento. Depois é impresso outra vez, de lado, e aguenta",
+    "kicker": "Um suporte de bobine, impresso como foi desenhado",
+    "hud": {
+      "test": "Teste de carga",
+      "spool": "Bobine: 1 kg de {{material}}",
+      "layers": "Camadas empilhadas ao longo da haste",
+      "pull": "A bobine puxa para baixo",
+      "slow": "Câmara lenta"
+    },
+    "skip": "Saltar",
+    "again": "Ver outra vez",
+    "title": "Partiu-se por uma camada",
+    "body": "Impresso como foi desenhado, as camadas empilham-se ao longo da haste e a bobine puxa a direito para baixo. Entre duas camadas, uma impressão só aguenta onde o plástico fundiu.",
+    "showWhy": "Mostra-me porquê",
+    "story": {
+      "inspect": {
+        "title": "Olha para a fratura",
+        "body": "Limpa e plana, ao longo de uma camada: duas paredes à volta, o enchimento por dentro, ar entre as linhas. Nada se rasgou através de uma camada. O que cedeu foi a ligação entre duas delas."
+      },
+      "rewind": {
+        "title": "De volta a antes de partir",
+        "body": "O mesmo gancho, a mesma bobine, uns segundos antes."
+      },
+      "why": {
+        "title": "A força vai contra as camadas",
+        "body": "Empilhadas ao longo da haste, as camadas ficam atravessadas na força como uma pilha de moedas. A bobine não precisa de partir o plástico, só de separar duas camadas."
+      },
+      "turn": {
+        "title": "Testei {{count}} posições",
+        "waiting": "A testar todas as posições",
+        "body": "Cada ponto é uma maneira de o pôr na mesa, maior e mais claro onde é mais forte para este trabalho. De lado, a força segue as camadas."
+      },
+      "print": {
+        "title": "Impresso outra vez, de lado",
+        "body": "A mesma receita, o mesmo plástico. Agora cada fio de plástico corre ao longo do gancho."
+      },
+      "back": {
+        "title": "A mesma peça. Aguenta",
+        "body": "Puxa a bobine para baixo e larga."
+      },
+      "drawn": "Como foi desenhado",
+      "pick": "A minha escolha",
+      "pull": "Arrasta a bobine para baixo",
+      "beat": "{{n}} de {{total}}"
+    },
+    "how": {
+      "title": "Como o faria com a tua",
+      "one": {
+        "title": "Mostra-me a peça",
+        "body": "STL, 3MF ou OBJ, ou pede uma ao Claude por palavras. Leio-a aqui, no teu browser."
+      },
+      "two": {
+        "title": "Diz-me para que serve",
+        "body": "Segura um peso, tem de ficar bonita, tem de imprimir depressa. Peso todas as posições para esse trabalho e digo-te quanto custa cada uma."
+      },
+      "three": {
+        "title": "Leva o ficheiro para o teu slicer",
+        "body": "Um 3MF com a peça já virada e as minhas definições lá dentro, para o PrusaSlicer, o OrcaSlicer ou o Bambu Studio. Ou um STL e uma folha."
+      }
+    },
+    "openHook": "Abrir este gancho na ferramenta",
+    "footer": "Snap · um estudo de design do Layerwise"
+  },
+  "preview": {
+    "title": "Seis designs para a primeira página",
+    "intro": "Cada um abre como a primeira página do site. A barra em baixo passa para o seguinte, troca a variante ou traz-te de volta aqui.",
+    "bar": "Estudos de design",
+    "previous": "Design anterior",
+    "next": "Design seguinte",
+    "names": {
+      "snap": "Snap",
+      "molten": "Molten",
+      "toybox": "Toybox",
+      "gallery": "Gallery",
+      "blueprint": "Blueprint",
+      "firmware": "Firmware",
+      "current": "A página da main"
+    },
+    "about": {
+      "snap": "Um gancho impresso como foi desenhado parte-se por uma camada, em câmara. Depois o porquê, o motor vira-o, é impresso outra vez de lado, e aguenta",
+      "molten": "Uma fundição à noite: a peça impressa ao vivo por um bico incandescente que tu guias, depois estudada pelo motor enquanto fazes scroll",
+      "toybox": "Peças impressas como brinquedos com física a sério: agarra-as e atira-as, autocolantes para descolar, uma slot machine de posições",
+      "gallery": "Uma parede infinita de 28 peças que arrastas em todas as direções; clica numa e o motor estuda-a na hora",
+      "blueprint": "A página como desenhos técnicos: linhas ocultas, balanços tramados, cotas, uma mira em milímetros",
+      "firmware": "O site como o ecrã da própria impressora: um CRT, janelas para arrastar, uma peça em caracteres, um terminal que corre o motor",
+      "current": "A página inicial como está agora, para comparar"
+    }
   }
 }
