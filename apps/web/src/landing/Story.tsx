@@ -84,6 +84,13 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
     scrollTo.current(top + travel * (STEPS[0].from + 0.06));
   };
 
+  // Past the story, to what you take to the printer: the story is a long scroll.
+  const skip = () => {
+    const el = section.current;
+    if (!el) return;
+    scrollTo.current(el.getBoundingClientRect().top + window.scrollY + el.offsetHeight);
+  };
+
   const summary = (pose: StoryPose) =>
     t('landing.readout.summary', {
       cm3: new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 1 }).format(
@@ -246,17 +253,26 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
           {/* Bottom right: which part, and how far along the story is. */}
           {motion && (
             <div
-              aria-hidden="true"
-              className="lw-enter absolute right-12 bottom-[8svh] hidden w-44 flex-col gap-2 wide:flex"
+              className="lw-enter pointer-events-auto absolute right-12 bottom-[8svh] hidden w-44 flex-col gap-2 wide:flex"
               style={{ animationDelay: '520ms' }}
             >
-              <p className="flex justify-between font-mono text-xs text-fg-subtle">
+              <p
+                aria-hidden="true"
+                className="flex justify-between font-mono text-xs text-fg-subtle"
+              >
                 <span>{t('landing.partLabel')}</span>
                 <span ref={index} className="tabular" />
               </p>
-              <span className="block h-px overflow-hidden bg-border">
+              <span aria-hidden="true" className="block h-px overflow-hidden bg-border">
                 <span data-bar className="block h-full origin-left scale-x-0 bg-fg-muted" />
               </span>
+              <button
+                type="button"
+                onClick={skip}
+                className="-mx-2 mt-1 inline-flex min-h-11 cursor-pointer items-center self-end rounded-md px-2 text-sm text-fg-muted transition-colors duration-150 ease-out hover:text-fg"
+              >
+                {t('landing.skip')}
+              </button>
             </div>
           )}
         </div>

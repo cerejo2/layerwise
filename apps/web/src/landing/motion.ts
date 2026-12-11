@@ -69,11 +69,13 @@ export function startLanding(
       progress.set(tl.scrollTrigger?.progress ?? 0);
     }
 
-    // The sections below: each group rises in once, as it comes into view.
+    // The sections below: each group rises in once, as it comes into view. Opacity only, not
+    // visibility, so a link in a group still waiting is in the keyboard's order: tabbing to it
+    // scrolls it into view, and that plays the rise.
     for (const group of q('[data-rise]')) {
       gsap.from(group.querySelectorAll('[data-rise-item]'), {
         y: 28,
-        autoAlpha: 0,
+        opacity: 0,
         duration: 0.9,
         ease: 'expo.out',
         stagger: 0.09,
