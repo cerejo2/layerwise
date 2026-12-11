@@ -1,0 +1,220 @@
+/*
+ * Snap (claude/design-snap): a hook printed the way it was drawn lets go along a layer, on
+ * camera; then I show you why, turn it, print it again, and it holds. Three sets: Studio (orange
+ * PLA on a white cyclorama), Workshop (yellow PETG under a lamp, pegboard, a wooden bench) and
+ * Night (translucent PETG under coloured rim lights). The scene reads its colours from here.
+ */
+@import '@fontsource-variable/big-shoulders-display';
+
+:root[data-variant='studio'],
+:root:not([data-variant]) {
+  --sn-bg: #e8e4dd;
+  --sn-cove: #e4e0d8;
+  --sn-fg: #151413;
+  --sn-muted: #6b665f;
+  --sn-line: rgb(21 20 19 / 0.14);
+  --sn-panel: rgb(244 241 236 / 0.82);
+  --sn-accent: #ff5a1f;
+  --sn-on-accent: #151413;
+  --sn-hook: #ff5a1f;
+  --sn-filament: #ff5a1f;
+  --sn-flange: #c4a175;
+  --sn-label-ink: #1a1816;
+  --sn-label-paper: #f4efe6;
+  --sn-key: #fff4e6;
+  --sn-rim-a: #ffffff;
+  --sn-rim-b: #ffd8c0;
+  --sn-hot: #ff7a2a;
+  --sn-band: #fff1e6;
+  --sn-good: #1f8a4c;
+}
+
+:root[data-variant='workshop'] {
+  --sn-bg: #13110f;
+  --sn-cove: #1c1815;
+  --sn-fg: #f2ece4;
+  --sn-muted: #a39a8e;
+  --sn-line: rgb(242 236 228 / 0.14);
+  --sn-panel: rgb(26 22 19 / 0.8);
+  --sn-accent: #ffc21a;
+  --sn-on-accent: #13110f;
+  --sn-hook: #f4b400;
+  --sn-filament: #f4b400;
+  --sn-flange: #141414;
+  --sn-label-ink: #141414;
+  --sn-label-paper: #f4b400;
+  --sn-key: #ffd6a0;
+  --sn-rim-a: #ff9a50;
+  --sn-rim-b: #86b4ff;
+  --sn-hot: #ff8a1a;
+  --sn-band: #fff3c2;
+  --sn-good: #5fd38d;
+}
+
+:root[data-variant='night'] {
+  --sn-bg: #070a16;
+  --sn-cove: #0b1022;
+  --sn-fg: #e9f1ff;
+  --sn-muted: #8d98ba;
+  --sn-line: rgb(233 241 255 / 0.14);
+  --sn-panel: rgb(10 14 30 / 0.78);
+  --sn-accent: #3fd8ff;
+  --sn-on-accent: #070a16;
+  --sn-hook: #3fd8ff;
+  --sn-filament: #ff4fae;
+  --sn-flange: #d4e8ff;
+  --sn-label-ink: #e9f1ff;
+  --sn-label-paper: #121a36;
+  --sn-key: #b2ccff;
+  --sn-rim-a: #ff4fae;
+  --sn-rim-b: #3fd8ff;
+  --sn-hot: #ff4fae;
+  --sn-band: #e9f1ff;
+  --sn-good: #5ff0b0;
+}
+
+:root {
+  --sn-swatch-studio: #ff5a1f;
+  --sn-swatch-workshop: #f4b400;
+  --sn-swatch-night: #3fd8ff;
+}
+
+html:has(.sn-root) {
+  background: var(--sn-bg);
+}
+
+@layer components {
+  .sn-root {
+    --sn-display: 'Big Shoulders Display Variable', 'IBM Plex Sans', system-ui, sans-serif;
+    background: var(--sn-bg);
+    color: var(--sn-fg);
+    transition:
+      background-color 500ms var(--lw-ease-out),
+      color 500ms var(--lw-ease-out);
+  }
+  .sn-display {
+    font-family: var(--sn-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 0.86;
+  }
+  .sn-muted {
+    color: var(--sn-muted);
+  }
+  .sn-accent {
+    color: var(--sn-accent);
+  }
+  .sn-good {
+    color: var(--sn-good);
+  }
+  .sn-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .sn-line {
+    border-color: var(--sn-line);
+  }
+  .sn-panel {
+    background: var(--sn-panel);
+    border: 1px solid var(--sn-line);
+    backdrop-filter: blur(12px);
+  }
+
+  .sn-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 3.1rem;
+    padding: 0 1.4rem;
+    border: 2px solid var(--sn-fg);
+    font-family: var(--sn-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    cursor: pointer;
+    overflow: hidden;
+    isolation: isolate;
+    transition: color 250ms var(--lw-ease-out);
+  }
+  /* the fill rises in layers, like a print */
+  .sn-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sn-fg);
+    transform: translateY(101%);
+    transition: transform 420ms steps(6, end);
+  }
+  .sn-btn[data-solid] {
+    background: var(--sn-accent);
+    border-color: var(--sn-accent);
+    color: var(--sn-on-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sn-btn:hover::before {
+      transform: translateY(0);
+    }
+    .sn-btn:hover {
+      color: var(--sn-bg);
+    }
+  }
+  .sn-btn:active {
+    transform: translateY(2px);
+  }
+  .sn-btn:focus-visible,
+  .sn-chip:focus-visible,
+  .sn-link:focus-visible {
+    outline: 2px solid var(--sn-accent);
+    outline-offset: 3px;
+  }
+
+  .sn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--sn-line);
+    font-size: 0.82rem;
+    color: var(--sn-muted);
+    cursor: pointer;
+  }
+  .sn-chip[aria-pressed='true'] {
+    color: var(--sn-fg);
+    border-color: var(--sn-fg);
+  }
+  .sn-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--swatch);
+    box-shadow: 0 0 0 1px var(--sn-line);
+  }
+  .sn-link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .sn-link:hover {
+    color: var(--sn-accent);
+  }
+
+  /* the white of the break: a flash, a hair of a second */
+  .sn-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: var(--sn-fg);
+    mix-blend-mode: overlay;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-btn::before {
+    transition: none;
+  }
+}
