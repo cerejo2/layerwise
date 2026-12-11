@@ -18976,6 +18976,19 @@ var en_default = {
       ways: "Three ways in",
       final: "Open your part"
     },
+    gcode: {
+      home: "G28: homing. Back to the top",
+      off: "M84: motors off. The page stands still",
+      on: "M17: motors on",
+      beep: "M300: that's how a printer says it's done",
+      firmware: "Layerwise firmware. I understand G28, M84, M17, M300, M117 and a code you may know",
+      reprint: "Reprinting the page",
+      hint: "speaks G-code, try M115",
+      console: "I turn parts the way they print best. Type M115 on the page for what else I understand. The engine is open source: github.com/cerejo2/layerwise"
+    },
+    wordmark: {
+      done: "Print complete"
+    },
     skip: "Skip to the settings",
     loading: "Printing the part",
     partLabel: "Shelf bracket",
@@ -20085,6 +20098,19 @@ var pt_default = {
       privacy: "O teu ficheiro fica aqui",
       ways: "Tr\xEAs maneiras de entrar",
       final: "Abre a tua pe\xE7a"
+    },
+    gcode: {
+      home: "G28: a ir \xE0 origem. De volta ao topo",
+      off: "M84: motores desligados. A p\xE1gina fica parada",
+      on: "M17: motores ligados",
+      beep: "M300: \xE9 assim que uma impressora diz que acabou",
+      firmware: "Firmware Layerwise. Percebo G28, M84, M17, M300, M117 e um c\xF3digo que talvez conhe\xE7as",
+      reprint: "A reimprimir a p\xE1gina",
+      hint: "fala G-code, experimenta M115",
+      console: "Viro as pe\xE7as para imprimirem melhor. Escreve M115 na p\xE1gina para veres o que mais percebo. O motor \xE9 open source: github.com/cerejo2/layerwise"
+    },
+    wordmark: {
+      done: "Impress\xE3o conclu\xEDda"
     },
     skip: "Saltar para as defini\xE7\xF5es",
     loading: "A imprimir a pe\xE7a",
