@@ -5,7 +5,9 @@ Goal-driven 3D-print assistant that runs entirely in the browser. The plan is [d
 ## Layout
 
 ```
-apps/web/        Vite + React app (and later the landing page)
+apps/web/        Vite + React app
+  src/landing/   the landing page, the site's root: the scroll story of one part (story.json from
+                 pnpm showroom, timeline.ts), what you take to the printer; GSAP and Lenis only here
   src/tool/      the questions screen (#ask): store, 3D picking, AI card and dialogs
   src/account/   the one-click account (Supabase Auth, plain fetch), the connector's consent
                  step (/oauth/consent), My parts (#parts), the privacy page (#privacy)
@@ -48,8 +50,9 @@ pnpm bench          # simulated benchmark + 1b check + split check + export chec
                     # docs/export-check.md
                     # (--stl <dir> also writes the 20 test parts and the split pieces as STL;
                     #  --3mf <dir> writes every exported 3MF and a manifest, for slicer-check)
-pnpm showroom       # the Showroom's poses from the real engine → apps/web/src/showroom/shelf.json
-                    # (run it when shelf.test.ts says they're stale)
+pnpm showroom       # the Showroom's poses from the real engine → apps/web/src/showroom/shelf.json,
+                    # and the landing's story → apps/web/src/landing/story.json
+                    # (run it when shelf.test.ts or story.test.ts says they're stale)
 pnpm slicer-check   # opens those 3MF files in real PrusaSlicer, OrcaSlicer and Bambu Studio
                     # (--in <dir> --work <dir> --prusa <exe> --orca <exe> --bambu <exe>)
                     # → docs/slicer-check.md. The slicers are not in the repo: download them

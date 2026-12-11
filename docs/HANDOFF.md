@@ -1,4 +1,4 @@
-# Passagem de trabalho (2026-12-10)
+# Passagem de trabalho (2026-12-11)
 
 Para uma conversa nova do Claude Code que continua o Layerwise. Lê isto, depois o `CLAUDE.md`, e depois as secções do `docs/WORKFLOW.md` e do `docs/phase7-plan.md` que este ficheiro indica. Atualiza este ficheiro quando parares.
 
@@ -25,7 +25,7 @@ Para uma conversa nova do Claude Code que continua o Layerwise. Lê isto, depois
   - Pacotes: `core`, `materials`, `cut`, `export`, `ai`, `mcp` e agora `farm`.
 - **Supabase:** projeto `wpxzxobwkuydvpvlfghw` (Paris, plano grátis). O MCP do Supabase dá `apply_migration`, `execute_sql` e `get_advisors`.
 - **Estado das fases** (tabela completa em `docs/WORKFLOW.md` §6):
-  - **Fase 6** (UI e movimento) está feita em tudo o que não depende do dono. Falta a landing page (espera pelas impressões 1b na NERD), os fps no portátil de referência, e os 5 testes com desconhecidos.
+  - **Fase 6** (UI e movimento) está feita em tudo o que não depende do dono, **incluindo a landing page** (2026-12-11, construída antes das impressões 1b porque o dono a pediu). Faltam os fps no portátil de referência, os 5 testes com desconhecidos e um `/unslop:unslop` na landing (o skill não existe na sessão na nuvem).
   - **Fase 7** (modo farm): plano em `docs/phase7-plan.md`, aprovado em 2026-12-10. **Tarefas 1 a 7 feitas, e a 8 quase toda.** O que falta depende do dono (abaixo).
 
 ## O que a Fase 7 tem (para contexto)
@@ -47,6 +47,18 @@ Para uma conversa nova do Claude Code que continua o Layerwise. Lê isto, depois
   - ao vivo no projeto real com uma loja descartável: envio, retirar, segundo envio, aceitar com preço e nota, a imprimir, abrir na ferramenta, pronto, apagar; depois tudo limpo (0 lojas, 0 trabalhos, 0 ficheiros, 0 anónimos);
   - axe sem nada nas quatro páginas novas, em tema escuro e claro; Lighthouse acessibilidade 100 nas quatro (tabela em `docs/phase7-plan.md`, no fim);
   - `supabase/tests/farm_policies.sql`: 36 casos, corre numa transação revertida com `execute_sql`.
+
+## A landing page (2026-12-11)
+
+- **Código em `apps/web/src/landing/`**, e é a raiz do site (`App.tsx` cai nela; a antiga Home saiu):
+  - `Story.tsx`: o palco fixo (440svh) com o título, os três passos, as leituras (escritas direto no DOM a partir do progresso) e "Saltar para as definições"; com movimento reduzido, uma lista parada;
+  - `StoryScene.tsx`: o canvas R3F (frames a pedido) com o suporte de prateleira, a seta da carga, os suportes medidos e as riscas das camadas; carrega à primeira intenção (scroll, toque, rato, tecla) ou 3 s depois (`onFirstIntent` em `lib/whenIdle.ts`);
+  - `timeline.ts` (+ teste): onde cada coisa acontece no scroll; `progress.ts`: o progresso partilhado;
+  - `story.ts` + `story.json` (+ teste): os números do motor, escritos pelo `pnpm showroom`;
+  - `Output.tsx`: as definições da escolha e os três resultados; `Landing.tsx`: o resto (montra, privacidade, três entradas, zona de largar);
+  - `motion.ts`: GSAP ScrollTrigger + Lenis, carregados depois de a página pintar.
+- **Verificado:** Lighthouse 95 · 100 · 100 · 91 (telemóvel) e 100 · 100 · 100 · 91 (desktop); axe sem nada com movimento, sem movimento e em tema claro; capturas em 1440×900 e 390×844.
+- **Para rever no browser:** `cd apps/web; pnpm exec vite --port 5199` e abre a raiz. O Playwright precisa de `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` para o WebGL.
 
 ## O que fazer agora
 
@@ -95,7 +107,7 @@ pnpm build
 
 ## Tarefas que só o dono pode fazer
 
-- As impressões 1b na NERD, que abrem a landing page.
+- As impressões 1b na NERD (a Fase 1b; a landing já está feita).
 - O portátil de referência (`?fps` com um STL de 500k triângulos) e os 5 desconhecidos.
 - O template de email no Supabase; testar o cartão no Claude real; submeter o conector ao diretório.
 - Apagar as branches remotas `claude/…` e preencher o campo Website do repo.

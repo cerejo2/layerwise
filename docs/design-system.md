@@ -85,7 +85,7 @@ Overhang, support and cut faces always come with a text legend in the view.
 | Headings, body, UI | IBM Plex Sans 400/500 (600 only for rare emphasis) | Hierarchy from size and colour, not weight. Sentence case everywhere: no uppercase tracked labels |
 | Readouts (the signature) | JetBrains Mono (variable) | `font-mono tabular`, unit in `fg-subtle` |
 
-Sizes: 12 meta, 14 body and controls, 16 lead, 24–28 page title, 40–60 home headline (500, `-0.02em` from 40 px up; never negative tracking under 16 px). A display face for the landing hero is chosen in Phase 6.
+Sizes: 12 meta, 14 body and controls, 16 lead, 24–28 page title, 40–60 home headline (500, `-0.02em` from 40 px up; never negative tracking under 16 px). The landing hero (decided 2026-12-11) keeps Plex Sans 500, no second face: up to 96 px (`clamp(2.4rem, min(5.6vw, 9.5svh), 6rem)`), leading 0.98, tracking `-0.04em`, the second line in `fg-muted`; section titles up to 72 px at `-0.035em`.
 
 ## Shape, depth, motion
 
