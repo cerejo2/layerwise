@@ -15,7 +15,7 @@ so each branch still builds, tests and lints green.
 | `claude/design-toybox` | Toybox: bright printed toys with real physics you grab and throw, sticker UI, springs | Candy · Pop · Bauhaus | done: [#3](https://github.com/cerejo2/layerwise/pull/3) |
 | `claude/design-gallery` | Gallery: an endless canvas of the 20 test parts you drag in every direction, editorial serif | Museum · Noir · Riso | done: [#4](https://github.com/cerejo2/layerwise/pull/4) |
 | `claude/design-blueprint` | Blueprint: an engineering drawing on a drafting table; sheets you pan, drag and zoom | Cyanotype · Drafting · CAD | done: [#5](https://github.com/cerejo2/layerwise/pull/5) |
-| `claude/design-firmware` | Firmware: the site as a printer's CRT terminal, ASCII 3D, draggable windows, G-code prompt | Phosphor · Amber · LCD | in progress |
+| `claude/design-firmware` | Firmware: the site as a printer's CRT terminal, ASCII 3D, draggable windows, G-code prompt | Phosphor · Amber · LCD | done: [#6](https://github.com/cerejo2/layerwise/pull/6) |
 
 ## Rules that still hold in every branch
 
