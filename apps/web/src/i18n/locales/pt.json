@@ -1149,5 +1149,64 @@
     "building": "A construí-la aqui com o Manifold",
     "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
     "triangles": "{{count}} triângulos"
+  },
+  "firmware": {
+    "variant": {
+      "label": "Ecrã",
+      "phosphor": "Fósforo",
+      "amber": "Âmbar",
+      "lcd": "LCD"
+    },
+    "boot": {
+      "line1": "Firmware Layerwise, feito para impressoras FDM",
+      "line2": "Motor: orientação, definições e cortes, neste browser",
+      "line3": "A verificar a mesa… plana",
+      "line4": "A construir as peças de mostra com o Manifold",
+      "line5": "Pronto",
+      "skip": "Carrega numa tecla para saltar"
+    },
+    "windows": {
+      "main": "LAYERWISE.EXE",
+      "view": "VISTA.3D",
+      "term": "TERMINAL",
+      "readme": "LEIA-ME.TXT",
+      "close": "Fechar",
+      "front": "Trazer para a frente"
+    },
+    "status": {
+      "engine": "Motor",
+      "idle": "parado",
+      "busy": "a procurar",
+      "parts": "Peças construídas",
+      "fps": "Imagens por segundo, aqui"
+    },
+    "view": {
+      "drag": "Arrasta para a rodar",
+      "prev": "Peça anterior",
+      "next": "Peça seguinte",
+      "pose": "A minha escolha",
+      "drawn": "Como foi desenhada",
+      "orient": "ORIENT"
+    },
+    "term": {
+      "prompt": "Escreve um comando",
+      "welcome": "Escreve help para os comandos. Experimenta orient.",
+      "help": "Comandos: help, parts, show <n>, orient, open <n>, clear, lang, screen <phosphor|amber|lcd>, G28, M84, M115, M300",
+      "unknown": "Não conheço {{cmd}}. Escreve help",
+      "parts": "{{n}}  {{name}}",
+      "showing": "No ecrã: {{name}}",
+      "orienting": "A testar todas as posições de {{name}}…",
+      "result": "Testei {{count}} posições em {{ms}} ms. Como foi desenhada: {{s0}} cm³ de suporte, {{h0}} mm de altura. A minha escolha: {{s1}} cm³, {{h1}} mm",
+      "opening": "A abrir {{name}} na ferramenta",
+      "badNumber": "Dá-me um número de peça de 1 a {{max}}",
+      "home": "G28: as janelas voltaram à origem",
+      "off": "M84: motores desligados, nada se mexe sozinho",
+      "beep": "M300: bip",
+      "lang": "Idioma: português"
+    },
+    "readme": {
+      "title": "Leia-me"
+    },
+    "footer": "Firmware · um estudo de design do Layerwise"
   }
 }

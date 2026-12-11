@@ -1,0 +1,211 @@
+/*
+ * Firmware (claude/design-firmware): the site as the printer's own screen. A CRT with scanlines,
+ * a soft phosphor glow and a slight flicker; windows you drag around; a part drawn in characters.
+ * Three screens: Phosphor (green), Amber, and LCD (the blue-and-white 128×64 panel of a
+ * hobby printer, with its pixel grid and no glow).
+ */
+@import '@fontsource/vt323/400.css';
+
+:root[data-variant='phosphor'],
+:root:not([data-variant]) {
+  --fw-bg: #04120a;
+  --fw-bg-2: #071c10;
+  --fw-fg: #6dff9e;
+  --fw-dim: #2f9c5a;
+  --fw-hi: #d4ffe3;
+  --fw-line: rgb(109 255 158 / 0.45);
+  --fw-glow: 0 0 6px rgb(109 255 158 / 0.55), 0 0 18px rgb(109 255 158 / 0.25);
+  --fw-scan: rgb(0 0 0 / 0.28);
+  --fw-curve: 22px;
+}
+
+:root[data-variant='amber'] {
+  --fw-bg: #140b02;
+  --fw-bg-2: #1e1104;
+  --fw-fg: #ffb33d;
+  --fw-dim: #a86a12;
+  --fw-hi: #ffe7bf;
+  --fw-line: rgb(255 179 61 / 0.45);
+  --fw-glow: 0 0 6px rgb(255 179 61 / 0.55), 0 0 18px rgb(255 140 0 / 0.25);
+  --fw-scan: rgb(0 0 0 / 0.3);
+  --fw-curve: 22px;
+}
+
+:root[data-variant='lcd'] {
+  --fw-bg: #1d3fd0;
+  --fw-bg-2: #2448dd;
+  --fw-fg: #eef3ff;
+  --fw-dim: #9fb4f3;
+  --fw-hi: #ffffff;
+  --fw-line: rgb(238 243 255 / 0.55);
+  --fw-glow: none;
+  --fw-scan: rgb(9 24 110 / 0.22);
+  --fw-curve: 6px;
+}
+
+:root {
+  --fw-swatch-phosphor: #6dff9e;
+  --fw-swatch-amber: #ffb33d;
+  --fw-swatch-lcd: #1d3fd0;
+}
+
+html:has(.fw-root) {
+  background: var(--fw-bg);
+}
+
+@layer components {
+  .fw-root {
+    font-family: 'VT323', ui-monospace, monospace;
+    font-size: 1.25rem;
+    line-height: 1.15;
+    color: var(--fw-fg);
+    background: radial-gradient(120% 90% at 50% 40%, var(--fw-bg-2), var(--fw-bg) 70%);
+    text-shadow: var(--fw-glow);
+    transition:
+      color 400ms,
+      background-color 400ms;
+  }
+  /* The tube: scanlines, a vignette, a faint flicker. */
+  .fw-tube {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    border-radius: var(--fw-curve);
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 2px, var(--fw-scan) 2px 3px),
+      radial-gradient(130% 100% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.55) 100%);
+    box-shadow: inset 0 0 120px rgb(0 0 0 / 0.6);
+    animation: fw-flicker 6s steps(60) infinite;
+  }
+  :root[data-variant='lcd'] .fw-tube {
+    background:
+      linear-gradient(90deg, var(--fw-scan) 1px, transparent 1px) 0 0 / 3px 3px,
+      linear-gradient(var(--fw-scan) 1px, transparent 1px) 0 0 / 3px 3px;
+    box-shadow: inset 0 0 0 10px rgb(10 20 70 / 0.6);
+    animation: none;
+  }
+  @keyframes fw-flicker {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    48% {
+      opacity: 0.94;
+    }
+    50% {
+      opacity: 1;
+    }
+    74% {
+      opacity: 0.97;
+    }
+  }
+
+  .fw-dim {
+    color: var(--fw-dim);
+  }
+  .fw-hi {
+    color: var(--fw-hi);
+  }
+
+  .fw-window {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--fw-fg);
+    background: var(--fw-bg);
+    box-shadow:
+      var(--fw-glow),
+      6px 6px 0 rgb(0 0 0 / 0.45);
+  }
+  .fw-window[data-front='true'] {
+    border-color: var(--fw-hi);
+  }
+  .fw-titlebar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.1rem 0.5rem;
+    background: var(--fw-fg);
+    color: var(--fw-bg);
+    text-shadow: none;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .fw-titlebar:active {
+    cursor: grabbing;
+  }
+  .fw-titlebar-stripes {
+    flex: 1;
+    height: 0.6rem;
+    background: repeating-linear-gradient(to bottom, var(--fw-bg) 0 2px, transparent 2px 4px);
+  }
+
+  .fw-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.05rem 0.6rem;
+    border: 2px solid var(--fw-fg);
+    color: var(--fw-fg);
+    cursor: pointer;
+  }
+  .fw-btn::before {
+    content: '[';
+  }
+  .fw-btn::after {
+    content: ']';
+  }
+  .fw-btn:hover,
+  .fw-btn[aria-pressed='true'],
+  .fw-btn:focus-visible {
+    background: var(--fw-fg);
+    color: var(--fw-bg);
+    text-shadow: none;
+    outline: none;
+  }
+  .fw-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .fw-link:hover,
+  .fw-link:focus-visible {
+    background: var(--fw-fg);
+    color: var(--fw-bg);
+    text-shadow: none;
+    outline: none;
+  }
+
+  .fw-caret {
+    display: inline-block;
+    width: 0.6em;
+    height: 1em;
+    vertical-align: -0.12em;
+    background: var(--fw-fg);
+    animation: fw-blink 1s steps(2) infinite;
+  }
+  @keyframes fw-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .fw-ascii {
+    font-family: 'VT323', ui-monospace, monospace;
+    font-size: var(--fw-ascii, 10px);
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: pre;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-tube,
+  .fw-caret {
+    animation: none;
+  }
+}
