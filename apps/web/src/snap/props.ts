@@ -58,13 +58,13 @@ export function makeBeam(length: number, material: THREE.Material): THREE.Mesh {
   return m;
 }
 
-/** An M5 socket head cap screw's head, seen from below: in the hook's frame (mm, Z up). */
+/** An M3 socket head cap screw's head, seen from below: in the hook's frame (mm, Z up). */
 export function makeBolt(steel: THREE.Material, socket: THREE.Material): THREE.Group {
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(4.25, 4.25, 5, 32), steel);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 3, 32), steel);
   head.rotation.x = Math.PI / 2;
-  const hex = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 0.6, 6), socket);
+  const hex = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.5, 6), socket);
   hex.rotation.x = Math.PI / 2;
-  hex.position.z = -2.6;
+  hex.position.z = -1.55;
   const g = new THREE.Group();
   g.add(head, hex);
   head.castShadow = true;

@@ -6,14 +6,14 @@
  * x → x - 0.5, z → y - 1.025, y → -z (see HOOK_TO_SCENE).
  */
 import * as THREE from 'three';
-import { BAR, CRACK_Z, PLATE_TOP } from './hook';
+import { BAR, CRACK_Z, LEVER, PLATE_TOP, SHANK } from './hook';
 import { IMPACT, smooth, SPIN, span, T } from './clock';
 import { FLOOR_Y, G, MM, R, SPOOL } from './dims';
 
 export { FLOOR_Y, IMPACT, R, smooth, T };
 
 /** Where the hook's frame sits in the scene: the plate's top against the extrusion at y = 0. */
-export const HOOK_ORIGIN = new THREE.Vector3(-0.5, -PLATE_TOP * MM, 0);
+export const HOOK_ORIGIN = new THREE.Vector3(-LEVER * MM, -PLATE_TOP * MM, 0);
 export const HOOK_ROTATION = new THREE.Euler(-Math.PI / 2, 0, 0);
 
 const toScene = (x: number, y: number, z: number) =>
@@ -137,14 +137,15 @@ export function introAt(s: number): IntroState {
 
   // the bottom piece rides with the spool: its bar rests at the bottom of the hole while falling
   // (the top of the hole before), then swings about the bar
+  const halfBar = (BAR.height / 2) * MM;
   const barCentre = PIVOT.clone().sub(SPOOL_CENTRE);
-  barCentre.y -= 0.06;
+  barCentre.y -= halfBar;
   // once the spool has landed, the hook keeps falling inside the hole until its bar hits bottom
-  const travel = 2 * SPOOL.hole * MM - 0.12;
+  const travel = 2 * SPOOL.hole * MM - BAR.height * MM;
   if (u > 0) barCentre.y -= Math.min(travel, 0.5 * G * u * u);
   const pivotNow = barCentre.clone().applyQuaternion(qTilt).add(centre);
   const swingQ = new THREE.Quaternion().setFromAxisAngle(X, -hookSwing);
-  const hookFromBar = HOOK_ORIGIN.clone().sub(PIVOT.clone().setY(PIVOT.y - 0.06));
+  const hookFromBar = HOOK_ORIGIN.clone().sub(PIVOT.clone().setY(PIVOT.y - halfBar));
   bottom.position.copy(hookFromBar.applyQuaternion(swingQ).applyQuaternion(qTilt).add(pivotNow));
   bottom.quaternion.copy(qTilt).multiply(swingQ).multiply(HOOK_Q);
 
@@ -184,8 +185,8 @@ function rng(seed: number) {
 export function makeChips(n: number): Chip[] {
   const r = rng(7);
   return Array.from({ length: n }, () => {
-    const x = (r() * 12 - 6) * MM;
-    const z = (r() * 10 - 5) * MM;
+    const x = (r() - 0.5) * SHANK.w * MM;
+    const z = (r() - 0.5) * SHANK.d * MM;
     const p0 = CRACK_POINT.clone().add(new THREE.Vector3(x, 0, z));
     const dir = new THREE.Vector3(x || 0.001, 0, z || 0.001).normalize();
     const speed = 0.4 + r() * 1.4;

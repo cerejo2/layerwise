@@ -1,12 +1,14 @@
 /**
- * Writes the Showroom's poses (apps/web/src/showroom/shelf.json) and the landing page's story
- * (apps/web/src/landing/story.json) with the real engine. Run it after changing the engine when
- * shelf.test.ts or story.test.ts says they're stale.
+ * Writes the Showroom's poses (apps/web/src/showroom/shelf.json), the old landing page's story
+ * (apps/web/src/landing/story.json) and the Snap landing's film (apps/web/src/snap/film.json)
+ * with the real engine. Run it after changing the engine when shelf.test.ts, story.test.ts or
+ * film.test.ts says they're stale.
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { format, resolveConfig } from 'prettier';
 import { computeStory } from '../apps/web/src/landing/story';
+import { computeFilm } from '../apps/web/src/snap/film';
 import { computeShelf } from '../apps/web/src/showroom/shelf';
 
 const out = resolve(import.meta.dirname, '../apps/web/src/showroom/shelf.json');
@@ -28,3 +30,21 @@ for (const p of story.poses)
     `${p.key.padEnd(13)} ${p.support} mm³ · ${p.height} mm · along the load: ${p.alongLoad}`,
   );
 console.log(`${story.tried} orientations · ${story.material} · wrote ${storyOut}`);
+
+const filmOut = resolve(import.meta.dirname, '../apps/web/src/snap/film.json');
+const meshesOut = resolve(import.meta.dirname, '../apps/web/src/snap/meshes.json');
+const { film, meshes } = await computeFilm();
+for (const [out, data] of [
+  [filmOut, film],
+  [meshesOut, meshes],
+] as const)
+  writeFileSync(
+    out,
+    await format(JSON.stringify(data), { ...(await resolveConfig(out)), filepath: out }),
+  );
+const drawn = film.poses[film.asDrawn];
+const pick = film.poses[film.pick];
+console.log(
+  `hook: ${film.poses.length} ways up · as drawn ${drawn.support} mm³, ${drawn.height} mm · ` +
+    `my pick ${pick.support} mm³, ${pick.height} mm · wrote ${filmOut} and ${meshesOut}`,
+);
