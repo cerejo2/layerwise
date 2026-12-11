@@ -228,9 +228,6 @@ export function ToyLanding() {
               </button>
             </div>
             <div className="mt-auto flex flex-wrap items-end justify-end gap-4">
-              <p className="tb-muted max-w-[46ch] text-base font-medium sm:text-lg">
-                {t('landing.subtitle')}
-              </p>
               <div className="pointer-events-auto flex items-center gap-3">
                 <p className="tb-muted hidden text-sm font-semibold lg:block">
                   {t('toybox.hero.grab')}
