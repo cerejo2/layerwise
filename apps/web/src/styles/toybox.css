@@ -288,3 +288,8 @@
     transition: none;
   }
 }
+
+/* The page's colour behind the scrollbar's gutter too. */
+html:has(.tb-root) {
+  background: var(--tb-bg);
+}
