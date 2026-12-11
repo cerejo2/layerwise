@@ -26,3 +26,6 @@ Thumbs.db
 desktop.ini
 .idea/
 supabase/functions/mcp/bundle/
+
+# Superdesign: local design context and drafts (the skill writes them here)
+.superdesign/
