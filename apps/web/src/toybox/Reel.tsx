@@ -6,7 +6,7 @@ import type { Vec3 } from '@layerwise/core';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Study } from '../showpieces/load';
-import { tones } from './Sticker';
+import { tones } from './tones';
 import { drawToon, fitCanvas, prepare } from './toon';
 
 interface Props {
@@ -20,8 +20,8 @@ export function Reel({ positions, study, variant, live }: Props) {
   const { t } = useTranslation();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [run, setRun] = useState(0);
-  const [shown, setShown] = useState(0);
   const total = study.poses.length;
+  const [shown, setShown] = useState(live ? 0 : total);
 
   useEffect(() => {
     const el = canvas.current;
@@ -54,7 +54,6 @@ export function Reel({ positions, study, variant, live }: Props) {
     };
     if (!live) {
       draw(study.pick.down, false);
-      setShown(total);
       return;
     }
     let raf = 0;
@@ -92,7 +91,7 @@ export function Reel({ positions, study, variant, live }: Props) {
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="tb-display text-4xl tabular-nums" aria-live="off">
           {shown}
-          <span className="tb-muted text-lg font-semibold"> / {total}</span>
+          <span className="text-lg font-semibold opacity-55"> / {total}</span>
         </p>
         {live && (
           <button type="button" className="tb-chip" onClick={() => setRun((r) => r + 1)}>

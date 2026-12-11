@@ -188,10 +188,10 @@ export function fitCanvas(
 ): { ctx: CanvasRenderingContext2D; w: number; h: number } | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const r = canvas.getBoundingClientRect();
+  // Layout size, not the transformed box: a sticker may be mid-spring, scaled to nothing.
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const w = Math.max(1, Math.round(r.width));
-  const h = Math.max(1, Math.round(r.height));
+  const w = Math.max(1, Math.round(canvas.offsetWidth));
+  const h = Math.max(1, Math.round(canvas.offsetHeight));
   if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
   if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -26,19 +26,13 @@ const TOYS_AT_START = 16;
 function Box({ pieces, variant, live, onCount, onControls }: Props) {
   const { camera, gl, size } = useThree();
   const [world] = useState(() => new ToyWorld());
-  const [state] = useState(() => ({
-    dropped: 0,
-    next: 0,
-    visible: true,
-    down: null as null | { x: number; y: number },
-  }));
 
   useEffect(() => {
     for (const p of pieces) world.addTemplate(p);
   }, [world, pieces]);
 
   useEffect(() => {
-    world.onCount = onCount;
+    world.setOnCount(onCount);
     onControls({ shake: () => world.shake() });
   }, [world, onCount, onControls]);
 
@@ -58,18 +52,17 @@ function Box({ pieces, variant, live, onCount, onControls }: Props) {
   // Off screen: stop the simulation.
   useEffect(() => {
     const el = gl.domElement;
-    const io = new IntersectionObserver(([e]) => {
-      state.visible = e.isIntersecting;
-    });
+    const io = new IntersectionObserver(([e]) => world.setVisible(e.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
-  }, [gl, state]);
+  }, [gl, world]);
 
   // Pointer: grab, drag, throw; a click on empty floor drops another part there.
   useEffect(() => {
     const el = gl.domElement;
     const ray = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
+    let pressed: { x: number; y: number } | null = null;
     const aim = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -77,7 +70,7 @@ function Box({ pieces, variant, live, onCount, onControls }: Props) {
     };
     const down = (e: PointerEvent) => {
       aim(e);
-      state.down = { x: e.clientX, y: e.clientY };
+      pressed = { x: e.clientX, y: e.clientY };
       if (world.grab(ray, camera)) {
         el.setPointerCapture(e.pointerId);
         el.style.cursor = 'grabbing';
@@ -98,8 +91,8 @@ function Box({ pieces, variant, live, onCount, onControls }: Props) {
       const wasHolding = world.holding;
       world.release();
       el.style.cursor = '';
-      const d = state.down;
-      state.down = null;
+      const d = pressed;
+      pressed = null;
       if (!wasHolding && d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) {
         aim(e);
         const p = ray.ray.intersectPlane(
@@ -119,26 +112,17 @@ function Box({ pieces, variant, live, onCount, onControls }: Props) {
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
     };
-  }, [gl, camera, world, state]);
+  }, [gl, camera, world]);
 
   useEffect(() => {
     // With reduced motion, the pile is already there, settled.
     if (live || !world.ready) return;
-    while (state.dropped < TOYS_AT_START) {
-      world.spawn();
-      state.dropped++;
-    }
-    world.settle(900);
-  }, [live, world, state, pieces]);
+    world.fillSettled(TOYS_AT_START);
+  }, [live, world, pieces]);
 
   useFrame((s, dt) => {
-    if (!state.visible || !world.ready) return;
-    const t = s.clock.elapsedTime;
-    if (live && state.dropped < TOYS_AT_START && t > state.next) {
-      world.spawn();
-      state.dropped++;
-      state.next = t + 0.16;
-    }
+    if (!world.running) return;
+    if (live) world.dropIn(s.clock.elapsedTime, TOYS_AT_START);
     world.step(Math.min(dt, 1 / 30));
   });
 
@@ -150,9 +134,9 @@ export default function ToyScene(props: Props) {
     <Canvas
       shadows="soft"
       dpr={[1, 1.75]}
-      camera={{ fov: 30, position: [0, 9.5, 12.5], near: 0.1, far: 80 }}
+      camera={{ fov: 30, position: [0, 10.5, 13.5], near: 0.1, far: 80 }}
       gl={{ antialias: true, alpha: true }}
-      onCreated={({ camera }) => camera.lookAt(0, 0.4, 0)}
+      onCreated={({ camera }) => camera.lookAt(0, 3.2, 0)}
       aria-label={undefined}
     >
       <Box {...props} />

@@ -39,7 +39,40 @@ export class ToyWorld {
   private time = 0;
   halfW = 5;
   halfD = 2.4;
-  onCount: ((n: number) => void) | null = null;
+  private onCount: ((n: number) => void) | null = null;
+  private dropped = 0;
+  private nextDrop = 0;
+  private visible = true;
+
+  setOnCount(fn: (n: number) => void) {
+    this.onCount = fn;
+  }
+
+  setVisible(v: boolean) {
+    this.visible = v;
+  }
+
+  /** The opening: toys dropped in one by one, every 160 ms, until there are `count`. */
+  dropIn(t: number, count: number) {
+    if (this.dropped < count && t > this.nextDrop) {
+      this.spawn();
+      this.dropped++;
+      this.nextDrop = t + 0.16;
+    }
+  }
+
+  /** With reduced motion: the pile as it would have settled, all at once. */
+  fillSettled(count: number) {
+    while (this.dropped < count) {
+      this.spawn();
+      this.dropped++;
+    }
+    this.settle(900);
+  }
+
+  get running() {
+    return this.visible && this.ready;
+  }
 
   constructor() {
     this.world.allowSleep = true;

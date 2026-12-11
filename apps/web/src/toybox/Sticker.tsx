@@ -5,7 +5,7 @@
 import type { Vec3 } from '@layerwise/core';
 import { useEffect, useRef } from 'react';
 import { drawToon, fitCanvas, prepare } from './toon';
-import { readToken } from './variant';
+import { tones } from './tones';
 
 export interface StickerProps {
   positions: Float32Array;
@@ -18,18 +18,6 @@ export interface StickerProps {
   outline?: number;
   variant: string;
   className?: string;
-}
-
-/** A plastic colour in three tones, made from one token. */
-export function tones(tone: number) {
-  const base = readToken(`--tb-toy-${tone}`);
-  return {
-    fill: base,
-    light: `color-mix(in oklab, ${base} 62%, white)`,
-    shade: `color-mix(in oklab, ${base} 68%, ${readToken('--tb-ink')})`,
-    ink: readToken('--tb-ink'),
-    danger: readToken('--tb-danger'),
-  };
 }
 
 export function Sticker({

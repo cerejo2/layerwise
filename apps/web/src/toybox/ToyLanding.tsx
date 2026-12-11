@@ -176,7 +176,7 @@ export function ToyLanding() {
               </Suspense>
             )}
           </div>
-          <div className="pointer-events-none relative z-10 flex h-full flex-col px-4 pt-24 pb-6 sm:px-8">
+          <div className="pointer-events-none relative z-10 flex h-full flex-col px-4 pt-24 pb-12 sm:px-8">
             <p className="tb-muted mb-4 text-lg font-semibold">{t('toybox.hero.kicker')}</p>
             <h1 className="tb-display max-w-[15ch] text-[clamp(3rem,8.4vw,9.5rem)]">
               <span className="sr-only">
@@ -208,6 +208,9 @@ export function ToyLanding() {
             <p aria-hidden="true" className="tb-display mt-4 text-[clamp(1.8rem,4vw,4.2rem)]">
               {t('landing.title2')}
             </p>
+            <p className="tb-muted mt-4 max-w-[52ch] text-base font-medium sm:text-lg">
+              {t('landing.subtitle')}
+            </p>
             <div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-4">
               <a href={appHref('#ask')} className="tb-btn" data-tone="accent">
                 {t('landing.open')}
@@ -216,13 +219,15 @@ export function ToyLanding() {
                 type="button"
                 className="tb-btn"
                 onClick={() =>
-                  document.getElementById('watch')?.scrollIntoView({ behavior: live ? 'smooth' : 'auto' })
+                  document
+                    .getElementById('watch')
+                    ?.scrollIntoView({ behavior: live ? 'smooth' : 'auto' })
                 }
               >
                 {t('landing.watch')}
               </button>
             </div>
-            <div className="mt-auto flex flex-wrap items-end justify-between gap-4">
+            <div className="mt-auto flex flex-wrap items-end justify-end gap-4">
               <p className="tb-muted max-w-[46ch] text-base font-medium sm:text-lg">
                 {t('landing.subtitle')}
               </p>
