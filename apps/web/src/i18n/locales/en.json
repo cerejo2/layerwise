@@ -1149,5 +1149,41 @@
     "building": "Building it here with Manifold",
     "tried": "I tried {{count}} ways up in {{ms}} ms, on your computer",
     "triangles": "{{count}} triangles"
+  },
+  "molten": {
+    "variant": {
+      "label": "Mood",
+      "ember": "Ember",
+      "chrome": "Chrome",
+      "silk": "Silk"
+    },
+    "hero": {
+      "kicker": "For FDM printers · in your browser",
+      "layer": "Layer",
+      "nozzle": "Nozzle",
+      "bed": "Bed",
+      "drag": "Drag anywhere to turn the bed",
+      "part": "On the bed: a NEMA 17 motor mount, built and printed here"
+    },
+    "study": {
+      "kicker": "A real part, worked out on your computer",
+      "drawn": "As drawn",
+      "drawnBody": "Red is what would print on air. The belt pulls the motor face up, and the layers have to take that pull.",
+      "search": "Every way up",
+      "searchBody": "Each pose scored for strength in PETG: the support it needs, its height, how steady it stands and how the belt's pull meets the layers.",
+      "waiting": "Trying every way up",
+      "pick": "My pick",
+      "pickBody": "Printed again, the way I'd send it to your slicer",
+      "pose": "Pose"
+    },
+    "ring": {
+      "title": "Bring me the hard ones",
+      "body": "Gears, vents, lattices, bolt patterns. I built each of these here, from the same kind of recipe Claude writes in the chat. Drag to turn them.",
+      "count": "{{n}} of {{total}}"
+    },
+    "final": {
+      "drop": "Or drop a file anywhere on this page"
+    },
+    "footer": "Molten · a Layerwise design study"
   }
 }
