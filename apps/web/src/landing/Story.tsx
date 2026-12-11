@@ -115,7 +115,7 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
       aria-label={t('landing.sceneLabel')}
       className="relative h-[440svh] motion-reduce:h-auto"
     >
-      <div className="sticky top-0 h-svh min-h-[34rem] overflow-clip bg-viewport motion-reduce:relative">
+      <div className="lw-stage sticky top-0 h-svh min-h-[34rem] overflow-clip bg-viewport motion-reduce:relative">
         {load && (
           <Suspense fallback={null}>
             <StoryScene progress={progress} still={!motion} onReady={() => setReady(true)} />

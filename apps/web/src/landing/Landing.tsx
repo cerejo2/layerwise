@@ -48,12 +48,42 @@ export function Landing() {
     };
   }, [progress, i18n.resolvedLanguage]);
 
+  // The filament field behind the page, on a computer with motion allowed (field.ts).
+  const field = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = field.current;
+    const desk = window.matchMedia(
+      '(hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+    );
+    if (!canvas || !desk.matches) return;
+    let stop = () => {};
+    let gone = false;
+    const cancel = whenIdle(() => {
+      void import('./field').then((m) => {
+        if (gone) return;
+        stop = m.startField(canvas);
+        document.documentElement.dataset.field = 'on';
+      });
+    }, 600);
+    return () => {
+      gone = true;
+      cancel();
+      stop();
+      delete document.documentElement.dataset.field;
+    };
+  }, []);
+
   const privacy = t('landing.privacy.text');
 
   return (
-    <div ref={root} className="flex min-h-dvh flex-col">
+    <div ref={root} className="relative flex min-h-dvh flex-col">
+      <canvas
+        ref={field}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 size-full"
+      />
       <SkipLink />
-      <main id="main" tabIndex={-1} className="flex-1">
+      <main id="main" tabIndex={-1} className="relative z-[1] flex-1">
         <Story progress={progress} motion={motion} scrollTo={scrollTo} />
         <Output />
 
@@ -194,7 +224,7 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-5 text-xs text-fg-muted sm:px-6 wide:px-12">
+      <footer className="relative z-[1] mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-5 text-xs text-fg-muted sm:px-6 wide:px-12">
         <p>
           {t('footer.privacy')} ·{' '}
           <a

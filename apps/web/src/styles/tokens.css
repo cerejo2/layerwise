@@ -54,6 +54,10 @@
 
   /* Depth on dark comes from surface steps and hairlines, not shadows */
   --lw-shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
+
+  /* Light caught on plastic where the pointer is (buttons on a computer, v2) */
+  --lw-sheen: rgb(255 255 255 / 0.3);
+  --lw-sheen-soft: rgb(255 255 255 / 0.07);
 }
 
 [data-theme='light'] {
@@ -94,6 +98,9 @@
   --lw-bed-section: #a8a49d;
 
   --lw-shadow-panel: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+
+  --lw-sheen: rgb(255 255 255 / 0.35);
+  --lw-sheen-soft: rgb(255 255 255 / 0.6);
 }
 
 /* Motion. GSAP reads these too (Phase 6). UI transitions use ease-out; the 3D part moves use

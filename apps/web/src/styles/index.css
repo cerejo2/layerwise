@@ -77,10 +77,22 @@
   }
 }
 
-/* The site's buttons (components/ui.tsx → button). On hover the colour prints in from the bottom,
-   six layers in steps, with a faint line between layers; leaving, it unprints the same way. A
-   press squashes a little. On touch screens the fill prints on press instead (no hover there).
-   Reduced motion: the durations are 0, so the fill is simply there. */
+/* The site's buttons (components/button.ts). A printed slab: its edge shows the layers it was
+   printed in, and on a computer it leans towards the pointer, slides a little after it and
+   catches the light where the pointer is (lib/buttons3d.ts writes --lw-rx/--lw-ry/--lw-mx/--lw-my
+   and --lw-px/--lw-py). Hovered, it lifts a layer and the colour prints in from the bottom in
+   six steps; pressed, it sinks into the bed. On touch the fill prints on press. Reduced motion:
+   no lean, no slide, the durations are 0. */
+@property --lw-depth {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 4px;
+}
+@property --lw-lift {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 @layer components {
   .lw-btn {
     --lw-btn-bg: transparent;
@@ -88,6 +100,15 @@
     --lw-btn-border: transparent;
     --lw-btn-fill: var(--lw-surface-2);
     --lw-btn-line: color-mix(in oklab, var(--lw-fg) 8%, transparent);
+    --lw-btn-edge: color-mix(in oklab, var(--lw-border-strong) 70%, var(--lw-bg));
+    --lw-btn-edge-line: color-mix(in oklab, var(--lw-border-strong) 40%, var(--lw-bg));
+    --lw-btn-sheen: var(--lw-sheen-soft);
+    --lw-rx: 0deg;
+    --lw-ry: 0deg;
+    --lw-mx: 0px;
+    --lw-my: 0px;
+    --lw-px: 50%;
+    --lw-py: 50%;
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -109,10 +130,23 @@
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
+    transform: perspective(640px) translate3d(var(--lw-mx), calc(var(--lw-my) - var(--lw-lift)), 0)
+      rotateX(var(--lw-rx)) rotateY(var(--lw-ry));
+    /* The edge: layers of the slab, a stripe every pixel, as deep as --lw-depth. */
+    box-shadow:
+      0 min(1px, var(--lw-depth)) 0 var(--lw-btn-edge),
+      0 min(2px, var(--lw-depth)) 0 var(--lw-btn-edge-line),
+      0 min(3px, var(--lw-depth)) 0 var(--lw-btn-edge),
+      0 min(4px, var(--lw-depth)) 0 var(--lw-btn-edge-line),
+      0 min(5px, var(--lw-depth)) 0 var(--lw-btn-edge),
+      0 min(6px, var(--lw-depth)) 0 var(--lw-btn-edge-line),
+      0 min(7px, var(--lw-depth)) 0 var(--lw-btn-edge);
     transition:
       color var(--lw-dur-fast) var(--lw-ease-out),
       border-color var(--lw-dur-fast) var(--lw-ease-out),
-      transform var(--lw-dur-instant) var(--lw-ease-out);
+      transform var(--lw-dur-base) var(--lw-ease-out),
+      --lw-depth var(--lw-dur-fast) var(--lw-ease-out),
+      --lw-lift var(--lw-dur-fast) var(--lw-ease-out);
   }
   .lw-btn::before {
     content: '';
@@ -128,23 +162,55 @@
     clip-path: inset(100% 0 0 0);
     transition: clip-path var(--lw-dur-base) steps(6, jump-start);
   }
+  /* The light the pointer catches on the plastic. */
+  .lw-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      9rem circle at var(--lw-px) var(--lw-py),
+      var(--lw-btn-sheen),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity var(--lw-dur-fast) var(--lw-ease-out);
+    pointer-events: none;
+  }
   @media (hover: hover) {
+    .lw-btn:hover {
+      --lw-lift: 2px;
+      --lw-depth: 7px;
+    }
     .lw-btn:hover::before {
       clip-path: inset(0 0 0 0);
+    }
+    .lw-btn:hover::after {
+      opacity: 1;
     }
   }
   .lw-btn:focus-visible::before,
   .lw-btn:active::before {
     clip-path: inset(0 0 0 0);
   }
+  .lw-btn:active {
+    --lw-lift: -2px;
+    --lw-depth: 1px;
+    transition-duration: var(--lw-dur-instant);
+  }
   .lw-btn:disabled,
   .lw-btn[aria-disabled='true'] {
     cursor: not-allowed;
     opacity: 0.5;
+    --lw-lift: 0px;
+    --lw-depth: 2px;
   }
   .lw-btn:disabled::before,
-  .lw-btn[aria-disabled='true']::before {
+  .lw-btn[aria-disabled='true']::before,
+  .lw-btn:disabled::after,
+  .lw-btn[aria-disabled='true']::after {
     clip-path: inset(100% 0 0 0);
+    opacity: 0;
   }
 
   .lw-btn--primary {
@@ -153,13 +219,18 @@
     --lw-btn-border: var(--lw-accent);
     --lw-btn-fill: color-mix(in oklab, var(--lw-accent) 92%, var(--lw-fg));
     --lw-btn-line: color-mix(in oklab, var(--lw-on-accent) 22%, transparent);
+    --lw-btn-edge: color-mix(in oklab, var(--lw-accent) 62%, var(--lw-bg));
+    --lw-btn-edge-line: color-mix(in oklab, var(--lw-accent) 38%, var(--lw-bg));
+    --lw-btn-sheen: var(--lw-sheen);
   }
   .lw-btn--secondary {
     --lw-btn-border: var(--lw-border-strong);
   }
   .lw-btn--ghost {
     --lw-btn-fg: var(--lw-fg-muted);
+    --lw-depth: 0px;
     padding-inline: 0.75rem;
+    box-shadow: none;
   }
   @media (hover: hover) {
     .lw-btn--ghost:hover {
@@ -172,6 +243,9 @@
     --lw-btn-border: var(--lw-danger);
     --lw-btn-fill: color-mix(in oklab, var(--lw-danger) 84%, var(--lw-fg));
     --lw-btn-line: color-mix(in oklab, var(--lw-on-danger) 16%, transparent);
+    --lw-btn-edge: color-mix(in oklab, var(--lw-danger) 62%, var(--lw-bg));
+    --lw-btn-edge-line: color-mix(in oklab, var(--lw-danger) 38%, var(--lw-bg));
+    --lw-btn-sheen: var(--lw-sheen);
   }
   .lw-btn--lg {
     min-height: 3rem;
@@ -196,6 +270,12 @@
       transform: translateY(3px);
     }
   }
+}
+
+/* With the filament field behind the landing (landing/field.ts), the story's stage lets it
+   show through around the bed. */
+[data-field='on'] .lw-stage {
+  background-color: transparent;
 }
 
 /* While a part loads (components/PrintingLayers.tsx): the layers build up one step at a time
@@ -341,9 +421,8 @@
 /* Press: a tiny scale down on buttons and the file pickers that look like them
    (design-system.md → Rules). None with reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
-  button:not(:disabled):active,
-  a.lw-btn:active,
-  label:has(> input[type='file']:not(:disabled)):active {
+  button:not(:disabled):not(.lw-btn):active,
+  label:not(.lw-btn):has(> input[type='file']:not(:disabled)):active {
     transform: scale(0.98);
   }
 }

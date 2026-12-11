@@ -1,0 +1,76 @@
+/**
+ * Buttons on a computer (design-system v2): the slab leans towards the pointer, slides a little
+ * after it and catches the light where it is. One listener for the whole page; the button under
+ * the pointer gets five CSS variables (index.css → .lw-btn) and loses them when the pointer
+ * leaves. Nothing runs on a touch screen or with reduced motion.
+ */
+
+/** Degrees the slab leans at its edges, and pixels it slides after the pointer. */
+const TILT_X = 10;
+const TILT_Y = 14;
+const SLIDE_X = 6;
+const SLIDE_Y = 4;
+
+const PROPS = ['--lw-rx', '--lw-ry', '--lw-mx', '--lw-my', '--lw-px', '--lw-py'] as const;
+
+export function installButtons3d(): () => void {
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!fine.matches || calm.matches) return () => {};
+
+  let current: HTMLElement | null = null;
+  let last: PointerEvent | null = null;
+  let frame = 0;
+
+  const release = (el: HTMLElement) => {
+    for (const p of PROPS) el.style.removeProperty(p);
+  };
+
+  const update = () => {
+    frame = 0;
+    const e = last;
+    if (!e) return;
+    const hit = e.target instanceof Element ? e.target.closest<HTMLElement>('.lw-btn') : null;
+    const button = hit && !hit.matches(':disabled, [aria-disabled="true"]') ? hit : null;
+    if (button !== current) {
+      if (current) release(current);
+      current = button;
+    }
+    if (!button) return;
+    // The box as laid out: the slide moved it, so take that back out before measuring.
+    const r = button.getBoundingClientRect();
+    const mx = parseFloat(button.style.getPropertyValue('--lw-mx')) || 0;
+    const my = parseFloat(button.style.getPropertyValue('--lw-my')) || 0;
+    const u = Math.min(0.5, Math.max(-0.5, (e.clientX - (r.left - mx)) / r.width - 0.5));
+    const v = Math.min(0.5, Math.max(-0.5, (e.clientY - (r.top - my)) / r.height - 0.5));
+    const s = button.style;
+    s.setProperty('--lw-ry', `${(u * TILT_Y).toFixed(2)}deg`);
+    s.setProperty('--lw-rx', `${(-v * TILT_X).toFixed(2)}deg`);
+    s.setProperty('--lw-mx', `${(u * SLIDE_X).toFixed(2)}px`);
+    s.setProperty('--lw-my', `${(v * SLIDE_Y).toFixed(2)}px`);
+    s.setProperty('--lw-px', `${((u + 0.5) * 100).toFixed(1)}%`);
+    s.setProperty('--lw-py', `${((v + 0.5) * 100).toFixed(1)}%`);
+  };
+
+  const move = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    last = e;
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  const away = () => {
+    last = null;
+    if (current) release(current);
+    current = null;
+  };
+
+  document.addEventListener('pointermove', move, { passive: true });
+  document.documentElement.addEventListener('pointerleave', away);
+  window.addEventListener('blur', away);
+  return () => {
+    cancelAnimationFrame(frame);
+    document.removeEventListener('pointermove', move);
+    document.documentElement.removeEventListener('pointerleave', away);
+    window.removeEventListener('blur', away);
+    away();
+  };
+}
