@@ -289,30 +289,33 @@ export function Landing() {
         </section>
       </main>
 
-      <div className="relative z-[1] mx-auto w-full max-w-[1440px] px-4 sm:px-6 wide:px-12">
+      <footer className="relative z-[1] mx-auto w-full max-w-[1440px] px-4 sm:px-6 wide:px-12">
         <Wordmark />
-      </div>
-      <footer className="relative z-[1] mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-5 text-xs text-fg-muted sm:px-6 wide:px-12">
-        <p>
-          {t('footer.privacy')} ·{' '}
-          <a
-            href={appHref('#privacy')}
-            className="underline-offset-4 hover:text-fg hover:underline"
-          >
-            {t('account.privacyLink')}
-          </a>{' '}
-          ·{' '}
-          <a href={appHref('#claude')} className="underline-offset-4 hover:text-fg hover:underline">
-            {t('claude.title')}
-          </a>
-        </p>
-        <p className="font-mono">
-          {t('footer.license')}
-          <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">
-            {' · '}
-            {t('landing.gcode.hint')}
-          </span>
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-5 text-xs text-fg-muted">
+          <p>
+            {t('footer.privacy')} ·{' '}
+            <a
+              href={appHref('#privacy')}
+              className="underline-offset-4 hover:text-fg hover:underline"
+            >
+              {t('account.privacyLink')}
+            </a>{' '}
+            ·{' '}
+            <a
+              href={appHref('#claude')}
+              className="underline-offset-4 hover:text-fg hover:underline"
+            >
+              {t('claude.title')}
+            </a>
+          </p>
+          <p className="font-mono">
+            {t('footer.license')}
+            <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">
+              {' · '}
+              {t('landing.gcode.hint')}
+            </span>
+          </p>
+        </div>
       </footer>
     </div>
   );
