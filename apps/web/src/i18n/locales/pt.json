@@ -73,7 +73,8 @@
       },
       "panel": "{{part}} · de lado · {{material}}",
       "plastic": "Plástico",
-      "time": "Tempo"
+      "time": "Tempo",
+      "open": "Abrir este suporte"
     },
     "privacy": {
       "text": "Trabalho aqui mesmo, no teu computador. O teu ficheiro nunca sai deste browser, a não ser que o envies tu a uma loja de impressão.",

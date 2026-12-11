@@ -73,7 +73,8 @@
       },
       "panel": "{{part}} · on its side · {{material}}",
       "plastic": "Plastic",
-      "time": "Time"
+      "time": "Time",
+      "open": "Open this bracket"
     },
     "privacy": {
       "text": "I work right here, on your computer. Your file never leaves this browser, unless you send it to a print shop yourself.",

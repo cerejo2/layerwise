@@ -77,11 +77,15 @@ export function readoutAt(p: number, poses: readonly StoryPose[], tried: number)
   };
 }
 
-/** The camera: around the part, then up over it as it lies down (radians). */
-export function cameraAt(p: number): { azimuth: number; elevation: number } {
+/**
+ * The camera: around the part, then up over it and closer as it lies down (angles in
+ * radians, distance as a share of the one that fits the part standing).
+ */
+export function cameraAt(p: number): { azimuth: number; elevation: number; distance: number } {
   const pick = smooth(span(p, { from: 0.7, to: 0.86 }));
   return {
     azimuth: 0.55 + 0.45 * smooth(p),
     elevation: 0.4 + 0.08 * smooth(span(p, { from: 0, to: 0.7 })) + 0.3 * pick,
+    distance: 1 - 0.2 * pick,
   };
 }

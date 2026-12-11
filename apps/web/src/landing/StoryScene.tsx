@@ -49,6 +49,8 @@ const TARGET_Y = 24;
 const FOV = 30;
 /** The print-in keeps what lies below its plane. */
 const DOWN = new THREE.Vector3(0, -1, 0);
+/** A support pillar's width, as a share of the grid cell it stands for. */
+const PILLAR = 0.5;
 
 export interface StorySceneProps {
   progress: StoryProgress;
@@ -257,8 +259,9 @@ function Bench({ progress, still }: { progress: StoryProgress; still: boolean })
     // Camera: far enough that the part and its arrow fit, whatever the screen's shape.
     const aspect = size.width / Math.max(size.height, 1);
     const tan = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const distance = Math.max(200 / (2 * tan), 175 / aspect / (2 * tan));
-    const { azimuth, elevation } = cameraAt(p);
+    const view = cameraAt(p);
+    const { azimuth, elevation } = view;
+    const distance = view.distance * Math.max(200 / (2 * tan), 175 / aspect / (2 * tan));
     camera.position.set(
       distance * Math.cos(elevation) * Math.sin(azimuth),
       TARGET_Y + distance * Math.sin(elevation),
@@ -392,7 +395,10 @@ function Bench({ progress, still }: { progress: StoryProgress; still: boolean })
   );
 }
 
-/** The support the engine measured: one thin box per grid column, instanced (as in the tool). */
+/**
+ * The support the engine measured: one box per grid column, instanced as in the tool, but
+ * thinner than the column so it reads as pillars from across the room, not as a block.
+ */
 function Supports({ data, cell, color }: { data: Float32Array; cell: number; color: string }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const count = data.length / 4;
@@ -407,7 +413,7 @@ function Supports({ data, cell, color }: { data: Float32Array; cell: number; col
       const bottom = data[k * 4 + 2];
       const top = data[k * 4 + 3];
       position.set(data[k * 4], data[k * 4 + 1], (bottom + top) / 2);
-      size.set(cell, cell, Math.max(top - bottom, 1e-3));
+      size.set(cell * PILLAR, cell * PILLAR, Math.max(top - bottom, 1e-3));
       m.setMatrixAt(k, matrix.compose(position, rotation, size));
     }
     m.instanceMatrix.needsUpdate = true;

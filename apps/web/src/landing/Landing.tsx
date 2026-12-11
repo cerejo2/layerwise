@@ -1,6 +1,6 @@
 /**
  * The landing page (WORKFLOW §5.1): the first screen for everyone. The story of one part turning
- * to the pose I pick (Story.tsx), the shelf of sample parts, what stays private, the three ways
+ * to the pose I pick (Story.tsx), what you take to the printer (Output.tsx), the shelf of sample parts, what stays private, the three ways
  * in, and where to drop a part. A file dropped anywhere opens on the questions screen.
  * The motion (GSAP, Lenis) loads after the page has painted and stays on this page.
  */
@@ -13,6 +13,7 @@ import { durationMs, useCssVars } from '../lib/cssVars';
 import { handOver, useFileDrop } from '../lib/fileDrop';
 import { whenIdle } from '../lib/whenIdle';
 import { Shelf } from '../showroom/Shelf';
+import { Output } from './Output';
 import { createProgress } from './progress';
 import { Story } from './Story';
 
@@ -53,6 +54,7 @@ export function Landing() {
       <SkipLink />
       <main id="main" tabIndex={-1} className="flex-1">
         <Story progress={progress} motion={motion} scrollTo={scrollTo} />
+        <Output />
 
         <section
           aria-labelledby="shelf-title"

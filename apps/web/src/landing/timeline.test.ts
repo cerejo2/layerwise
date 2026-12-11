@@ -56,4 +56,10 @@ describe('the landing story by scroll', () => {
   it('looks down on the part once it lies on its side', () => {
     expect(cameraAt(1).elevation).toBeGreaterThan(cameraAt(0.5).elevation + 0.2);
   });
+
+  it('comes closer for the pick, which lies low', () => {
+    expect(cameraAt(0.5).distance).toBe(1);
+    expect(cameraAt(1).distance).toBeLessThan(0.9);
+    expect(cameraAt(1).distance).toBeGreaterThan(0.6);
+  });
 });
