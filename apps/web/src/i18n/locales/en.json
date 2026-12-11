@@ -1149,5 +1149,46 @@
     "building": "Building it here with Manifold",
     "tried": "I tried {{count}} ways up in {{ms}} ms, on your computer",
     "triangles": "{{count}} triangles"
+  },
+  "toybox": {
+    "variant": {
+      "label": "Colours",
+      "candy": "Candy",
+      "pop": "Pop",
+      "bauhaus": "Bauhaus"
+    },
+    "hero": {
+      "kicker": "A 3D print assistant you can play with",
+      "grab": "Grab a part and throw it. Click the floor for another",
+      "shake": "Shake the box",
+      "count": "{{count}} parts on the bed",
+      "sceneLabel": "Printed parts tumbling into a box. You can grab and throw them"
+    },
+    "study": {
+      "title": "Watch me choose",
+      "panel1": "As drawn",
+      "panel1Body": "{{cm3}} cm³ of support (the red), {{mm}} mm tall, and the belt's pull goes {{load}}",
+      "across": "across the layers",
+      "along": "along the layers",
+      "panel2": "Every way up",
+      "panel2Body": "I spin it through every pose and score each one for strength",
+      "panel3": "My pick",
+      "spin": "Spin again",
+      "drag": "Drag the panels around"
+    },
+    "board": {
+      "title": "Hard parts, made easy",
+      "body": "Eight parts that fight back: gears, vents, lattices, bolt patterns. Throw them around the board, then open one in the tool.",
+      "tidy": "Tidy up",
+      "hint": "Drag the stickers anywhere"
+    },
+    "privacy": {
+      "badge": "Stays here"
+    },
+    "final": {
+      "drop": "Drop it in the box",
+      "or": "or"
+    },
+    "footer": "Toybox · a Layerwise design study"
   }
 }

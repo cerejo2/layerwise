@@ -1,0 +1,290 @@
+/*
+ * Toybox (claude/design-toybox): printed parts as toys. Bright plastic, thick ink outlines, hard
+ * offset shadows, stickers you can peel and throw around. Three palettes: Candy (pastel PLA on
+ * cream), Pop (saturated on electric blue) and Bauhaus (primaries on paper).
+ */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+
+:root[data-variant='candy'],
+:root:not([data-variant]) {
+  --tb-bg: #fff3e6;
+  --tb-fg: #1d1a3a;
+  --tb-muted: #57527a;
+  --tb-ink: #1d1a3a;
+  --tb-card: #ffffff;
+  --tb-card-fg: #1d1a3a;
+  --tb-accent: #ff4f86;
+  --tb-on-accent: #ffffff;
+  --tb-hi-1: #ffd35c;
+  --tb-hi-2: #54e0a8;
+  --tb-hi-3: #9b8cff;
+  --tb-hi-4: #5cc8ff;
+  --tb-toy-1: #ff7aa2;
+  --tb-toy-2: #54e0a8;
+  --tb-toy-3: #ffd35c;
+  --tb-toy-4: #9b8cff;
+  --tb-toy-5: #5cc8ff;
+  --tb-danger: #ff3b3b;
+  --tb-board: #ffe3c4;
+  --tb-dots: rgb(29 26 58 / 0.13);
+}
+
+:root[data-variant='pop'] {
+  --tb-bg: #3b2bff;
+  --tb-fg: #ffffff;
+  --tb-muted: #d9d4ff;
+  --tb-ink: #0a0a23;
+  --tb-card: #ffffff;
+  --tb-card-fg: #0a0a23;
+  --tb-accent: #c6ff3d;
+  --tb-on-accent: #0a0a23;
+  --tb-hi-1: #c6ff3d;
+  --tb-hi-2: #ff3d7f;
+  --tb-hi-3: #ffcf24;
+  --tb-hi-4: #24e4ff;
+  --tb-toy-1: #ff3d7f;
+  --tb-toy-2: #c6ff3d;
+  --tb-toy-3: #ffcf24;
+  --tb-toy-4: #ff7a1a;
+  --tb-toy-5: #24e4ff;
+  --tb-danger: #ff2448;
+  --tb-board: #2a1de0;
+  --tb-dots: rgb(255 255 255 / 0.16);
+}
+
+:root[data-variant='bauhaus'] {
+  --tb-bg: #f1ebdc;
+  --tb-fg: #141414;
+  --tb-muted: #4a4640;
+  --tb-ink: #141414;
+  --tb-card: #fbf7ee;
+  --tb-card-fg: #141414;
+  --tb-accent: #e23a22;
+  --tb-on-accent: #fbf7ee;
+  --tb-hi-1: #f5c313;
+  --tb-hi-2: #e23a22;
+  --tb-hi-3: #1f4fd8;
+  --tb-hi-4: #f5c313;
+  --tb-toy-1: #e23a22;
+  --tb-toy-2: #f5c313;
+  --tb-toy-3: #1f4fd8;
+  --tb-toy-4: #2a2a2a;
+  --tb-toy-5: #fbf7ee;
+  --tb-danger: #e23a22;
+  --tb-board: #e7dfcb;
+  --tb-dots: rgb(20 20 20 / 0.14);
+  --tb-radius: 4px;
+}
+
+:root {
+  --tb-swatch-candy: #ff7aa2;
+  --tb-swatch-pop: #3b2bff;
+  --tb-swatch-bauhaus: #e23a22;
+}
+
+@layer components {
+  .tb-root {
+    --tb-font: 'Bricolage Grotesque Variable', 'IBM Plex Sans', system-ui, sans-serif;
+    --tb-r: var(--tb-radius, 28px);
+    font-family: var(--tb-font);
+    background: var(--tb-bg);
+    color: var(--tb-fg);
+    transition:
+      background-color 500ms var(--lw-ease-out),
+      color 500ms var(--lw-ease-out);
+  }
+
+  .tb-display {
+    font-family: var(--tb-font);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 96;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+  }
+
+  .tb-muted {
+    color: var(--tb-muted);
+  }
+
+  /* A word on a label: the headline's words are stickers you can pull off and let go. */
+  .tb-word {
+    display: inline-block;
+    padding: 0.02em 0.16em 0.08em;
+    border-radius: 0.18em;
+    border: 0.045em solid var(--tb-ink);
+    box-shadow: 0.06em 0.07em 0 var(--tb-ink);
+    color: var(--tb-ink);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .tb-word:active {
+    cursor: grabbing;
+  }
+
+  .tb-card {
+    background: var(--tb-card);
+    color: var(--tb-card-fg);
+    border: 3px solid var(--tb-ink);
+    border-radius: var(--tb-r);
+    box-shadow: 6px 7px 0 var(--tb-ink);
+  }
+
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
+    border: 3px solid var(--tb-ink);
+    border-radius: 999px;
+    background: var(--tb-card);
+    color: var(--tb-card-fg);
+    font-weight: 700;
+    font-size: 1.05rem;
+    box-shadow: 4px 5px 0 var(--tb-ink);
+    cursor: pointer;
+    transition:
+      transform 120ms var(--lw-ease-out),
+      box-shadow 120ms var(--lw-ease-out),
+      background-color 200ms;
+  }
+  .tb-btn[data-tone='accent'] {
+    background: var(--tb-accent);
+    color: var(--tb-on-accent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tb-btn:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: 5px 7px 0 var(--tb-ink);
+    }
+  }
+  .tb-btn:active {
+    transform: translate(4px, 5px);
+    box-shadow: 0 0 0 var(--tb-ink);
+  }
+  .tb-btn:focus-visible,
+  .tb-chip:focus-visible,
+  .tb-sticker:focus-visible,
+  .tb-link:focus-visible {
+    outline: 3px solid var(--tb-accent);
+    outline-offset: 4px;
+  }
+
+  .tb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    border: 2px solid var(--tb-ink);
+    border-radius: 999px;
+    background: var(--tb-card);
+    color: var(--tb-card-fg);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  .tb-chip[aria-pressed='true'] {
+    background: var(--tb-ink);
+    color: var(--tb-card);
+  }
+  .tb-swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+    border: 2px solid currentColor;
+    background: var(--swatch);
+  }
+
+  .tb-link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  /* The board the stickers live on: dotted, like a cutting mat. */
+  .tb-board {
+    background-color: var(--tb-board);
+    background-image: radial-gradient(var(--tb-dots) 1.5px, transparent 1.6px);
+    background-size: 22px 22px;
+    border: 3px solid var(--tb-ink);
+    border-radius: calc(var(--tb-r) * 1.4);
+  }
+
+  .tb-sticker {
+    position: absolute;
+    touch-action: none;
+    cursor: grab;
+    filter: drop-shadow(3px 4px 0 var(--tb-ink));
+  }
+  .tb-sticker:active {
+    cursor: grabbing;
+  }
+  .tb-tag {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border: 2px solid var(--tb-ink);
+    border-radius: 999px;
+    background: var(--tb-card);
+    color: var(--tb-card-fg);
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tb-band {
+    border-block: 3px solid var(--tb-ink);
+    background: var(--tb-hi-1);
+    color: var(--tb-ink);
+  }
+  .tb-band-track {
+    animation: tb-band 22s linear infinite;
+  }
+  @keyframes tb-band {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .tb-bubble {
+    position: relative;
+    background: var(--tb-card);
+    color: var(--tb-card-fg);
+    border: 3px solid var(--tb-ink);
+    border-radius: calc(var(--tb-r) * 1.6);
+    box-shadow: 8px 9px 0 var(--tb-ink);
+  }
+  .tb-bubble::after {
+    content: '';
+    position: absolute;
+    left: 14%;
+    bottom: -34px;
+    width: 46px;
+    height: 36px;
+    background: var(--tb-card);
+    border-right: 3px solid var(--tb-ink);
+    border-bottom: 3px solid var(--tb-ink);
+    transform: skewX(-32deg);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  .tb-spin {
+    animation: tb-spin 14s linear infinite;
+  }
+  @keyframes tb-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-band-track,
+  .tb-spin {
+    animation: none;
+  }
+  .tb-btn {
+    transition: none;
+  }
+}

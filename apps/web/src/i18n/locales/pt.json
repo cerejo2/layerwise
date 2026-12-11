@@ -1149,5 +1149,46 @@
     "building": "A construí-la aqui com o Manifold",
     "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
     "triangles": "{{count}} triângulos"
+  },
+  "toybox": {
+    "variant": {
+      "label": "Cores",
+      "candy": "Rebuçado",
+      "pop": "Pop",
+      "bauhaus": "Bauhaus"
+    },
+    "hero": {
+      "kicker": "Um assistente de impressão 3D com que podes brincar",
+      "grab": "Agarra uma peça e atira-a. Clica no chão para outra",
+      "shake": "Abanar a caixa",
+      "count": "{{count}} peças na mesa",
+      "sceneLabel": "Peças impressas a cair numa caixa. Podes agarrá-las e atirá-las"
+    },
+    "study": {
+      "title": "Vê-me escolher",
+      "panel1": "Como foi desenhada",
+      "panel1Body": "{{cm3}} cm³ de suporte (o vermelho), {{mm}} mm de altura, e a força da correia vai {{load}}",
+      "across": "contra as camadas",
+      "along": "ao longo das camadas",
+      "panel2": "Todas as posições",
+      "panel2Body": "Rodo-a por todas as posições e avalio cada uma para resistência",
+      "panel3": "A minha escolha",
+      "spin": "Rodar outra vez",
+      "drag": "Arrasta os painéis à vontade"
+    },
+    "board": {
+      "title": "Peças difíceis, feitas fáceis",
+      "body": "Oito peças que dão luta: engrenagens, ventilação, treliças, furações. Atira-as pelo quadro e depois abre uma na ferramenta.",
+      "tidy": "Arrumar",
+      "hint": "Arrasta os autocolantes para onde quiseres"
+    },
+    "privacy": {
+      "badge": "Fica aqui"
+    },
+    "final": {
+      "drop": "Larga-a na caixa",
+      "or": "ou"
+    },
+    "footer": "Toybox · um estudo de design do Layerwise"
   }
 }
