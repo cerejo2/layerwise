@@ -1,0 +1,236 @@
+/*
+ * Blueprint (claude/design-blueprint): the landing page as a set of engineering drawings. Edges,
+ * hidden lines dashed, hatched overhangs, dimensions, a title block. Three papers: Cyanotype
+ * (white lines on Prussian blue), Drafting (black ink and red pencil on white) and CAD (a dark
+ * screen with coloured layers).
+ */
+@import '@fontsource-variable/space-grotesk/index.css';
+
+:root[data-variant='cyanotype'],
+:root:not([data-variant]) {
+  --bp-paper: #164a96;
+  --bp-paper-2: #134186;
+  --bp-ink: #eaf2ff;
+  --bp-ink-2: #b6c9ec;
+  --bp-line: rgb(234 242 255 / 0.5);
+  --bp-thin: rgb(234 242 255 / 0.18);
+  --bp-grid: rgb(234 242 255 / 0.07);
+  --bp-edge: #f2f7ff;
+  --bp-hidden: #8fb0e6;
+  --bp-dim: #ffd166;
+  --bp-mark: #ffd166;
+  --bp-on-mark: #10305f;
+}
+
+:root[data-variant='drafting'] {
+  --bp-paper: #f7f6f0;
+  --bp-paper-2: #efede4;
+  --bp-ink: #15171c;
+  --bp-ink-2: #555a63;
+  --bp-line: rgb(21 23 28 / 0.6);
+  --bp-thin: rgb(21 23 28 / 0.16);
+  --bp-grid: rgb(40 110 220 / 0.1);
+  --bp-edge: #15171c;
+  --bp-hidden: #8a8f98;
+  --bp-dim: #d0241c;
+  --bp-mark: #d0241c;
+  --bp-on-mark: #f7f6f0;
+}
+
+:root[data-variant='cad'] {
+  --bp-paper: #0c1210;
+  --bp-paper-2: #101815;
+  --bp-ink: #d7f3e4;
+  --bp-ink-2: #7fa894;
+  --bp-line: rgb(94 230 255 / 0.45);
+  --bp-thin: rgb(94 230 255 / 0.14);
+  --bp-grid: rgb(94 230 255 / 0.06);
+  --bp-edge: #5ee6ff;
+  --bp-hidden: #2d7b88;
+  --bp-dim: #ffe04a;
+  --bp-mark: #ff4fd8;
+  --bp-on-mark: #0c1210;
+}
+
+:root {
+  --bp-swatch-cyanotype: #164a96;
+  --bp-swatch-drafting: #f7f6f0;
+  --bp-swatch-cad: #5ee6ff;
+}
+
+html:has(.bp-root) {
+  background: var(--bp-paper);
+}
+
+@layer components {
+  .bp-root {
+    --bp-sans: 'Space Grotesk Variable', 'IBM Plex Sans', system-ui, sans-serif;
+    --bp-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    font-family: var(--bp-sans);
+    color: var(--bp-ink);
+    background-color: var(--bp-paper);
+    background-image:
+      linear-gradient(var(--bp-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+    transition:
+      background-color 500ms var(--lw-ease-out),
+      color 500ms var(--lw-ease-out);
+  }
+  .bp-mono {
+    font-family: var(--bp-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .bp-caps {
+    font-family: var(--bp-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .bp-display {
+    font-family: var(--bp-sans);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: -0.035em;
+    line-height: 0.9;
+  }
+  .bp-muted {
+    color: var(--bp-ink-2);
+  }
+  .bp-mark {
+    color: var(--bp-mark);
+  }
+
+  /* A sheet: a double border with zone letters and numbers in the margin, like a real drawing. */
+  .bp-sheet {
+    position: relative;
+    border: 1.5px solid var(--bp-line);
+    outline: 1px solid var(--bp-thin);
+    outline-offset: 10px;
+  }
+  .bp-zones {
+    position: absolute;
+    pointer-events: none;
+    font-family: var(--bp-mono);
+    font-size: 0.6rem;
+    color: var(--bp-ink-2);
+  }
+
+  .bp-cell {
+    border: 1px solid var(--bp-line);
+  }
+  .bp-table td,
+  .bp-table th {
+    border: 1px solid var(--bp-line);
+    padding: 0.45rem 0.6rem;
+  }
+  .bp-row {
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  .bp-row:hover,
+  .bp-row[aria-selected='true'] {
+    background: color-mix(in oklab, var(--bp-mark) 22%, transparent);
+  }
+
+  .bp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0 1.2rem;
+    border: 1.5px solid var(--bp-ink);
+    font-family: var(--bp-mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+  .bp-btn:hover,
+  .bp-btn[data-solid] {
+    background: var(--bp-ink);
+    color: var(--bp-paper);
+  }
+  .bp-btn[data-solid]:hover {
+    background: var(--bp-mark);
+    border-color: var(--bp-mark);
+    color: var(--bp-on-mark);
+  }
+  .bp-btn:focus-visible,
+  .bp-chip:focus-visible,
+  .bp-row:focus-visible,
+  .bp-link:focus-visible {
+    outline: 2px dashed var(--bp-mark);
+    outline-offset: 3px;
+  }
+  .bp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.1rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--bp-thin);
+    font-family: var(--bp-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bp-ink-2);
+    cursor: pointer;
+  }
+  .bp-chip[aria-pressed='true'] {
+    color: var(--bp-ink);
+    border-color: var(--bp-ink);
+  }
+  .bp-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--swatch);
+    border: 1px solid var(--bp-ink);
+  }
+  .bp-link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .bp-link:hover {
+    color: var(--bp-mark);
+  }
+
+  .bp-dimlabel {
+    display: inline-block;
+    padding: 0 0.3rem;
+    font-family: var(--bp-mono);
+    font-size: 0.8rem;
+    color: var(--bp-dim);
+    background: var(--bp-paper);
+    white-space: nowrap;
+  }
+
+  .bp-stamp {
+    border: 3px double var(--bp-mark);
+    color: var(--bp-mark);
+    transform: rotate(-6deg);
+  }
+
+  /* The pointer's crosshair: two hairlines across the whole page, and where they cross, in mm. */
+  .bp-cross {
+    position: fixed;
+    pointer-events: none;
+    z-index: 50;
+    background: var(--bp-mark);
+    opacity: 0.55;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bp-root[data-cross='on'],
+  .bp-root[data-cross='on'] * {
+    cursor: crosshair;
+  }
+  .bp-root[data-cross='on'] a,
+  .bp-root[data-cross='on'] button {
+    cursor: pointer;
+  }
+}

@@ -1149,5 +1149,58 @@
     "building": "A construí-la aqui com o Manifold",
     "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
     "triangles": "{{count}} triângulos"
+  },
+  "blueprint": {
+    "variant": {
+      "label": "Papel",
+      "cyanotype": "Cianótipo",
+      "drafting": "Desenho",
+      "cad": "CAD"
+    },
+    "sheet": "Folha {{n}} de {{total}}",
+    "sheets": {
+      "ga": "Disposição geral",
+      "study": "Estudo de orientação",
+      "parts": "Lista de peças",
+      "notes": "Notas e entregas"
+    },
+    "block": {
+      "drawn": "Desenhado por",
+      "scale": "Escala",
+      "material": "Material",
+      "date": "Data",
+      "units": "Unidades",
+      "part": "Peça"
+    },
+    "views": {
+      "iso": "Isométrica",
+      "front": "Frente",
+      "top": "Topo",
+      "side": "Lado"
+    },
+    "study": {
+      "drawn": "Como foi desenhada",
+      "option": "Opção {{n}}",
+      "pick": "A minha escolha",
+      "selected": "Escolhida",
+      "hatch": "Tracejado: faces que imprimiriam no ar",
+      "support": "Suporte",
+      "height": "Altura",
+      "load": "Carga contra as camadas"
+    },
+    "bom": {
+      "item": "Item",
+      "name": "Descrição",
+      "tris": "Triângulos",
+      "volume": "Volume"
+    },
+    "drag": "Arrasta o desenho para o rodar",
+    "cursor": "Onde está o ponteiro na folha, em milímetros",
+    "notes": "Notas gerais",
+    "deliverables": "Entregas",
+    "stamp": "Aprovado para impressão",
+    "drop": "Larga aqui um desenho: STL, 3MF ou OBJ",
+    "footer": "Blueprint · um estudo de design do Layerwise",
+    "partsTitle": "Peças que dão luta"
   }
 }

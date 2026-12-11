@@ -1149,5 +1149,58 @@
     "building": "Building it here with Manifold",
     "tried": "I tried {{count}} ways up in {{ms}} ms, on your computer",
     "triangles": "{{count}} triangles"
+  },
+  "blueprint": {
+    "variant": {
+      "label": "Paper",
+      "cyanotype": "Cyanotype",
+      "drafting": "Drafting",
+      "cad": "CAD"
+    },
+    "sheet": "Sheet {{n}} of {{total}}",
+    "sheets": {
+      "ga": "General arrangement",
+      "study": "Orientation study",
+      "parts": "Parts list",
+      "notes": "Notes and deliverables"
+    },
+    "block": {
+      "drawn": "Drawn by",
+      "scale": "Scale",
+      "material": "Material",
+      "date": "Date",
+      "units": "Units",
+      "part": "Part"
+    },
+    "views": {
+      "iso": "Isometric",
+      "front": "Front",
+      "top": "Top",
+      "side": "Side"
+    },
+    "study": {
+      "drawn": "As drawn",
+      "option": "Option {{n}}",
+      "pick": "My pick",
+      "selected": "Selected",
+      "hatch": "Hatched: faces that would print on air",
+      "support": "Support",
+      "height": "Height",
+      "load": "Load across layers"
+    },
+    "bom": {
+      "item": "Item",
+      "name": "Description",
+      "tris": "Triangles",
+      "volume": "Volume"
+    },
+    "drag": "Drag the drawing to turn it",
+    "cursor": "Where the pointer is on the sheet, in millimetres",
+    "notes": "General notes",
+    "deliverables": "Deliverables",
+    "stamp": "Approved for print",
+    "drop": "Drop a drawing here: STL, 3MF or OBJ",
+    "footer": "Blueprint · a Layerwise design study",
+    "partsTitle": "Parts that fight back"
   }
 }
