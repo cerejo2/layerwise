@@ -1123,5 +1123,84 @@
     "limitsBody": "Peças funcionais: ganchos, suportes, caixas, tampas, espaçadores, adaptadores, botões. Formas orgânicas, como figuras, estão fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o Claude explica as razões. O tempo e o filamento são intervalos, não um fatiador: confere os números do fatiador antes de imprimir.",
     "partsTitle": "As tuas peças",
     "partsBody": "Cada peça feita na conversa fica na tua conta como receita, as formas e medidas de que é feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas peças e desligar o Claude nas definições do conector. O conector nunca vê a tua conversa, só o que o Claude passa às minhas ferramentas."
+  },
+  "showpieces": {
+    "names": {
+      "nemaMount": "Suporte de motor NEMA 17",
+      "spurGear": "Roda dentada, 36 dentes",
+      "impeller": "Turbina de ventilador",
+      "enclosure": "Caixa para eletrónica",
+      "droneFrame": "Chassis de drone de 5 polegadas",
+      "latticeShade": "Abajur em treliça",
+      "knurledKnob": "Botão serrilhado, M5",
+      "pillowBlock": "Chumaceira para rolamento 608"
+    },
+    "notes": {
+      "nemaMount": "Quadrado de furos de 31 mm, guia de 22 mm, rasgos para esticar a correia",
+      "spurGear": "Módulo 1,5, dentes em evolvente, furo em D e parafuso de aperto",
+      "impeller": "Doze pás curvas para trás num disco de 62 mm",
+      "enclosure": "Ventilação em favo de mel, quatro espaçadores, porta USB-C, encaixe para a tampa",
+      "droneFrame": "Furação de motor de 16 mm, stack de 30,5 mm, rasgos de alívio",
+      "latticeShade": "Janelas em losango que imprimem sem suporte",
+      "knurledKnob": "24 estrias para agarrar e um encaixe para a porca",
+      "pillowBlock": "Dois assentos de 608 com um ressalto entre eles"
+    },
+    "open": "Abrir na ferramenta",
+    "building": "A construí-la aqui com o Manifold",
+    "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
+    "triangles": "{{count}} triângulos"
+  },
+  "blueprint": {
+    "variant": {
+      "label": "Papel",
+      "cyanotype": "Cianótipo",
+      "drafting": "Desenho",
+      "cad": "CAD"
+    },
+    "sheet": "Folha {{n}} de {{total}}",
+    "sheets": {
+      "ga": "Disposição geral",
+      "study": "Estudo de orientação",
+      "parts": "Lista de peças",
+      "notes": "Notas e entregas"
+    },
+    "block": {
+      "drawn": "Desenhado por",
+      "scale": "Escala",
+      "material": "Material",
+      "date": "Data",
+      "units": "Unidades",
+      "part": "Peça"
+    },
+    "views": {
+      "iso": "Isométrica",
+      "front": "Frente",
+      "top": "Topo",
+      "side": "Lado"
+    },
+    "study": {
+      "drawn": "Como foi desenhada",
+      "option": "Opção {{n}}",
+      "pick": "A minha escolha",
+      "selected": "Escolhida",
+      "hatch": "Tracejado: faces que imprimiriam no ar",
+      "support": "Suporte",
+      "height": "Altura",
+      "load": "Carga contra as camadas"
+    },
+    "bom": {
+      "item": "Item",
+      "name": "Descrição",
+      "tris": "Triângulos",
+      "volume": "Volume"
+    },
+    "drag": "Arrasta o desenho para o rodar",
+    "cursor": "Onde está o ponteiro na folha, em milímetros",
+    "notes": "Notas gerais",
+    "deliverables": "Entregas",
+    "stamp": "Aprovado para impressão",
+    "drop": "Larga aqui um desenho: STL, 3MF ou OBJ",
+    "footer": "Blueprint · um estudo de design do Layerwise",
+    "partsTitle": "Peças que dão luta"
   }
 }
