@@ -343,3 +343,8 @@
   --mo-swatch-chrome: #6cbcff;
   --mo-swatch-silk: #ff3fbf;
 }
+
+/* The mood's colour behind the scrollbar's gutter too. */
+html:has(.mo-root) {
+  background: var(--mo-bg);
+}
