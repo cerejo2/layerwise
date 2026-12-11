@@ -163,10 +163,13 @@ export function GalleryLanding() {
     }
     // While the wall moves fast it steps back a little, like a camera pulling out.
     const speed = Math.hypot(view.vx, view.vy);
+    // A phone sees the wall from further back.
+    const base = w < 700 ? 0.5 : w < 1100 ? 0.8 : 1;
     const target =
-      live && (view.held || speed > 2)
+      base *
+      (live && (view.held || speed > 2)
         ? 1 - Math.min(0.14, speed * 0.004 + (view.held ? 0.05 : 0))
-        : 1;
+        : 1);
     view.s += (target - view.s) * 0.1;
     const s = view.s;
     const ox = (1 - s) * (w / 2) + s * view.x;
@@ -375,7 +378,8 @@ export function GalleryLanding() {
             <div
               key={key}
               className="ga-card justify-between !border-0 !bg-transparent !p-2"
-              style={{ ...style, width: 2 * CW - GAP }}>
+              style={{ ...style, width: 2 * CW - GAP }}
+            >
               <p className="ga-caps ga-muted">Layerwise · {t('gallery.collection')}</p>
               <div>
                 <h1 className="ga-serif ga-title text-[5.4rem]">
@@ -560,7 +564,11 @@ export function GalleryLanding() {
             {t('account.signIn')}
           </a>
         )}
-        <a href={appHref('#ask')} className="ga-btn" data-solid>
+        <a
+          href={appHref('#ask')}
+          className="ga-btn hidden whitespace-nowrap sm:inline-flex"
+          data-solid
+        >
           {t('landing.open')}
         </a>
       </header>

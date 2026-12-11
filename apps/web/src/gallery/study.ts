@@ -25,7 +25,7 @@ export function studyItem(
   if (hit) return hit;
   const job =
     item.kind === 'showpiece'
-      ? studyShowpiece(item.id).then((s) => ({ goal: 'strength' as Goal, ...s }))
+      ? studyShowpiece(item.id)
       : inTurn(async () => {
           const engine = getEngine();
           const part = await engine.loadFixture(item.id);

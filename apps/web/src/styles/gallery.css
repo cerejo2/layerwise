@@ -213,3 +213,10 @@
     text-shadow: 3px 2px 0 color-mix(in oklab, var(--ga-accent) 75%, transparent);
   }
 }
+
+/* The wall is the whole page: no scrollbar gutter, the room's colour behind everything. */
+html:has(.ga-root) {
+  background: var(--ga-bg);
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
