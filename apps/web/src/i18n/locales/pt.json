@@ -1123,5 +1123,67 @@
     "limitsBody": "Peças funcionais: ganchos, suportes, caixas, tampas, espaçadores, adaptadores, botões. Formas orgânicas, como figuras, estão fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o Claude explica as razões. O tempo e o filamento são intervalos, não um fatiador: confere os números do fatiador antes de imprimir.",
     "partsTitle": "As tuas peças",
     "partsBody": "Cada peça feita na conversa fica na tua conta como receita, as formas e medidas de que é feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas peças e desligar o Claude nas definições do conector. O conector nunca vê a tua conversa, só o que o Claude passa às minhas ferramentas."
+  },
+  "showpieces": {
+    "names": {
+      "nemaMount": "Suporte de motor NEMA 17",
+      "spurGear": "Roda dentada, 36 dentes",
+      "impeller": "Turbina de ventilador",
+      "enclosure": "Caixa para eletrónica",
+      "droneFrame": "Chassis de drone de 5 polegadas",
+      "latticeShade": "Abajur em treliça",
+      "knurledKnob": "Botão serrilhado, M5",
+      "pillowBlock": "Chumaceira para rolamento 608"
+    },
+    "notes": {
+      "nemaMount": "Quadrado de furos de 31 mm, guia de 22 mm, rasgos para esticar a correia",
+      "spurGear": "Módulo 1,5, dentes em evolvente, furo em D e parafuso de aperto",
+      "impeller": "Doze pás curvas para trás num disco de 62 mm",
+      "enclosure": "Ventilação em favo de mel, quatro espaçadores, porta USB-C, encaixe para a tampa",
+      "droneFrame": "Furação de motor de 16 mm, stack de 30,5 mm, rasgos de alívio",
+      "latticeShade": "Janelas em losango que imprimem sem suporte",
+      "knurledKnob": "24 estrias para agarrar e um encaixe para a porca",
+      "pillowBlock": "Dois assentos de 608 com um ressalto entre eles"
+    },
+    "open": "Abrir na ferramenta",
+    "building": "A construí-la aqui com o Manifold",
+    "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
+    "triangles": "{{count}} triângulos"
+  },
+  "molten": {
+    "variant": {
+      "label": "Ambiente",
+      "ember": "Brasa",
+      "chrome": "Cromado",
+      "silk": "Seda"
+    },
+    "hero": {
+      "kicker": "Para impressoras FDM · no teu browser",
+      "layer": "Camada",
+      "nozzle": "Bico",
+      "bed": "Mesa",
+      "drag": "Arrasta em qualquer lado para rodar a mesa",
+      "part": "Na mesa: um suporte de motor NEMA 17, construído e impresso aqui"
+    },
+    "study": {
+      "kicker": "Uma peça a sério, calculada no teu computador",
+      "drawn": "Como foi desenhada",
+      "drawnBody": "O vermelho é o que imprimiria no ar. A correia puxa a face do motor para cima, e as camadas têm de aguentar essa força.",
+      "search": "Todas as posições",
+      "searchBody": "Cada posição avaliada para resistência em PETG: o suporte de que precisa, a altura, a estabilidade e como a força da correia apanha as camadas.",
+      "waiting": "A testar todas as posições",
+      "pick": "A minha escolha",
+      "pickBody": "Impressa outra vez, tal como a mandaria para o teu slicer",
+      "pose": "Posição"
+    },
+    "ring": {
+      "title": "Traz-me as difíceis",
+      "body": "Engrenagens, ventilação, treliças, furações. Construí cada uma aqui, a partir do mesmo tipo de receita que o Claude escreve no chat. Arrasta para as rodar.",
+      "count": "{{n}} de {{total}}"
+    },
+    "final": {
+      "drop": "Ou larga um ficheiro em qualquer sítio desta página"
+    },
+    "footer": "Molten · um estudo de design do Layerwise"
   }
 }
