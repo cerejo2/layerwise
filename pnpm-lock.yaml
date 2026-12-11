@@ -233,6 +233,9 @@ importers:
       '@fontsource/ibm-plex-sans':
         specifier: ^5.3.0
         version: 5.3.0
+      '@fontsource/vt323':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@layerwise/ai':
         specifier: workspace:*
         version: link:../../packages/ai
@@ -769,6 +772,9 @@ packages:
 
   '@fontsource/ibm-plex-sans@5.3.0':
     resolution: {integrity: sha512-CbE4CbbEEZJX860XyUiRpsksXIQR8Rp2XDva2VO53NJox9tVNtusrysd2x5YkUEY3ErQ66W1IiiQL8/wihhw5w==}
+
+  '@fontsource/vt323@5.3.1':
+    resolution: {integrity: sha512-UM/neITYKqD6cuuc12as+f0EMMWmBSGkMJJKkqvdknrV/GMccu7fgb/2oxKJbK5N/HV9Euln7FM1X65dPeAH0Q==}
 
   '@gltf-transform/core@4.5.1':
     resolution: {integrity: sha512-OWgBYssKHKoXMIrMb2N20jXqWRnMP9HdtcTFQBEAJtz4P+OOxx5fozl5eAeK7nktIs5uDE/lu4NbkE5VCZaR9g==}
@@ -2869,6 +2875,8 @@ snapshots:
   '@fontsource-variable/space-grotesk@5.3.1': {}
 
   '@fontsource/ibm-plex-sans@5.3.0': {}
+
+  '@fontsource/vt323@5.3.1': {}
 
   '@gltf-transform/core@4.5.1':
     dependencies:

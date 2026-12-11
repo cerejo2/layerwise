@@ -1307,5 +1307,64 @@
     "drop": "Drop a drawing here: STL, 3MF or OBJ",
     "footer": "Blueprint · a Layerwise design study",
     "partsTitle": "Parts that fight back"
+  },
+  "firmware": {
+    "variant": {
+      "label": "Screen",
+      "phosphor": "Phosphor",
+      "amber": "Amber",
+      "lcd": "LCD"
+    },
+    "boot": {
+      "line1": "Layerwise firmware, built for FDM printers",
+      "line2": "Engine: orientation, settings and cuts, in this browser",
+      "line3": "Checking the bed… flat",
+      "line4": "Building the showpieces with Manifold",
+      "line5": "Ready",
+      "skip": "Press any key to skip"
+    },
+    "windows": {
+      "main": "LAYERWISE.EXE",
+      "view": "VIEW.3D",
+      "term": "TERMINAL",
+      "readme": "README.TXT",
+      "close": "Close",
+      "front": "Bring to front"
+    },
+    "status": {
+      "engine": "Engine",
+      "idle": "idle",
+      "busy": "searching",
+      "parts": "Parts built",
+      "fps": "Frames a second, here"
+    },
+    "view": {
+      "drag": "Drag to turn it",
+      "prev": "Previous part",
+      "next": "Next part",
+      "pose": "My pick",
+      "drawn": "As drawn",
+      "orient": "ORIENT"
+    },
+    "term": {
+      "prompt": "Type a command",
+      "welcome": "Type help for the commands. Try orient.",
+      "help": "Commands: help, parts, show <n>, orient, open <n>, clear, lang, screen <phosphor|amber|lcd>, G28, M84, M115, M300",
+      "unknown": "I don't know {{cmd}}. Type help",
+      "parts": "{{n}}  {{name}}",
+      "showing": "On screen: {{name}}",
+      "orienting": "Trying every way up for {{name}}…",
+      "result": "Tried {{count}} ways in {{ms}} ms. As drawn: {{s0}} cm³ of support, {{h0}} mm tall. My pick: {{s1}} cm³, {{h1}} mm",
+      "opening": "Opening {{name}} in the tool",
+      "badNumber": "Give me a part number from 1 to {{max}}",
+      "home": "G28: the windows are back home",
+      "off": "M84: motors off, nothing moves by itself",
+      "beep": "M300: beep",
+      "lang": "Language: English"
+    },
+    "readme": {
+      "title": "Read me"
+    },
+    "footer": "Firmware · a Layerwise design study"
   }
 }
