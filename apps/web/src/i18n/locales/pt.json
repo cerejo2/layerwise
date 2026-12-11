@@ -1149,5 +1149,75 @@
     "building": "A construí-la aqui com o Manifold",
     "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
     "triangles": "{{count}} triângulos"
+  },
+  "snap": {
+    "variant": {
+      "label": "Cenário",
+      "studio": "Estúdio",
+      "workshop": "Oficina",
+      "night": "Noite"
+    },
+    "sceneLabel": "Um suporte de bobine impresso parte-se por uma camada debaixo de uma bobine de filamento. Depois é impresso outra vez, de lado, e aguenta",
+    "kicker": "Um suporte de bobine, impresso como foi desenhado",
+    "hud": {
+      "test": "Teste de carga",
+      "spool": "Bobine: 1 kg de {{material}}",
+      "layers": "Camadas empilhadas ao longo da haste",
+      "pull": "A bobine puxa para baixo",
+      "slow": "Câmara lenta"
+    },
+    "skip": "Saltar",
+    "again": "Ver outra vez",
+    "title": "Partiu-se por uma camada",
+    "body": "Impresso como foi desenhado, as camadas empilham-se ao longo da haste e a bobine puxa a direito para baixo. Entre duas camadas, uma impressão só aguenta onde o plástico fundiu.",
+    "showWhy": "Mostra-me porquê",
+    "story": {
+      "inspect": {
+        "title": "Olha para a fratura",
+        "body": "Limpa e plana, ao longo de uma camada: duas paredes à volta, o enchimento por dentro, ar entre as linhas. Nada se rasgou através de uma camada. O que cedeu foi a ligação entre duas delas."
+      },
+      "rewind": {
+        "title": "De volta a antes de partir",
+        "body": "O mesmo gancho, a mesma bobine, uns segundos antes."
+      },
+      "why": {
+        "title": "A força vai contra as camadas",
+        "body": "Empilhadas ao longo da haste, as camadas ficam atravessadas na força como uma pilha de moedas. A bobine não precisa de partir o plástico, só de separar duas camadas."
+      },
+      "turn": {
+        "title": "Testei {{count}} posições",
+        "waiting": "A testar todas as posições",
+        "body": "Cada ponto é uma maneira de o pôr na mesa, maior e mais claro onde é mais forte para este trabalho. De lado, a força segue as camadas."
+      },
+      "print": {
+        "title": "Impresso outra vez, de lado",
+        "body": "A mesma receita, o mesmo plástico. Agora cada fio de plástico corre ao longo do gancho."
+      },
+      "back": {
+        "title": "A mesma peça. Aguenta",
+        "body": "Puxa a bobine para baixo e larga."
+      },
+      "drawn": "Como foi desenhado",
+      "pick": "A minha escolha",
+      "pull": "Arrasta a bobine para baixo",
+      "beat": "{{n}} de {{total}}"
+    },
+    "how": {
+      "title": "Como o faria com a tua",
+      "one": {
+        "title": "Mostra-me a peça",
+        "body": "STL, 3MF ou OBJ, ou pede uma ao Claude por palavras. Leio-a aqui, no teu browser."
+      },
+      "two": {
+        "title": "Diz-me para que serve",
+        "body": "Segura um peso, tem de ficar bonita, tem de imprimir depressa. Peso todas as posições para esse trabalho e digo-te quanto custa cada uma."
+      },
+      "three": {
+        "title": "Leva o ficheiro para o teu slicer",
+        "body": "Um 3MF com a peça já virada e as minhas definições lá dentro, para o PrusaSlicer, o OrcaSlicer ou o Bambu Studio. Ou um STL e uma folha."
+      }
+    },
+    "openHook": "Abrir este gancho na ferramenta",
+    "footer": "Snap · um estudo de design do Layerwise"
   }
 }
