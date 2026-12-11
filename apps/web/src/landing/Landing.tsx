@@ -16,6 +16,8 @@ import { Shelf } from '../showroom/Shelf';
 import { Output } from './Output';
 import { createProgress } from './progress';
 import { Story } from './Story';
+import { WayArt } from './WayArt';
+import { ZRail } from './ZRail';
 import { button } from '../components/button';
 
 const HERO = ['--lw-dur-hero'] as const;
@@ -83,18 +85,22 @@ export function Landing() {
         className="pointer-events-none fixed inset-0 z-0 size-full"
       />
       <SkipLink />
+      {motion && <ZRail scrollTo={scrollTo} />}
       <main id="main" tabIndex={-1} className="relative z-[1] flex-1">
         <Story progress={progress} motion={motion} scrollTo={scrollTo} />
         <Output />
 
         <section
           aria-labelledby="shelf-title"
+          data-rail="shelf"
+          data-rail-label={t('landing.rail.shelf')}
           className="mx-auto max-w-[1440px] px-4 py-[clamp(5rem,10vw,9rem)] sm:px-6 wide:px-12"
         >
           <div data-rise>
             <h2
+              key={i18n.resolvedLanguage}
               id="shelf-title"
-              data-rise-item
+              data-print
               className="text-[clamp(2.25rem,1rem+3.6vw,4.5rem)] leading-[1] font-medium tracking-[-0.035em] text-balance"
             >
               {t('landing.shelf.title')}
@@ -108,6 +114,8 @@ export function Landing() {
 
         <section
           aria-label={t('landing.privacy.link')}
+          data-rail="privacy"
+          data-rail-label={t('landing.rail.privacy')}
           className="mx-auto max-w-[1440px] px-4 py-[clamp(4rem,9vw,8rem)] sm:px-6 wide:px-12"
         >
           <p
@@ -140,15 +148,19 @@ export function Landing() {
 
         <section
           aria-labelledby="ways-title"
+          data-rail="ways"
+          data-rail-label={t('landing.rail.ways')}
           className="mx-auto max-w-[1440px] px-4 py-[clamp(4rem,9vw,8rem)] sm:px-6 wide:px-12"
         >
           <h2
+            key={i18n.resolvedLanguage}
             id="ways-title"
+            data-print
             className="text-[clamp(2.25rem,1rem+3.6vw,4.5rem)] leading-[1] font-medium tracking-[-0.035em]"
           >
             {t('landing.ways.title')}
           </h2>
-          <ol data-rise className="mt-12 grid gap-10 border-t border-border pt-10 md:grid-cols-3">
+          <ol data-rise className="mt-12 grid gap-6 md:grid-cols-3">
             {(
               [
                 ['browser', '#ask'],
@@ -156,21 +168,24 @@ export function Landing() {
                 ['shop', '#shop'],
               ] as const
             ).map(([key, href], i) => (
-              <li key={key} data-rise-item className="flex flex-col">
-                <p className="font-mono text-sm text-fg-subtle tabular">0{i + 1}</p>
-                <h3 className="mt-3 text-2xl font-medium tracking-[-0.02em]">
-                  {t(`landing.ways.${key}.title`)}
-                </h3>
-                <p className="mt-3 max-w-sm text-fg-muted text-pretty">
-                  {t(`landing.ways.${key}.body`)}
-                </p>
+              <li key={key} data-rise-item className="flex">
                 <a
                   href={appHref(href)}
-                  className="group mt-5 inline-flex min-h-11 items-center gap-2 self-start text-fg transition-colors duration-150 ease-out hover:text-accent"
+                  className="lw-card group flex w-full flex-col rounded-xl border border-border bg-surface p-5 focus-visible:outline-2 focus-visible:outline-offset-4"
                 >
-                  {t(`landing.ways.${key}.link`)}
-                  <span aria-hidden="true" className="lw-arrow">
-                    →
+                  <WayArt way={key} />
+                  <p className="mt-6 font-mono text-sm text-fg-subtle tabular">0{i + 1}</p>
+                  <h3 className="mt-2 text-2xl font-medium tracking-[-0.02em]">
+                    {t(`landing.ways.${key}.title`)}
+                  </h3>
+                  <p className="mt-3 max-w-sm text-fg-muted text-pretty">
+                    {t(`landing.ways.${key}.body`)}
+                  </p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-6 text-fg transition-colors duration-150 ease-out group-hover:text-accent">
+                    {t(`landing.ways.${key}.link`)}
+                    <span aria-hidden="true" className="lw-arrow">
+                      →
+                    </span>
                   </span>
                 </a>
               </li>
@@ -180,6 +195,8 @@ export function Landing() {
 
         <section
           aria-labelledby="final-title"
+          data-rail="final"
+          data-rail-label={t('landing.rail.final')}
           className="mx-auto max-w-[1440px] px-4 pt-[clamp(2rem,5vw,4rem)] pb-[clamp(5rem,10vw,9rem)] sm:px-6 wide:px-12"
         >
           {/* A dashed edge only here: it's where a file will be dropped. */}

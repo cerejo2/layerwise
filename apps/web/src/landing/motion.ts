@@ -3,17 +3,19 @@
  * painted and never by the tool. Lenis smooths the scroll and runs on GSAP's ticker; one
  * ScrollTrigger turns the story's scroll into `progress` (the 3D and the readouts follow it) and
  * scrubs the crossfades between its steps; the sections below rise in once; the privacy note's
- * words come out of the blur as it scrolls past (adapted from React Bits' ScrollReveal).
+ * words come out of the blur as it scrolls past (adapted from React Bits' ScrollReveal); section
+ * titles print in, layer by layer (SplitText).
  * Everything sits in gsap.matchMedia: with reduced motion none of it runs and the page is still.
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import type { StoryProgress } from './progress';
 import { HERO_OUT, STEPS, TURNS } from './timeline';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const FADE = 0.035;
 
@@ -86,6 +88,27 @@ export function startLanding(
         ease: 'expo.out',
         stagger: 0.09,
         scrollTrigger: { trigger: group, start: 'top 85%', once: true },
+      });
+    }
+
+    // Section titles print in as they come into view: line by line, each from the bottom in ten
+    // layers, the newest layer hot (index.css → .lw-line), then cooling.
+    for (const el of q('[data-print]')) {
+      SplitText.create(el, {
+        type: 'lines',
+        linesClass: 'lw-line',
+        autoSplit: true,
+        aria: 'auto',
+        onSplit(self) {
+          return gsap
+            .timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true } })
+            .fromTo(
+              self.lines,
+              { '--lw-print': '130%', '--lw-hot': 1 },
+              { '--lw-print': '0%', ease: 'steps(10)', duration: 0.8, stagger: 0.22 },
+            )
+            .to(self.lines, { '--lw-hot': 0, duration: 0.35, stagger: 0.22 }, '>-0.25');
+        },
       });
     }
 

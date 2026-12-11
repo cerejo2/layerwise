@@ -130,6 +130,8 @@ export function Story({ progress, motion, scrollTo }: StoryProps) {
     <section
       ref={section}
       data-story
+      data-rail="story"
+      data-rail-label={t('landing.rail.story')}
       aria-label={t('landing.sceneLabel')}
       className="relative h-[440svh] motion-reduce:h-auto"
     >

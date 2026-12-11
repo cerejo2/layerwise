@@ -44,6 +44,15 @@
         "drag": "Larga para a pousar"
       }
     },
+    "rail": {
+      "label": "Nesta página",
+      "story": "A tua vez e a história",
+      "output": "O que levas para a impressora",
+      "shelf": "Seis peças",
+      "privacy": "O teu ficheiro fica aqui",
+      "ways": "Três maneiras de entrar",
+      "final": "Abre a tua peça"
+    },
     "skip": "Saltar para as definições",
     "loading": "A imprimir a peça",
     "partLabel": "Suporte de prateleira",

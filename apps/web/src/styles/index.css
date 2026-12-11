@@ -272,6 +272,103 @@
   }
 }
 
+/* Cards you can point at (landing v2): printed slabs like the buttons, leaning a little towards
+   the pointer (lib/buttons3d.ts) and lifting a layer; their drawing prints again. */
+.lw-card {
+  --lw-rx: 0deg;
+  --lw-ry: 0deg;
+  --lw-px: 50%;
+  --lw-py: 50%;
+  --lw-card-edge: color-mix(in oklab, var(--lw-border-strong) 55%, var(--lw-bg));
+  --lw-card-edge-line: color-mix(in oklab, var(--lw-border-strong) 30%, var(--lw-bg));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform: perspective(1000px) translateY(calc(-1 * var(--lw-lift))) rotateX(var(--lw-rx))
+    rotateY(var(--lw-ry));
+  box-shadow:
+    0 min(1px, var(--lw-depth)) 0 var(--lw-card-edge),
+    0 min(2px, var(--lw-depth)) 0 var(--lw-card-edge-line),
+    0 min(3px, var(--lw-depth)) 0 var(--lw-card-edge),
+    0 min(4px, var(--lw-depth)) 0 var(--lw-card-edge-line),
+    0 min(5px, var(--lw-depth)) 0 var(--lw-card-edge),
+    0 min(6px, var(--lw-depth)) 0 var(--lw-card-edge-line),
+    0 min(7px, var(--lw-depth)) 0 var(--lw-card-edge);
+  transition:
+    transform var(--lw-dur-slow) var(--lw-ease-out),
+    border-color var(--lw-dur-fast) var(--lw-ease-out),
+    --lw-depth var(--lw-dur-base) var(--lw-ease-out),
+    --lw-lift var(--lw-dur-base) var(--lw-ease-out);
+}
+.lw-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    22rem circle at var(--lw-px) var(--lw-py),
+    var(--lw-sheen-soft),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--lw-dur-base) var(--lw-ease-out);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .lw-card:hover {
+    --lw-lift: 3px;
+    --lw-depth: 7px;
+    border-color: var(--lw-border-strong);
+  }
+  .lw-card:hover::after {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .lw-reprint,
+  .group:focus-visible .lw-reprint {
+    animation: lw-reprint 900ms steps(10, end) both;
+  }
+  .group:hover .lw-reprint-x,
+  .group:focus-visible .lw-reprint-x {
+    animation: lw-reprint-x 900ms steps(12, end) both;
+  }
+}
+@keyframes lw-reprint {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes lw-reprint-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A landing title's line printing in (landing/motion.ts): what is printed so far shows, the
+   newest layer hot on top. --lw-print runs from 130% (nothing) to 0% (all). */
+.lw-line {
+  position: relative;
+  width: fit-content;
+  clip-path: inset(var(--lw-print, 0%) -0.25em -0.35em -0.25em);
+}
+.lw-line::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: var(--lw-print, 0%);
+  height: max(2px, 0.035em);
+  background: var(--lw-accent);
+  opacity: var(--lw-hot, 0);
+  pointer-events: none;
+}
+
 /* With the filament field behind the landing (landing/field.ts), the story's stage lets it
    show through around the bed. */
 [data-field='on'] .lw-stage {

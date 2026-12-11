@@ -32,12 +32,15 @@ export function Output() {
   return (
     <section
       aria-labelledby="output-title"
+      data-rail="output"
+      data-rail-label={t('landing.rail.output')}
       className="mx-auto grid max-w-[1440px] gap-12 px-4 py-[clamp(5rem,10vw,9rem)] sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] lg:gap-20 wide:px-12"
     >
       <div data-rise>
         <h2
+          key={i18n.resolvedLanguage}
           id="output-title"
-          data-rise-item
+          data-print
           className="max-w-[16ch] text-[clamp(2.25rem,1rem+3.6vw,4.5rem)] leading-[1] font-medium tracking-[-0.035em] text-balance"
         >
           {t('landing.output.title')}

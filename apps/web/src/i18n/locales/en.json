@@ -44,6 +44,15 @@
         "drag": "Let go to set it down"
       }
     },
+    "rail": {
+      "label": "On this page",
+      "story": "Your turn and the story",
+      "output": "What you take to the printer",
+      "shelf": "Six parts",
+      "privacy": "Your file stays here",
+      "ways": "Three ways in",
+      "final": "Open your part"
+    },
     "skip": "Skip to the settings",
     "loading": "Printing the part",
     "partLabel": "Shelf bracket",

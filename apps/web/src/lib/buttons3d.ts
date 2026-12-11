@@ -1,15 +1,14 @@
 /**
- * Buttons on a computer (design-system v2): the slab leans towards the pointer, slides a little
- * after it and catches the light where it is. One listener for the whole page; the button under
- * the pointer gets five CSS variables (index.css → .lw-btn) and loses them when the pointer
- * leaves. Nothing runs on a touch screen or with reduced motion.
+ * Buttons and cards on a computer (design-system v2): the slab leans towards the pointer, slides
+ * a little after it (buttons only) and catches the light where it is. One listener for the whole
+ * page; the button or card under the pointer gets six CSS variables (index.css → .lw-btn,
+ * .lw-card) and loses them when the pointer leaves. Nothing runs on a touch screen or with
+ * reduced motion.
  */
 
-/** Degrees the slab leans at its edges, and pixels it slides after the pointer. */
-const TILT_X = 10;
-const TILT_Y = 14;
-const SLIDE_X = 6;
-const SLIDE_Y = 4;
+/** Degrees the slab leans at its edges, and pixels it slides after the pointer; cards less. */
+const BUTTON = { tiltX: 10, tiltY: 14, slideX: 6, slideY: 4 };
+const CARD = { tiltX: 4, tiltY: 6, slideX: 0, slideY: 0 };
 
 const PROPS = ['--lw-rx', '--lw-ry', '--lw-mx', '--lw-my', '--lw-px', '--lw-py'] as const;
 
@@ -30,7 +29,8 @@ export function installButtons3d(): () => void {
     frame = 0;
     const e = last;
     if (!e) return;
-    const hit = e.target instanceof Element ? e.target.closest<HTMLElement>('.lw-btn') : null;
+    const hit =
+      e.target instanceof Element ? e.target.closest<HTMLElement>('.lw-btn, .lw-card') : null;
     const button = hit && !hit.matches(':disabled, [aria-disabled="true"]') ? hit : null;
     if (button !== current) {
       if (current) release(current);
@@ -43,11 +43,12 @@ export function installButtons3d(): () => void {
     const my = parseFloat(button.style.getPropertyValue('--lw-my')) || 0;
     const u = Math.min(0.5, Math.max(-0.5, (e.clientX - (r.left - mx)) / r.width - 0.5));
     const v = Math.min(0.5, Math.max(-0.5, (e.clientY - (r.top - my)) / r.height - 0.5));
+    const k = button.classList.contains('lw-card') ? CARD : BUTTON;
     const s = button.style;
-    s.setProperty('--lw-ry', `${(u * TILT_Y).toFixed(2)}deg`);
-    s.setProperty('--lw-rx', `${(-v * TILT_X).toFixed(2)}deg`);
-    s.setProperty('--lw-mx', `${(u * SLIDE_X).toFixed(2)}px`);
-    s.setProperty('--lw-my', `${(v * SLIDE_Y).toFixed(2)}px`);
+    s.setProperty('--lw-ry', `${(u * k.tiltY).toFixed(2)}deg`);
+    s.setProperty('--lw-rx', `${(-v * k.tiltX).toFixed(2)}deg`);
+    s.setProperty('--lw-mx', `${(u * k.slideX).toFixed(2)}px`);
+    s.setProperty('--lw-my', `${(v * k.slideY).toFixed(2)}px`);
     s.setProperty('--lw-px', `${((u + 0.5) * 100).toFixed(1)}%`);
     s.setProperty('--lw-py', `${((v + 0.5) * 100).toFixed(1)}%`);
   };
