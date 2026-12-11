@@ -11,17 +11,8 @@ import { makeBedMaterial } from './bedMaterial';
 import { director } from './director';
 import { makePartMaterial } from './partMaterial';
 import { geometryOf, placeOnBed, type Placed } from './parts';
+import { RING_IDS } from './ring';
 import { readToken } from './variant';
-export const RING_IDS: ShowpieceId[] = [
-  'spurGear',
-  'impeller',
-  'enclosure',
-  'droneFrame',
-  'knurledKnob',
-  'pillowBlock',
-  'latticeShade',
-  'nemaMount',
-];
 
 const AS_DRAWN: Vec3 = [0, 0, -1];
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -330,7 +321,7 @@ export class Foundry {
 
     // The ring of showpieces: each prints itself in as you arrive, the front one in full light.
     this.ringGroup.visible = d.ring > 0.02 && d.ring < 1.98;
-    const R = 3.3;
+    const R = 3.0;
     let best = -2;
     let bestI = 0;
     ring.forEach((piece, i) => {
@@ -356,7 +347,7 @@ export class Foundry {
       const p = live ? smooth(d.ring * 1.5 - i * 0.06) : 1;
       piece.print(p, -sink, place.size.y * scale, 0.55 * scale);
       const u = piece.material.uniforms;
-      u.uDim.value = clamp01(0.62 - facing * 0.75) + ringOut * 0.8;
+      u.uDim.value = clamp01(clamp01(0.62 - facing * 0.75) + ringOut * 0.8);
       u.uLight.value.copy(lampAt);
       u.uTime.value = t;
     });

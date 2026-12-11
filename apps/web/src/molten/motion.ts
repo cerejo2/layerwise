@@ -44,7 +44,7 @@ export function startMolten(
     };
     track('[data-mo="hero"]', 'hero', 'top top', 'bottom top');
     track('[data-mo="study"]', 'study');
-    track('[data-mo="final"]', 'final', 'top bottom', 'bottom bottom');
+    track('[data-mo="final"]', 'final', 'top 70%', 'bottom bottom');
     const ring = root.querySelector('[data-mo="ring"]');
     if (ring) {
       ScrollTrigger.create({
@@ -125,8 +125,9 @@ export function startMolten(
       for (const b of boxes) {
         const d = Math.hypot(b.x - e.clientX, b.y - y);
         const k = Math.max(0, 1 - d / 260);
-        b.el.style.setProperty('--wdth', String(Math.round(92 + 33 * k)));
-        b.el.style.setProperty('--wght', String(Math.round(560 + 340 * k)));
+        // The nozzle presses the type: letters under it squeeze and thin out.
+        b.el.style.setProperty('--wdth', String(Math.round(125 - 58 * k)));
+        b.el.style.setProperty('--wght', String(Math.round(800 - 560 * k)));
       }
     }
   };

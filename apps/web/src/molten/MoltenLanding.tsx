@@ -24,7 +24,7 @@ import {
 import type { ShowpieceId } from '../showpieces/recipes';
 import '../styles/molten.css';
 import { director } from './director';
-import { RING_IDS } from './foundry';
+import { RING_IDS } from './ring';
 import { startFilament } from './filament';
 import { finePointer, prefersReducedMotion, useVariant } from './variant';
 
@@ -188,7 +188,7 @@ export function MoltenLanding() {
               study={study}
               variant={variant}
               wide={wide}
-              effects={!reduced}
+              effects={!reduced && !window.location.search.includes('nofx')}
             />
           </Suspense>
         )}
@@ -207,6 +207,40 @@ export function MoltenLanding() {
         >
           Layerwise
         </a>
+        {/* The mood switcher. */}
+        <div
+          role="group"
+          aria-label={t('molten.variant.label')}
+          className="mo-panel mr-2 hidden items-center gap-0.5 rounded-full p-1 lg:flex"
+        >
+          {VARIANTS.map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={variant === v}
+              className="mo-chip !border-transparent"
+              onClick={() => setVariant(v)}
+            >
+              <span
+                className="mo-swatch"
+                style={{ '--swatch': `var(--mo-swatch-${v})` } as CSSProperties}
+              />
+              {t(`molten.variant.${v}`)}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="mo-chip lg:hidden"
+          aria-label={t('molten.variant.label')}
+          onClick={() => setVariant(VARIANTS[(VARIANTS.indexOf(variant) + 1) % VARIANTS.length])}
+        >
+          <span
+            className="mo-swatch"
+            style={{ '--swatch': `var(--mo-swatch-${variant})` } as CSSProperties}
+          />
+          {t(`molten.variant.${variant}`)}
+        </button>
         <a href={appHref('#claude')} className="mo-link hidden px-2 text-sm md:inline">
           {t('landing.ways.chat.title')}
         </a>
@@ -581,29 +615,6 @@ export function MoltenLanding() {
           </div>
         </section>
       </main>
-
-      {/* The mood switcher. */}
-      <div
-        role="group"
-        aria-label={t('molten.variant.label')}
-        className="mo-panel fixed right-4 bottom-4 z-30 flex sm:right-8 items-center gap-1 rounded-full p-1.5"
-      >
-        {VARIANTS.map((v) => (
-          <button
-            key={v}
-            type="button"
-            aria-pressed={variant === v}
-            className="mo-chip !border-transparent"
-            onClick={() => setVariant(v)}
-          >
-            <span
-              className="mo-swatch"
-              style={{ '--swatch': `var(--mo-swatch-${v})` } as CSSProperties}
-            />
-            {t(`molten.variant.${v}`)}
-          </button>
-        ))}
-      </div>
 
       {dragging && (
         <div

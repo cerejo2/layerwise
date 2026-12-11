@@ -70,7 +70,7 @@ const fragment = /* glsl */ `
       float line = 1.0 - smoothstep(0.0, 0.09, min(g.x, g.y));
       vec3 cap = mix(uPlastic * 0.35, uPlastic * 0.6, line);
       cap = mix(cap, mix(uHot, uCore, line * 0.6), uHeat * (0.55 + 0.45 * line));
-      gl_FragColor = vec4(mix(cap, uGround, uDim), 1.0);
+      gl_FragColor = vec4(clamp(mix(cap, uGround, clamp(uDim, 0.0, 1.0)), 0.0, 6.0), 1.0);
       #include <colorspace_fragment>
       return;
     }
@@ -79,7 +79,9 @@ const fragment = /* glsl */ `
     vec3 N = normalize(vNormal);
     float side = 1.0 - abs(N.y);
     float phase = (vWorld.y - uBase) / uLayer * 6.2831853;
-    N = normalize(N + vec3(0.0, sin(phase) * 0.45 * side, 0.0));
+    // Fade the ridges out where a layer is thinner than a few pixels: no moiré far away.
+    float aa = clamp(1.6 - fwidth(phase) / 2.2, 0.0, 1.0);
+    N = normalize(N + vec3(0.0, sin(phase) * 0.45 * side * aa, 0.0));
 
     vec3 L1 = normalize(vec3(-0.6, 0.9, 0.5));
     vec3 Lp = uLight - vWorld;
@@ -91,7 +93,7 @@ const fragment = /* glsl */ `
     vec3 H1 = normalize(L1 + V);
     vec3 H2 = normalize(L2 + V);
     float gloss = mix(24.0, 90.0, uMetal);
-    float spec = pow(max(dot(N, H1), 0.0), gloss) * 0.5 + pow(max(dot(N, H2), 0.0), gloss) * 1.4 * fall;
+    float spec = pow(max(dot(N, H1), 0.0), gloss) * 0.5 + pow(max(dot(N, H2), 0.0), gloss) * mix(1.4, 0.55, uMetal) * fall;
     float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
 
     vec3 base = uPlastic;
@@ -116,7 +118,8 @@ const fragment = /* glsl */ `
     // a little sparkle where the nozzle has just passed
     col += uCore * step(0.985, hash(floor(vWorld.xz * 90.0) + floor(uTime * 20.0))) * hot * 0.8;
 
-    col = mix(col, uGround, uDim);
+    // Never below zero: bloom's averaging divides by (1 + brightness).
+    col = clamp(mix(col, uGround, clamp(uDim, 0.0, 1.0)), 0.0, 6.0);
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }
