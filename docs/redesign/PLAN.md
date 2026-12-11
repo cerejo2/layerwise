@@ -1,4 +1,4 @@
-# Redesign night: five directions, one branch each
+# Redesign night: six directions, one branch each
 
 The owner asked (2026-12-11) for several branches, each with a landing page that looks nothing like
 the others: animated, 3D, interactive backgrounds, things to drag everywhere, built to catch the eye.
@@ -15,6 +15,7 @@ so each branch still builds, tests and lints green.
 | `claude/design-toybox` | Toybox: bright printed toys with real physics you grab and throw, sticker UI, springs | Candy · Pop · Bauhaus | done: [#3](https://github.com/cerejo2/layerwise/pull/3) |
 | `claude/design-gallery` | Gallery: an endless canvas of the 20 test parts you drag in every direction, editorial serif | Museum · Noir · Riso | done: [#4](https://github.com/cerejo2/layerwise/pull/4) |
 | `claude/design-blueprint` | Blueprint: an engineering drawing on a drafting table; sheets you pan, drag and zoom | Cyanotype · Drafting · CAD | done: [#5](https://github.com/cerejo2/layerwise/pull/5) |
+| `claude/design-snap` | Snap: a hook printed as drawn breaks along a layer on camera; then why, the engine's turn, printed again on its side, it holds | Studio · Workshop · Night | done |
 | `claude/design-firmware` | Firmware: the site as a printer's CRT terminal, ASCII 3D, draggable windows, G-code prompt | Phosphor · Amber · LCD | done: [#6](https://github.com/cerejo2/layerwise/pull/6) |
 
 ## Rules that still hold in every branch
