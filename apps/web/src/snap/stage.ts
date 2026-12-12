@@ -1,16 +1,18 @@
 /**
  * The film, in plain three.js. Stage.frame() poses everything from the director: the break (by
  * the story's clock), then the beats the scroll walks through: why it broke (the layers in x-ray,
- * the pull), the engine turning it (every pose it tried, as dots around it), printing it again on
- * its side, and hanging the spool back on it. Scene.tsx mounts it in a canvas.
+ * the pull), the engine turning it (every pose it tried, as dots round it), printing it again on
+ * its side, hanging the spool back on it; then your turn, a fresh hook on the bed you can lay any
+ * of those ways. The hook and the study come from `pnpm showroom` (film.json, meshes.json): no
+ * Manifold, no engine at load. Scene.tsx mounts it in a canvas.
  */
 import { rotationToBed, type Vec3 } from '@layerwise/core';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { HookParts, HookStudy } from './build';
 import { director } from './director';
-import { BOLTS_X, CRACK_Z, LOAD } from './hook';
+import { FILM, unpack, type Meshes, type PackedMesh } from './filmData';
+import { BAR, BOLTS_X, LEVER } from './hook';
 import {
   chipAt,
   CRACK_POINT,
@@ -25,11 +27,13 @@ import {
   T,
   type Chip,
 } from './intro';
-import { LOOKS, type Variant } from './looks';
-import { makePlastic, type PlasticUniforms } from './plastic';
-import { makeBeam, makeBolt, makeFilament, makeSpool, SPOOL } from './props';
+import { LOOKS, type Look } from './looks';
+import savedMeshes from './meshes.json';
+import { makePlastic } from './plastic';
+import { makeBeam, makeBolt, makeFilament, makeSpool } from './props';
 import { makeBed, makeCove, makeCoveMaterial } from './set';
 
+const MESHES = savedMeshes as unknown as Meshes;
 const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#ffffff';
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -40,6 +44,11 @@ const Y = new THREE.Vector3(0, 1, 0);
 /** Where the bed sits on the bench, and where the spool waits while the hook is away. */
 const BED_AT = new THREE.Vector3(-0.35, FLOOR_Y + 0.0125, 1.05);
 const PARK_AT = new THREE.Vector3(1.75, FLOOR_Y + R, -0.5);
+/** The poses tried, as dots on a sphere over the bed: each where that pose's top would point. */
+const SPHERE_AT = new THREE.Vector3(BED_AT.x, BED_AT.y + 0.9, BED_AT.z);
+const SPHERE_R = 0.85;
+/** Seconds the hook takes to turn to the pose you pick. */
+const MOVE = 0.75;
 
 interface Shot {
   pos: THREE.Vector3;
@@ -62,9 +71,24 @@ const INTRO: [number, Shot][] = [
 ];
 const INSPECT = shot(-1.05, -0.62, -0.42, -0.6, -0.19, 0);
 const WHY = shot(-1.9, -0.3, 2.5, -0.58, -0.5, 0);
-const BED = shot(1.6, FLOOR_Y + 1.55, 4.6, BED_AT.x, FLOOR_Y + 0.25, BED_AT.z);
+const BED = shot(
+  BED_AT.x + 1.9,
+  BED_AT.y + 1.75,
+  BED_AT.z + 4.4,
+  SPHERE_AT.x,
+  SPHERE_AT.y - 0.2,
+  SPHERE_AT.z,
+);
 const BED_CLOSE = shot(1.0, FLOOR_Y + 0.95, 3.3, BED_AT.x, FLOOR_Y + 0.08, BED_AT.z);
 const HOLD = shot(3.0, -0.45, 7.6, 0.05, -1.25, 0);
+const PLAY = shot(
+  BED_AT.x + 1.5,
+  BED_AT.y + 2.05,
+  BED_AT.z + 4.6,
+  SPHERE_AT.x,
+  SPHERE_AT.y - 0.12,
+  SPHERE_AT.z,
+);
 
 function introShot(s: number): Shot {
   let i = 0;
@@ -103,12 +127,29 @@ function printQuaternion(down: Vec3): THREE.Quaternion {
   return HOOK_Q.clone().multiply(new THREE.Quaternion().setFromRotationMatrix(m));
 }
 
-function geometryFrom(positions: Float32Array): THREE.BufferGeometry {
+function geometryFrom(mesh: PackedMesh): THREE.BufferGeometry {
+  const { positions, index } = unpack(mesh);
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(positions.slice(), 3));
+  g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
   const creased = toCreasedNormals(g, (32 * Math.PI) / 180);
   creased.computeBoundingBox();
   return creased;
+}
+
+/** An arrow along +y, `length` long from its foot, in whatever units the parent uses. */
+function makeArrow(length: number, radius: number, material: THREE.Material): THREE.Group {
+  const g = new THREE.Group();
+  const headLength = radius * 7;
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius, radius, length - headLength, 12),
+    material,
+  );
+  shaft.position.y = (length - headLength) / 2;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.8, headLength, 18), material);
+  head.position.y = length - headLength / 2;
+  g.add(shaft, head);
+  return g;
 }
 
 export class Stage {
@@ -132,29 +173,46 @@ export class Stage {
   private readonly socket = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.8 });
   private readonly old = makePlastic('#ff5a1f');
   private readonly fresh = makePlastic('#ff5a1f');
+  private readonly mine = makePlastic('#ff5a1f');
   private readonly chipMat = new THREE.MeshStandardMaterial({ roughness: 0.6 });
   private readonly whole = new THREE.Group();
   private readonly top = new THREE.Group();
   private readonly bottom = new THREE.Group();
   private readonly reprint = new THREE.Group();
+  /** Your turn's hook: a fresh print on the bed, laid the way you pick. */
+  private readonly trial = new THREE.Group();
   private readonly spool = new THREE.Group();
   private spoolBody: THREE.Group | null = null;
-  private flangeMat: THREE.MeshPhysicalMaterial = new THREE.MeshPhysicalMaterial();
+  private flangeMat = new THREE.MeshPhysicalMaterial();
   private filamentMat = makeFilament('#ff5a1f');
   private readonly chips: Chip[] = makeChips(48);
   private readonly chipMesh: THREE.InstancedMesh;
   private readonly dust: THREE.Sprite[] = [];
   private readonly bed = makeBed(2.35);
   private readonly nozzle = new THREE.Group();
+  private readonly sphere = new THREE.Group();
   private readonly dots: THREE.InstancedMesh;
+  /** Each pose's dot in the sphere's frame (the hook's own frame, scene units). */
+  private readonly dotAt: THREE.Vector3[];
+  private readonly dotColour: THREE.Color[] = [];
+  private readonly accent = new THREE.Color();
+  private readonly pickedColour = new THREE.Color();
+  private shownPick = -1;
   private readonly arrows = new THREE.Group();
   private readonly arrowMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false });
-  private study: HookStudy | null = null;
-  private pickQ = printQuaternion([0, 1, 0]);
-  private pickAxis = new THREE.Vector3(0, -1, 0);
-  private wholeSize = new THREE.Box3();
-  private variant: Variant = 'studio';
+  private readonly pullMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+  private readonly pickQ = printQuaternion(FILM.poses[FILM.pick].down);
+  private readonly pickAxis: THREE.Vector3;
+  private readonly wholeSize: THREE.Box3;
+  private look: Look = 'workshop';
   private pullSpring = { y: 0, v: 0 };
+  private trialChoice = -1;
+  private trialK = 1;
+  private readonly trialFrom = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
+  private readonly trialTo = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
+  private orbit = 0;
+  /** The dot under the pointer in your turn, or -1. */
+  hover = -1;
   private readonly tmp = new THREE.Object3D();
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
@@ -194,20 +252,41 @@ export class Stage {
     this.root.add(cove);
     this.root.add(makeBeam(900, this.alu));
 
-    for (const g of [this.whole, this.top, this.bottom, this.reprint]) {
+    // the hook, whole and in the two pieces it breaks into, as `pnpm showroom` built them
+    const whole = geometryFrom(MESHES.whole);
+    this.wholeSize = whole.boundingBox!.clone();
+    const add = (group: THREE.Group, geometry: THREE.BufferGeometry, mat: THREE.Material) => {
+      const m = new THREE.Mesh(geometry, mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      group.add(m);
+    };
+    add(this.whole, whole, this.old.material);
+    add(this.top, geometryFrom(MESHES.top), this.old.material);
+    add(this.bottom, geometryFrom(MESHES.bottom), this.old.material);
+    add(this.reprint, whole, this.fresh.material);
+    add(this.trial, whole, this.mine.material);
+    for (const g of [this.whole, this.top, this.bottom, this.reprint, this.trial]) {
       g.scale.setScalar(0.01);
       g.visible = false;
       this.root.add(g);
     }
     // the bolts hold whatever is on the extrusion
-    for (const x of [-BOLTS_X, BOLTS_X]) {
-      const b = makeBolt(this.steel, this.socket);
-      b.position.set(x, 0, 96);
-      this.top.add(b);
-      const b2 = makeBolt(this.steel, this.socket);
-      b2.position.set(x, 0, 96);
-      this.whole.add(b2);
+    for (const g of [this.top, this.whole]) {
+      for (const x of [-BOLTS_X, BOLTS_X]) {
+        const b = makeBolt(this.steel, this.socket);
+        b.position.set(x, 0, 96);
+        g.add(b);
+      }
     }
+    // your turn's hook shows its layers in two tones, and the spool's pull under its bar
+    this.mine.uniforms.uXray.value = 0.7;
+    const pull = makeArrow(38, 0.9, this.pullMat);
+    pull.rotation.x = -Math.PI / 2;
+    pull.position.set(LEVER, 0, BAR.top - BAR.height - 2);
+    this.trial.add(pull);
+    const pick = FILM.poses[FILM.pick].down;
+    this.pickAxis = new THREE.Vector3(-pick[0], -pick[1], -pick[2]);
     this.root.add(this.spool);
 
     this.chipMesh = new THREE.InstancedMesh(
@@ -272,76 +351,38 @@ export class Stage {
     this.nozzle.visible = false;
     this.root.add(this.nozzle);
 
+    // every pose the engine tried, where its top would point, bigger and brighter where better
+    this.dotAt = FILM.poses.map((p) =>
+      new THREE.Vector3(-p.down[0], -p.down[1], -p.down[2]).normalize().multiplyScalar(SPHERE_R),
+    );
     this.dots = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(1, 10, 8),
+      new THREE.SphereGeometry(1, 12, 10),
       new THREE.MeshBasicMaterial({ toneMapped: false }),
-      400,
+      FILM.poses.length,
     );
     this.dots.count = 0;
-    this.dots.visible = false;
-    this.root.add(this.dots);
+    this.dots.frustumCulled = false;
+    this.sphere.add(this.dots);
+    this.sphere.position.copy(SPHERE_AT);
+    this.sphere.visible = false;
+    this.root.add(this.sphere);
 
-    // the pull (down the shank) and the way the layers stack (up beside it)
-    const arrow = (dir: 1 | -1) => {
-      const g = new THREE.Group();
-      const shaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.006, 0.006, 0.5, 12),
-        this.arrowMat,
-      );
-      const head = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.06, 16), this.arrowMat);
-      head.position.y = 0.28;
-      g.add(shaft, head);
-      if (dir < 0) g.rotation.z = Math.PI;
-      return g;
-    };
-    const pull = arrow(-1);
-    pull.position.set(CRACK_POINT.x - 0.18, -0.55, 0.12);
-    pull.scale.set(1, 1.6, 1);
-    this.arrows.add(pull);
+    // the pull (down the shank) beside the x-ray
+    const arrow = makeArrow(0.8, 0.006, this.arrowMat);
+    arrow.rotation.z = Math.PI;
+    arrow.position.set(CRACK_POINT.x - 0.18, -0.15, 0.12);
+    this.arrows.add(arrow);
     this.arrows.visible = false;
     this.root.add(this.arrows);
   }
 
-  setParts(parts: HookParts) {
-    const add = (group: THREE.Group, positions: Float32Array, mat: THREE.Material) => {
-      const m = new THREE.Mesh(geometryFrom(positions), mat);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      group.add(m);
-      return m;
-    };
-    const w = add(this.whole, parts.whole, this.old.material);
-    this.wholeSize = w.geometry.boundingBox!.clone();
-    add(this.top, parts.top, this.old.material);
-    add(this.bottom, parts.bottom, this.old.material);
-    add(this.reprint, parts.whole, this.fresh.material);
-  }
-
-  setStudy(study: HookStudy) {
-    this.study = study;
-    this.pickQ = printQuaternion(study.pick.down);
-    this.pickAxis.set(-study.pick.down[0], -study.pick.down[1], -study.pick.down[2]);
-    const n = Math.min(400, study.poses.length);
-    const accent = new THREE.Color(token('--sn-accent'));
-    const low = new THREE.Color(token('--sn-muted'));
-    const c = new THREE.Color();
-    for (let i = 0; i < n; i++) {
-      this.dots.setColorAt(i, c.copy(low).lerp(accent, Math.pow(study.poses[i].score, 3)));
-    }
-    if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true;
-  }
-
   /** The set's look: every colour from the tokens, the numbers from LOOKS. */
-  paint(variant: Variant, renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
-    this.variant = variant;
-    const L = LOOKS[variant];
+  paint(look: Look, renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
+    this.look = look;
+    const L = LOOKS[look];
     const hook = token('--sn-hook');
-    for (const p of [this.old, this.fresh]) {
+    for (const p of [this.old, this.fresh, this.mine]) {
       p.material.color.set(hook);
-      p.material.transmission = L.hookTransmission;
-      p.material.thickness = 8;
-      p.material.ior = 1.5;
-      p.uniforms.uHot.value.set(token('--sn-hot'));
       p.uniforms.uBand.value.set(token('--sn-band'));
     }
     this.chipMat.color.set(hook).lerp(new THREE.Color('#ffffff'), 0.35);
@@ -349,7 +390,9 @@ export class Stage {
     this.coveMat.roughness = L.floorRoughness;
     this.coveMat.userData.uniforms.uPegs.value = L.pegs;
     this.coveMat.userData.uniforms.uWood.value = L.wood;
-    this.arrowMat.color.set(token('--sn-accent'));
+    this.accent.set(token('--sn-accent'));
+    this.arrowMat.color.copy(this.accent);
+    this.pullMat.color.set(token('--sn-fg'));
     scene.background = new THREE.Color(token('--sn-cove'));
     scene.environmentIntensity = L.env;
     renderer.toneMappingExposure = L.exposure;
@@ -363,18 +406,26 @@ export class Stage {
     this.rimA.intensity = L.rim * 40;
     this.rimB.intensity = L.rim * 30;
 
+    // the dots, from the set's quiet colour up to the accent
+    const low = new THREE.Color(token('--sn-dot'));
+    this.pickedColour.set(token('--sn-fg'));
+    this.dotColour.length = 0;
+    FILM.poses.forEach((p, i) => {
+      const c = low.clone().lerp(this.accent, Math.pow(p.rating, 3));
+      this.dotColour.push(c);
+      this.dots.setColorAt(i, c);
+    });
+    this.shownPick = -1;
+    if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true;
+
     // the spool, rebuilt in the set's materials
     if (this.spoolBody) this.spool.remove(this.spoolBody);
     this.flangeMat = new THREE.MeshPhysicalMaterial({
       color: token('--sn-flange'),
       roughness: L.flangeRoughness,
-      transmission: L.flangeTransmission,
-      thickness: 2,
       clearcoat: L.flangeRoughness < 0.5 ? 0.6 : 0,
     });
     this.filamentMat = makeFilament(token('--sn-filament'));
-    this.filamentMat.transmission = L.filamentTransmission;
-    this.filamentMat.thickness = 20;
     this.spoolBody = makeSpool({
       flange: this.flangeMat,
       filament: this.filamentMat,
@@ -382,7 +433,7 @@ export class Stage {
         ink: token('--sn-label-ink'),
         paper: token('--sn-label-paper'),
         accent: token('--sn-hook'),
-        lines: [L.material, '1.75 mm · 1 kg', 'Ø 200 × 70 mm'],
+        lines: ['PLA', '1.75 mm · 1 kg', 'Ø 200 × 70 mm'],
       },
     });
     this.spool.add(this.spoolBody);
@@ -394,6 +445,7 @@ export class Stage {
     const turn = d.turn;
     const print = d.print;
     const back = d.back;
+    const play = d.play;
     const inStory = turn > 0 || print > 0 || back > 0;
 
     // ---- the hooks ----
@@ -403,7 +455,7 @@ export class Stage {
     u.uOpen.value = st.open;
     u.uXray.value = smooth(d.why * 2) * (1 - smooth(turn * 3));
     u.uCut.value = 1e6;
-    u.uHeat.value = 0;
+    u.uFresh.value = 0;
     u.uAxis.value.set(0, 0, 1);
 
     const intact = !st.snapped || inStory;
@@ -441,7 +493,9 @@ export class Stage {
     const lo = this.axisRange(this.pickAxis);
     const grow = span(print, 0.12, 0.88);
     f.uCut.value = back > 0 ? 1e6 : lo[0] + (lo[1] - lo[0]) * grow;
-    f.uHeat.value = back > 0 ? 0 : grow > 0 && grow < 1 ? 1 : Math.max(0, f.uHeat.value - dt);
+    // still wet while it prints, cooling to its usual sheen in a second after the last layer
+    f.uFresh.value =
+      back > 0 ? 0 : grow > 0 && grow < 1 ? 1 : Math.max(0, f.uFresh.value - dt * 1.2);
     f.uStress.value = 0;
     f.uFront.value = -100;
     f.uOpen.value = 0;
@@ -506,13 +560,15 @@ export class Stage {
       s.scale.setScalar(0.35 + k * 0.9);
       (s.material as THREE.SpriteMaterial).opacity = 0.32 * (1 - k);
       (s.material as THREE.SpriteMaterial).color.set(
-        this.variant === 'studio' ? '#ffffff' : '#bbb2a6',
+        this.look === 'studio' ? '#ffffff' : '#bbb2a6',
       );
     });
 
-    // ---- the bed, the nozzle, the poses tried ----
-    this.bed.visible = turn > 0.2 && back < 0.7;
-    const bedIn = smooth(span(turn, 0.15, 0.4)) * (1 - smooth(span(back, 0.4, 0.7)));
+    // ---- the bed and the nozzle ----
+    const storyBed = smooth(span(turn, 0.15, 0.4)) * (1 - smooth(span(back, 0.4, 0.7)));
+    const playBed = smooth(span(play, 0.04, 0.3));
+    const bedIn = Math.max(storyBed, playBed);
+    this.bed.visible = bedIn > 0.001;
     this.bed.position.copy(BED_AT);
     this.bed.position.y -= (1 - bedIn) * 0.6;
     this.bed.scale.setScalar(Math.max(0.001, bedIn));
@@ -530,29 +586,20 @@ export class Stage {
         THREE.MathUtils.lerp(box.min.z, box.max.z, 0.5 + 0.46 * Math.sin(t * 2.2 + 1)),
       );
     }
-    const study = this.study;
-    const showDots = study && turn > 0.4 && print < 0.2;
-    this.dots.visible = !!showDots;
-    if (study && showDots) {
-      const n = Math.min(400, study.poses.length);
-      const count = Math.floor(n * smooth(span(turn, 0.45, 0.95)));
-      this.dots.count = count;
-      const centre = BED_AT.clone().add(new THREE.Vector3(0, 0.42, 0));
-      const fade = 1 - smooth(span(print, 0.05, 0.2));
-      for (let i = 0; i < count; i++) {
-        const pd = study.poses[i];
-        // each pose as the direction that ends up on top
-        this.tmp.position
-          .set(-pd.down[0], -pd.down[2], pd.down[1])
-          .normalize()
-          .multiplyScalar(0.85)
-          .add(centre);
-        this.tmp.scale.setScalar((0.012 + 0.02 * Math.pow(pd.score, 4)) * fade);
-        this.tmp.quaternion.identity();
-        this.tmp.updateMatrix();
-        this.dots.setMatrixAt(i, this.tmp.matrix);
-      }
-      this.dots.instanceMatrix.needsUpdate = true;
+
+    // ---- your turn: a fresh hook on the bed, laid the way you pick ----
+    this.frameTrial(play, dt);
+
+    // ---- the poses tried, round the bed ----
+    const storyDots = turn > 0.4 && print < 0.2 && play < 0.05;
+    this.sphere.visible = storyDots || play > 0.25;
+    if (storyDots) {
+      const count = Math.floor(FILM.poses.length * smooth(span(turn, 0.45, 0.95)));
+      this.sphere.quaternion.copy(this.pickQ);
+      this.paintDots(count, 1 - smooth(span(print, 0.05, 0.2)), -1);
+    } else if (this.sphere.visible) {
+      this.sphere.quaternion.copy(this.trial.quaternion);
+      this.paintDots(FILM.poses.length, smooth(span(play, 0.25, 0.55)), this.trialChoice);
     }
 
     // ---- the x-ray's arrow ----
@@ -568,9 +615,19 @@ export class Stage {
     cam = lerpShot(cam, BED, smooth(span(turn, 0.15, 0.6)));
     cam = lerpShot(cam, BED_CLOSE, smooth(span(print, 0, 0.3)));
     cam = lerpShot(cam, HOLD, smooth(span(back, 0, 0.6)));
+    const playCam = smooth(span(play, 0, 0.4));
+    cam = lerpShot(cam, PLAY, playCam);
+    // dragging in your turn walks you round the bed
+    this.orbit += (d.orbit - this.orbit) * Math.min(1, dt * 7);
+    const offset = cam.pos.clone().sub(cam.look);
+    offset.applyAxisAngle(Y, this.orbit * playCam);
+    // on a narrow screen, step back from the wide shots so the subject fits across
+    const wideShot = Math.max(smooth(span(turn, 0.15, 0.6)), smooth(span(back, 0, 0.6)), playCam);
+    const fit = 1 + (Math.max(1, Math.pow(1.05 / camera.aspect, 0.85)) - 1) * wideShot;
+    offset.multiplyScalar(fit);
     const shake = st.shake * (inStory || d.rewind > 0 ? 0 : 1) * 0.012;
-    const sway = d.live ? 1 : 0;
-    camera.position.copy(cam.pos);
+    const sway = d.live && play < 0.5 ? 1 : 0;
+    camera.position.copy(cam.look).add(offset);
     camera.position.x += d.px * 0.12 * sway + Math.sin(t * 61) * shake;
     camera.position.y += d.py * 0.08 * sway + Math.sin(t * 53 + 1) * shake;
     const look = cam.look.clone();
@@ -580,9 +637,87 @@ export class Stage {
       look.addScaledVector(right, -0.13 * camera.position.distanceTo(look));
     }
     camera.lookAt(look);
-    void CRACK_Z;
-    void LOAD;
-    void SPOOL;
+  }
+
+  /** Your turn: the fresh hook drops onto the bed, then turns to each pose you pick. */
+  private frameTrial(play: number, dt: number) {
+    const d = director;
+    this.trial.visible = play > 0.04;
+    if (!this.trial.visible) return;
+    const choice = Math.min(FILM.poses.length - 1, Math.max(0, d.choice));
+    if (choice !== this.trialChoice) {
+      const q = printQuaternion(FILM.poses[choice].down);
+      this.trialTo.q.copy(q);
+      this.trialTo.p.copy(this.bedPosition(q));
+      if (this.trialChoice < 0 || !d.live) {
+        this.trialFrom.p.copy(this.trialTo.p);
+        this.trialFrom.q.copy(q);
+        this.trialK = 1;
+      } else {
+        this.trialFrom.p.copy(this.trial.position);
+        this.trialFrom.q.copy(this.trial.quaternion);
+        this.trialK = 0;
+      }
+      this.trialChoice = choice;
+      const up = FILM.poses[choice].down;
+      this.mine.uniforms.uAxis.value.set(-up[0], -up[1], -up[2]);
+    }
+    this.trialK = Math.min(1, this.trialK + dt / MOVE);
+    const k = smooth(this.trialK);
+    this.trial.position.copy(this.trialFrom.p).lerp(this.trialTo.p, k);
+    this.trial.position.y += Math.sin(Math.PI * k) * 0.35;
+    this.trial.quaternion.copy(this.trialFrom.q).slerp(this.trialTo.q, k);
+    // it comes down onto the bed as your turn comes on screen
+    this.trial.position.y += (1 - smooth(span(play, 0.08, 0.4))) * 1.4;
+  }
+
+  /** The dots: `count` of them, `size` 0..1, the one you picked (or -1) and the hovered one. */
+  private paintDots(count: number, size: number, picked: number) {
+    this.dots.count = count;
+    // the one you picked in the page's ink, the rest by how good they are
+    if (picked !== this.shownPick && this.dotColour.length > 0) {
+      if (this.shownPick >= 0) this.dots.setColorAt(this.shownPick, this.dotColour[this.shownPick]);
+      if (picked >= 0) this.dots.setColorAt(picked, this.pickedColour);
+      this.shownPick = picked;
+      if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true;
+    }
+    for (let i = 0; i < count; i++) {
+      const p = FILM.poses[i];
+      let s = 0.012 + 0.02 * Math.pow(p.rating, 4);
+      if (i === picked) s = 0.05;
+      else if (i === this.hover) s *= 1.8;
+      this.tmp.position.copy(this.dotAt[i]);
+      this.tmp.quaternion.identity();
+      this.tmp.scale.setScalar(s * size);
+      this.tmp.updateMatrix();
+      this.dots.setMatrixAt(i, this.tmp.matrix);
+    }
+    this.dots.instanceMatrix.needsUpdate = true;
+  }
+
+  /**
+   * The pose whose dot is under (x, y), in CSS pixels of a w × h canvas: the nearest within reach
+   * of a fingertip, the near side of the sphere first. -1 when none is.
+   */
+  pick(x: number, y: number, camera: THREE.Camera, w: number, h: number): number {
+    if (!this.sphere.visible || director.play < 0.5) return -1;
+    this.sphere.updateMatrixWorld();
+    const centre = SPHERE_AT.clone().project(camera).z;
+    const v = new THREE.Vector3();
+    let best = -1;
+    let bestD = 26 * 26;
+    for (let i = 0; i < this.dots.count; i++) {
+      v.copy(this.dotAt[i]).applyMatrix4(this.sphere.matrixWorld).project(camera);
+      if (v.z > 1) continue;
+      const dx = ((v.x + 1) / 2) * w - x;
+      const dy = ((1 - v.y) / 2) * h - y;
+      const dist = dx * dx + dy * dy + (v.z > centre ? 120 : 0);
+      if (dist < bestD) {
+        bestD = dist;
+        best = i;
+      }
+    }
+    return best;
   }
 
   /** The spool dropping the last centimetre onto the new hook, then bouncing to rest. */
@@ -617,5 +752,3 @@ export class Stage {
     return [lo, hi];
   }
 }
-
-export type { PlasticUniforms };

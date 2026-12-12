@@ -5,6 +5,7 @@
  * packed small (meshes.json: only the 3D scene loads it).
  */
 import type { PoseKind, Reason, Vec3 } from '@layerwise/core';
+import saved from './film.json';
 
 /** A mesh with shared corners: positions in hundredths of a mm (Int16), corners (Uint16). */
 export interface PackedMesh {
@@ -21,6 +22,8 @@ export interface FilmPose {
   support: number;
   height: number;
   across: number;
+  /** My estimate of what the print takes where the shank bends, in typical PLA, MPa (Tsai-Hill). */
+  strength: number;
   /** In words: as drawn, upside down, on its side, tilted by deg. */
   kind: PoseKind;
   deg: number;
@@ -33,10 +36,13 @@ export interface Meshes {
 }
 
 export interface Film {
-  /** Indexes into poses. */
+  /** Indexes into poses: as drawn, my pick, and the best one leaning it 40–50° ("de bico"). */
   asDrawn: number;
   pick: number;
+  tilted: number;
   reasons: Reason[];
+  /** My estimate of the stress the spool puts where the shank bends, MPa (hook.ts). */
+  stress: number;
   poses: FilmPose[];
 }
 
@@ -54,3 +60,6 @@ export function unpack(m: PackedMesh): { positions: Float32Array; index: Uint16A
   for (let i = 0; i < q.length; i++) positions[i] = q[i] / 100;
   return { positions, index: new Uint16Array(bytes(m.index).buffer) };
 }
+
+/** The study, as `pnpm showroom` saved it. */
+export const FILM = saved as unknown as Film;

@@ -1151,25 +1151,19 @@
     "triangles": "{{count}} triangles"
   },
   "snap": {
-    "variant": {
-      "label": "Set",
-      "studio": "Studio",
-      "workshop": "Workshop",
-      "night": "Night"
-    },
     "sceneLabel": "A printed spool hanger breaks along a layer under a spool of filament. Then it is printed again on its side, and it holds",
     "kicker": "A spool hanger, printed as drawn",
     "hud": {
-      "test": "Load test",
-      "spool": "Spool: 1 kg of {{material}}",
+      "test": "Simulation",
+      "spool": "A 1 kg spool of {{material}}",
       "layers": "Layers stacked up the shank",
       "pull": "The spool pulls down",
       "slow": "Slow motion"
     },
     "skip": "Skip",
     "again": "Watch it again",
-    "title": "It let go along a layer",
-    "body": "Printed the way it was drawn, the layers stack up the shank and the spool pulls straight down. Between two layers, a print only holds where the plastic fused.",
+    "title": "Which way up you print it decides if it holds",
+    "body": "Printed the way it was drawn, its layers stack up the shank and the spool pulls them apart. Show me your part and tell me what it's for: I'll find the way up that holds.",
     "showWhy": "Show me why",
     "story": {
       "inspect": {
@@ -1182,7 +1176,8 @@
       },
       "why": {
         "title": "The pull runs across the layers",
-        "body": "Stacked up the shank, the layers lie across the pull like a pile of coins. The spool doesn't have to break the plastic, only to pull two layers apart."
+        "body": "Stacked up the shank, the layers lie across the pull like a pile of coins. The spool doesn't have to break the plastic, only to pull two layers apart.",
+        "estimate": "My estimate: {{stress}} MPa where the shank bends. Typical PLA takes about {{along}} MPa along its layers and {{across}} across them"
       },
       "turn": {
         "title": "I tried {{count}} ways up",
@@ -1218,6 +1213,32 @@
       }
     },
     "openHook": "Open this hook in the tool",
-    "footer": "Snap · a Layerwise design study"
+    "footer": "Layerwise · made to be printed",
+    "verdict": "It let go along a layer",
+    "play": {
+      "kicker": "Your turn",
+      "title": "Lay it any way I tried",
+      "body": "I tried {{count}} ways up. Pick one and I'll tell you what it costs and whether it holds",
+      "choose": "Ways up",
+      "asDrawn": "As drawn",
+      "tilted": "Leaning {{deg}}°",
+      "pick": "My pick",
+      "slider": "Every way I tried, best to worst",
+      "rank": "{{n}} of {{total}} for this job",
+      "hint": "Or click a dot round it, and drag to look round the bed",
+      "pull": "The spool's pull",
+      "pullAngle": "{{pct}}% across the layers",
+      "strength": "What it takes there",
+      "load": "What the spool puts on it",
+      "holds": "Holds, with {{x}}× to spare",
+      "breaks": "Breaks",
+      "mpa": "{{v}} MPa",
+      "note": {
+        "asDrawn": "The pull runs straight across the layers. This is the one that broke",
+        "tilted": "Leaning it, the pull meets the layers at an angle: it holds, with less to spare, and it stands {{times}} times taller than on its side. Leaning pays off when a part is pulled two ways at once",
+        "pick": "The pull runs along every layer, it lies flat and needs next to no support"
+      },
+      "estimate": "My estimate with typical PLA, not a test"
+    }
   }
 }

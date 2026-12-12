@@ -7,15 +7,18 @@ import {
   analyse,
   describePose,
   orient,
+  PLA,
   rank,
   ratePoses,
   repairMesh,
   scoreAll,
+  tsaiHill,
+  type Vec3,
 } from '@layerwise/core';
 import { buildRecipe, loadManifold } from '@layerwise/cut';
 import { goalWeights } from '@layerwise/materials';
 import type { Film, Meshes, PackedMesh } from './filmData';
-import { hookPiece, hookRecipe, LOAD } from './hook';
+import { hookPiece, hookRecipe, LOAD, stressEstimate } from './hook';
 
 /** Rounded, and never -0 (JSON can't keep the sign of zero, so the saved file couldn't match). */
 const round = (v: number, places: number) => {
@@ -69,22 +72,35 @@ export async function computeFilm(): Promise<{ film: Film; meshes: Meshes }> {
   const base = result.evaluations[result.baselineIndex];
   const pick = ranked.options[0];
 
+  const poses = result.evaluations.map((e, i) => {
+    const p = describePose(e.down, base.down);
+    const up: Vec3 = [-e.down[0], -e.down[1], -e.down[2]];
+    return {
+      down: [round(e.down[0], 4), round(e.down[1], 4), round(e.down[2], 4)] as Vec3,
+      rating: round(ratings[i] / 100, 3),
+      support: Math.round(e.metrics.supportVolume),
+      height: round(e.metrics.buildHeight, 1),
+      across: round(e.metrics.loadAcrossLayers, 3),
+      // the shank's stress runs along z, where it broke
+      strength: round(tsaiHill([0, 0, 1], up, PLA), 1),
+      kind: p.kind,
+      deg: Math.round(p.angleDeg),
+    };
+  });
+  // "de bico": the best way up that leans it between 40° and 50° from the way it was drawn
+  let tilted = -1;
+  poses.forEach((p, i) => {
+    if (p.kind !== 'tilted' || p.deg < 40 || p.deg > 50) return;
+    if (tilted < 0 || p.rating > poses[tilted].rating) tilted = i;
+  });
+
   const film: Film = {
     asDrawn: result.baselineIndex,
     pick: pick.index,
+    tilted,
     reasons: pick.reasons,
-    poses: result.evaluations.map((e, i) => {
-      const p = describePose(e.down, base.down);
-      return {
-        down: [round(e.down[0], 4), round(e.down[1], 4), round(e.down[2], 4)],
-        rating: round(ratings[i] / 100, 3),
-        support: Math.round(e.metrics.supportVolume),
-        height: round(e.metrics.buildHeight, 1),
-        across: round(e.metrics.loadAcrossLayers, 3),
-        kind: p.kind,
-        deg: Math.round(p.angleDeg),
-      };
-    }),
+    stress: round(stressEstimate().stress, 1),
+    poses,
   };
   return { film, meshes: { whole: pack(whole), top: pack(top), bottom: pack(bottom) } };
 }

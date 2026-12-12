@@ -50,7 +50,7 @@ export function SettingsBar() {
   );
 }
 
-function SunIcon() {
+export function SunIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -67,7 +67,7 @@ function SunIcon() {
   );
 }
 
-function MoonIcon() {
+export function MoonIcon() {
   return (
     <svg
       viewBox="0 0 24 24"

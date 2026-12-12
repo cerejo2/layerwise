@@ -1,20 +1,50 @@
 /*
- * Snap (claude/design-snap): a hook printed the way it was drawn lets go along a layer, on
- * camera; then I show you why, turn it, print it again, and it holds. Three sets: Studio (orange
- * PLA on a white cyclorama), Workshop (yellow PETG under a lamp, pegboard, a wooden bench) and
- * Night (translucent PETG under coloured rim lights). The scene reads its colours from here.
+ * The landing (snap/): a hook printed the way it was drawn lets go along a layer, on camera; then
+ * I show you why, turn it, print it again, and it holds. Two sets, one per site theme: Studio
+ * (light: orange PLA on a paper cyclorama) and Workshop (dark: the same hook under a lamp, a
+ * pegboard, a wooden bench). The scene reads its colours from here.
+ *
+ * Contrast (WCAG): fg, muted, accent-ink, good and bad are at least 4.5:1 on bg and on panel.
+ * The accent itself (the plastic's orange) is a fill, with on-accent text on it (5.9:1).
  */
 @import '@fontsource-variable/big-shoulders-display';
 
-:root[data-variant='studio'],
-:root:not([data-variant]) {
+:root,
+:root[data-theme='dark'] {
+  --sn-bg: #13110f;
+  --sn-cove: #1c1815;
+  --sn-fg: #f2ece4;
+  --sn-muted: #a39a8e; /* 6.8:1 on bg */
+  --sn-line: rgb(242 236 228 / 0.14);
+  --sn-panel: rgb(26 22 19 / 0.82);
+  --sn-header: rgb(19 17 15 / 0.78);
+  --sn-accent: #ff5a1f;
+  --sn-accent-ink: #ff6a33; /* 6.6:1 on bg */
+  --sn-on-accent: #151413;
+  --sn-hook: #ff5a1f;
+  --sn-filament: #ff5a1f;
+  --sn-flange: #141414;
+  --sn-label-ink: #141414;
+  --sn-label-paper: #f2ece4;
+  --sn-key: #ffd6a0;
+  --sn-rim-a: #ff9a50;
+  --sn-rim-b: #86b4ff;
+  --sn-band: #fff1e6;
+  --sn-dot: #5b544c;
+  --sn-good: #5fd38d;
+  --sn-bad: #ff7b6b;
+}
+
+:root[data-theme='light'] {
   --sn-bg: #e8e4dd;
   --sn-cove: #e4e0d8;
   --sn-fg: #151413;
-  --sn-muted: #6b665f;
+  --sn-muted: #5c5750; /* 5.6:1 on bg */
   --sn-line: rgb(21 20 19 / 0.14);
-  --sn-panel: rgb(244 241 236 / 0.82);
+  --sn-panel: rgb(244 241 236 / 0.86);
+  --sn-header: rgb(232 228 221 / 0.8);
   --sn-accent: #ff5a1f;
+  --sn-accent-ink: #a8380a; /* 5.1:1 on bg */
   --sn-on-accent: #151413;
   --sn-hook: #ff5a1f;
   --sn-filament: #ff5a1f;
@@ -24,59 +54,10 @@
   --sn-key: #fff4e6;
   --sn-rim-a: #ffffff;
   --sn-rim-b: #ffd8c0;
-  --sn-hot: #ff7a2a;
   --sn-band: #fff1e6;
-  --sn-good: #1f8a4c;
-}
-
-:root[data-variant='workshop'] {
-  --sn-bg: #13110f;
-  --sn-cove: #1c1815;
-  --sn-fg: #f2ece4;
-  --sn-muted: #a39a8e;
-  --sn-line: rgb(242 236 228 / 0.14);
-  --sn-panel: rgb(26 22 19 / 0.8);
-  --sn-accent: #ffc21a;
-  --sn-on-accent: #13110f;
-  --sn-hook: #f4b400;
-  --sn-filament: #f4b400;
-  --sn-flange: #141414;
-  --sn-label-ink: #141414;
-  --sn-label-paper: #f4b400;
-  --sn-key: #ffd6a0;
-  --sn-rim-a: #ff9a50;
-  --sn-rim-b: #86b4ff;
-  --sn-hot: #ff8a1a;
-  --sn-band: #fff3c2;
-  --sn-good: #5fd38d;
-}
-
-:root[data-variant='night'] {
-  --sn-bg: #070a16;
-  --sn-cove: #0b1022;
-  --sn-fg: #e9f1ff;
-  --sn-muted: #8d98ba;
-  --sn-line: rgb(233 241 255 / 0.14);
-  --sn-panel: rgb(10 14 30 / 0.78);
-  --sn-accent: #3fd8ff;
-  --sn-on-accent: #070a16;
-  --sn-hook: #3fd8ff;
-  --sn-filament: #ff4fae;
-  --sn-flange: #d4e8ff;
-  --sn-label-ink: #e9f1ff;
-  --sn-label-paper: #121a36;
-  --sn-key: #b2ccff;
-  --sn-rim-a: #ff4fae;
-  --sn-rim-b: #3fd8ff;
-  --sn-hot: #ff4fae;
-  --sn-band: #e9f1ff;
-  --sn-good: #5ff0b0;
-}
-
-:root {
-  --sn-swatch-studio: #ff5a1f;
-  --sn-swatch-workshop: #f4b400;
-  --sn-swatch-night: #3fd8ff;
+  --sn-dot: #8f887e;
+  --sn-good: #17703d;
+  --sn-bad: #b42318;
 }
 
 html:has(.sn-root) {
@@ -105,8 +86,14 @@ html:has(.sn-root) {
   .sn-accent {
     color: var(--sn-accent);
   }
+  .sn-accent-ink {
+    color: var(--sn-accent-ink);
+  }
   .sn-good {
     color: var(--sn-good);
+  }
+  .sn-bad {
+    color: var(--sn-bad);
   }
   .sn-mono {
     font-family: var(--font-mono);
@@ -119,6 +106,27 @@ html:has(.sn-root) {
     background: var(--sn-panel);
     border: 1px solid var(--sn-line);
     backdrop-filter: blur(12px);
+  }
+  /* clear over the film; a backing once you scroll, so words never sit straight on the 3D */
+  .sn-header {
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 300ms var(--lw-ease-out),
+      border-color 300ms var(--lw-ease-out),
+      backdrop-filter 300ms var(--lw-ease-out);
+  }
+  .sn-header[data-scrolled='true'] {
+    background: var(--sn-header);
+    border-bottom-color: var(--sn-line);
+    backdrop-filter: blur(12px);
+  }
+  /* the 3D fades in on its first frame, over the set's own colour */
+  .sn-stage {
+    opacity: 0;
+    transition: opacity 700ms var(--lw-ease-out);
+  }
+  .sn-stage[data-shown='true'] {
+    opacity: 1;
   }
 
   .sn-btn {
@@ -149,6 +157,11 @@ html:has(.sn-root) {
     transform: translateY(101%);
     transition: transform 420ms steps(6, end);
   }
+  .sn-btn--sm {
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    font-size: 1.05rem;
+  }
   .sn-btn[data-solid] {
     background: var(--sn-accent);
     border-color: var(--sn-accent);
@@ -168,7 +181,7 @@ html:has(.sn-root) {
   .sn-btn:focus-visible,
   .sn-chip:focus-visible,
   .sn-link:focus-visible {
-    outline: 2px solid var(--sn-accent);
+    outline: 2px solid var(--sn-accent-ink);
     outline-offset: 3px;
   }
 
@@ -183,22 +196,60 @@ html:has(.sn-root) {
     color: var(--sn-muted);
     cursor: pointer;
   }
+  .sn-chip:hover {
+    color: var(--sn-fg);
+  }
   .sn-chip[aria-pressed='true'] {
     color: var(--sn-fg);
     border-color: var(--sn-fg);
   }
-  .sn-swatch {
-    width: 0.7rem;
-    height: 0.7rem;
-    background: var(--swatch);
-    box-shadow: 0 0 0 1px var(--sn-line);
+  .sn-chip--lg {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    font-size: 0.9rem;
+  }
+  /* the slider through every way up: a track of layers, a square thumb in the accent */
+  .sn-range {
+    appearance: none;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .sn-range::-webkit-slider-runnable-track {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--sn-line) 0 3px, transparent 3px 5px);
+    border: 1px solid var(--sn-line);
+  }
+  .sn-range::-moz-range-track {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--sn-line) 0 3px, transparent 3px 5px);
+    border: 1px solid var(--sn-line);
+  }
+  .sn-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: -0.5rem;
+    background: var(--sn-accent);
+    border: 2px solid var(--sn-fg);
+  }
+  .sn-range::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 0;
+    background: var(--sn-accent);
+    border: 2px solid var(--sn-fg);
+  }
+  .sn-range:focus-visible {
+    outline: 2px solid var(--sn-accent-ink);
+    outline-offset: 2px;
   }
   .sn-link {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
   .sn-link:hover {
-    color: var(--sn-accent);
+    color: var(--sn-accent-ink);
   }
 
   /* the white of the break: a flash, a hair of a second */
@@ -214,7 +265,8 @@ html:has(.sn-root) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sn-btn::before {
+  .sn-btn::before,
+  .sn-stage {
     transition: none;
   }
 }

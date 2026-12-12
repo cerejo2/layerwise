@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { computeFilm } from './film';
-import { unpack, type Film, type Meshes } from './filmData';
-import savedFilm from './film.json';
+import { FILM as film, unpack, type Meshes } from './filmData';
 import savedMeshes from './meshes.json';
 
-const film = savedFilm as unknown as Film;
 const meshes = savedMeshes as unknown as Meshes;
 
 describe("the film's data", () => {
@@ -21,6 +19,19 @@ describe("the film's data", () => {
     expect(pick.height).toBeLessThan(drawn.height / 5);
     expect(pick.kind).toBe('onSide');
     expect(film.reasons.map((r) => r.code)).toContain('layersAlongLoad');
+  });
+
+  it('says why not lean it ("de bico"): it would hold, with less to spare, much taller', () => {
+    const drawn = film.poses[film.asDrawn];
+    const pick = film.poses[film.pick];
+    const tilted = film.poses[film.tilted];
+    expect(drawn.strength).toBeLessThan(film.stress);
+    expect(pick.strength).toBeGreaterThan(film.stress * 1.5);
+    expect(tilted.kind).toBe('tilted');
+    expect(tilted.strength).toBeGreaterThan(film.stress);
+    expect(tilted.strength).toBeLessThan(pick.strength);
+    expect(tilted.height).toBeGreaterThan(pick.height * 5);
+    expect(tilted.rating).toBeLessThan(pick.rating);
   });
 
   it('unpacks into the same hook, to a hundredth of a millimetre', () => {
