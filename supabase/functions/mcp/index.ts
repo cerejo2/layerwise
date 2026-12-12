@@ -1,4 +1,5 @@
-// The connector: Layerwise's MCP server for Claude's directory (docs/WORKFLOW.md §3.5).
+// The connector: Layerwise's MCP server for chat apps: Claude, ChatGPT, Gemini, Grok (docs/WORKFLOW.md
+// §3.5).
 //
 // The code lives in packages/mcp. `pnpm --filter layerwise-mcp build` bundles it with Manifold
 // inside, and the Pages workflow commits that bundle to the `connector` branch. This function
@@ -8,14 +9,14 @@
 // below, and deploy.
 //
 // Deployed with JWT checks off at the gateway: the handler answers unsigned calls with the
-// 401 that tells Claude where to sign in, and checks every token itself.
+// 401 that tells the chat app where to sign in, and checks every token itself.
 import {
   createHttpHandler,
   supabaseStore,
   supabaseVerify,
   useManifoldBinary,
-} from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@f2bdc6b25ccf0c9ee03c0d46bf9e0ccad7614544/layerwise-remote.mjs';
-import wasm from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@f2bdc6b25ccf0c9ee03c0d46bf9e0ccad7614544/manifold-wasm.mjs';
+} from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@83fc646cddd83ff9f5f23084d3a183b2e4010f2d/layerwise-remote.mjs';
+import wasm from 'https://cdn.jsdelivr.net/gh/cerejo2/layerwise@83fc646cddd83ff9f5f23084d3a183b2e4010f2d/manifold-wasm.mjs';
 
 const url = Deno.env.get('SUPABASE_URL') ?? '';
 const key = Deno.env.get('SUPABASE_ANON_KEY') ?? '';

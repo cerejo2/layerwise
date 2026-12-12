@@ -192,7 +192,9 @@ export default function ToolPage() {
           {s.step === 'result' && (showPieces ? <PiecesCard /> : <CompareCard />)}
         </section>
 
-        <div className="flex flex-col gap-4 lg:col-span-2 xl:col-span-1">
+        {/* With two columns this goes under the questions, beside the 3D, which stays in view:
+            across both columns it ran under it. */}
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 xl:col-start-auto">
           {s.step === 'ask' ? (
             <InsightCard />
           ) : (
