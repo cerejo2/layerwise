@@ -52,7 +52,7 @@ function Film({ look, onFrame, onChoose, onReady }: Props) {
       if (from) {
         const dx = e.clientX - from.x;
         if (Math.abs(dx) > 6) moved = true;
-        if (moved) director.orbit = Math.max(-1.1, Math.min(1.1, from.orbit - dx * 0.006));
+        if (moved) director.orbit = Math.max(-0.75, Math.min(0.75, from.orbit - dx * 0.005));
         return;
       }
       if (e.pointerType !== 'mouse' || onControl(e.target)) {

@@ -44,9 +44,13 @@ const Y = new THREE.Vector3(0, 1, 0);
 /** Where the bed sits on the bench, and where the spool waits while the hook is away. */
 const BED_AT = new THREE.Vector3(-0.35, FLOOR_Y + 0.0125, 1.05);
 const PARK_AT = new THREE.Vector3(1.75, FLOOR_Y + R, -0.5);
+/** Your turn's bed: along the bench, clear of the spool hanging on the new hook. */
+const PLAY_BED_AT = new THREE.Vector3(2.9, FLOOR_Y + 0.0125, 1.6);
 /** The poses tried, as dots on a sphere over the bed: each where that pose's top would point. */
-const SPHERE_AT = new THREE.Vector3(BED_AT.x, BED_AT.y + 0.9, BED_AT.z);
+const SPHERE_UP = 0.9;
 const SPHERE_R = 0.85;
+const SPHERE_AT = new THREE.Vector3(BED_AT.x, BED_AT.y + SPHERE_UP, BED_AT.z);
+const PLAY_SPHERE_AT = new THREE.Vector3(PLAY_BED_AT.x, PLAY_BED_AT.y + SPHERE_UP, PLAY_BED_AT.z);
 /** Seconds the hook takes to turn to the pose you pick. */
 const MOVE = 0.75;
 
@@ -82,12 +86,12 @@ const BED = shot(
 const BED_CLOSE = shot(1.0, FLOOR_Y + 0.95, 3.3, BED_AT.x, FLOOR_Y + 0.08, BED_AT.z);
 const HOLD = shot(3.0, -0.45, 7.6, 0.05, -1.25, 0);
 const PLAY = shot(
-  BED_AT.x + 1.5,
-  BED_AT.y + 2.05,
-  BED_AT.z + 4.6,
-  SPHERE_AT.x,
-  SPHERE_AT.y - 0.12,
-  SPHERE_AT.z,
+  PLAY_BED_AT.x + 1.5,
+  PLAY_BED_AT.y + 2.05,
+  PLAY_BED_AT.z + 4.6,
+  PLAY_SPHERE_AT.x,
+  PLAY_SPHERE_AT.y - 0.12,
+  PLAY_SPHERE_AT.z,
 );
 
 function introShot(s: number): Shot {
@@ -279,11 +283,11 @@ export class Stage {
         g.add(b);
       }
     }
-    // your turn's hook shows its layers in two tones, and the spool's pull under its bar
+    // your turn's hook shows its layers in two tones, and the spool's pull, down onto its bar
     this.mine.uniforms.uXray.value = 0.7;
     const pull = makeArrow(38, 0.9, this.pullMat);
     pull.rotation.x = -Math.PI / 2;
-    pull.position.set(LEVER, 0, BAR.top - BAR.height - 2);
+    pull.position.set(LEVER, 0, BAR.top + 40);
     this.trial.add(pull);
     const pick = FILM.poses[FILM.pick].down;
     this.pickAxis = new THREE.Vector3(-pick[0], -pick[1], -pick[2]);
@@ -569,7 +573,7 @@ export class Stage {
     const playBed = smooth(span(play, 0.04, 0.3));
     const bedIn = Math.max(storyBed, playBed);
     this.bed.visible = bedIn > 0.001;
-    this.bed.position.copy(BED_AT);
+    this.bed.position.copy(playBed > storyBed ? PLAY_BED_AT : BED_AT);
     this.bed.position.y -= (1 - bedIn) * 0.6;
     this.bed.scale.setScalar(Math.max(0.001, bedIn));
     this.nozzle.visible = print > 0.12 && print < 0.88 && back === 0;
@@ -595,11 +599,13 @@ export class Stage {
     this.sphere.visible = storyDots || play > 0.25;
     if (storyDots) {
       const count = Math.floor(FILM.poses.length * smooth(span(turn, 0.45, 0.95)));
+      this.sphere.position.copy(SPHERE_AT);
       this.sphere.quaternion.copy(this.pickQ);
       this.paintDots(count, 1 - smooth(span(print, 0.05, 0.2)), -1);
     } else if (this.sphere.visible) {
+      this.sphere.position.copy(PLAY_SPHERE_AT);
       this.sphere.quaternion.copy(this.trial.quaternion);
-      this.paintDots(FILM.poses.length, smooth(span(play, 0.25, 0.55)), this.trialChoice);
+      this.paintDots(FILM.poses.length, smooth(span(play, 0.25, 0.55)), this.trialChoice, true);
     }
 
     // ---- the x-ray's arrow ----
@@ -621,8 +627,15 @@ export class Stage {
     this.orbit += (d.orbit - this.orbit) * Math.min(1, dt * 7);
     const offset = cam.pos.clone().sub(cam.look);
     offset.applyAxisAngle(Y, this.orbit * playCam);
-    // on a narrow screen, step back from the wide shots so the subject fits across
-    const wideShot = Math.max(smooth(span(turn, 0.15, 0.6)), smooth(span(back, 0, 0.6)), playCam);
+    // on a narrow screen, step back from the wide shots so the subject fits across (not from
+    // the close-ups: the break, the fracture face, the x-ray)
+    const storyWide = Math.max(smooth(span(turn, 0.15, 0.6)), smooth(span(back, 0, 0.6)), playCam);
+    const closeUp = Math.max(
+      smooth(span(d.s, 2.2, 3.3)) * (1 - smooth(span(d.s, 4.15, 4.6))),
+      smooth(d.inspect) * (1 - smooth(d.rewind * 3)),
+      smooth(d.why),
+    );
+    const wideShot = Math.max(storyWide, 0.6 * (1 - closeUp));
     const fit = 1 + (Math.max(1, Math.pow(1.05 / camera.aspect, 0.85)) - 1) * wideShot;
     offset.multiplyScalar(fit);
     const shake = st.shake * (inStory || d.rewind > 0 ? 0 : 1) * 0.012;
@@ -631,10 +644,15 @@ export class Stage {
     camera.position.x += d.px * 0.12 * sway + Math.sin(t * 61) * shake;
     camera.position.y += d.py * 0.08 * sway + Math.sin(t * 53 + 1) * shake;
     const look = cam.look.clone();
+    const dist = camera.position.distanceTo(look);
     if (d.wide) {
       // on a wide screen the words sit on the left: the subject moves right
       const right = new THREE.Vector3().subVectors(look, camera.position).cross(Y).normalize();
-      look.addScaledVector(right, -0.13 * camera.position.distanceTo(look));
+      look.addScaledVector(right, -0.13 * dist);
+    } else {
+      // on a phone the story's panel and your turn's take the lower half: the subject moves up
+      const panel = Math.max(smooth(span(d.inspect, 0, 0.3)) * (1 - playCam), playCam);
+      look.y -= 0.12 * dist * panel;
     }
     camera.lookAt(look);
   }
@@ -648,7 +666,7 @@ export class Stage {
     if (choice !== this.trialChoice) {
       const q = printQuaternion(FILM.poses[choice].down);
       this.trialTo.q.copy(q);
-      this.trialTo.p.copy(this.bedPosition(q));
+      this.trialTo.p.copy(this.bedPosition(q, PLAY_BED_AT));
       if (this.trialChoice < 0 || !d.live) {
         this.trialFrom.p.copy(this.trialTo.p);
         this.trialFrom.q.copy(q);
@@ -672,7 +690,7 @@ export class Stage {
   }
 
   /** The dots: `count` of them, `size` 0..1, the one you picked (or -1) and the hovered one. */
-  private paintDots(count: number, size: number, picked: number) {
+  private paintDots(count: number, size: number, picked: number, small = false) {
     this.dots.count = count;
     // the one you picked in the page's ink, the rest by how good they are
     if (picked !== this.shownPick && this.dotColour.length > 0) {
@@ -683,8 +701,8 @@ export class Stage {
     }
     for (let i = 0; i < count; i++) {
       const p = FILM.poses[i];
-      let s = 0.012 + 0.02 * Math.pow(p.rating, 4);
-      if (i === picked) s = 0.05;
+      let s = small ? 0.008 + 0.016 * Math.pow(p.rating, 4) : 0.012 + 0.02 * Math.pow(p.rating, 4);
+      if (i === picked) s = 0.045;
       else if (i === this.hover) s *= 1.8;
       this.tmp.position.copy(this.dotAt[i]);
       this.tmp.quaternion.identity();
@@ -702,7 +720,7 @@ export class Stage {
   pick(x: number, y: number, camera: THREE.Camera, w: number, h: number): number {
     if (!this.sphere.visible || director.play < 0.5) return -1;
     this.sphere.updateMatrixWorld();
-    const centre = SPHERE_AT.clone().project(camera).z;
+    const centre = this.sphere.position.clone().project(camera).z;
     const v = new THREE.Vector3();
     let best = -1;
     let bestD = 26 * 26;
@@ -726,15 +744,15 @@ export class Stage {
     return 0.012 * (1 - Math.exp(-6 * k) * Math.cos(18 * k));
   }
 
-  /** Where the hook's frame goes so that, turned by q, it rests on the bed, centred. */
-  private bedPosition(q: THREE.Quaternion): THREE.Vector3 {
+  /** Where the hook's frame goes so that, turned by q, it rests on the bed at `at`, centred. */
+  private bedPosition(q: THREE.Quaternion, at = BED_AT): THREE.Vector3 {
     const box = this.wholeSize
       .clone()
       .applyMatrix4(
         new THREE.Matrix4().compose(new THREE.Vector3(), q, new THREE.Vector3(0.01, 0.01, 0.01)),
       );
     const c = box.getCenter(new THREE.Vector3());
-    return new THREE.Vector3(BED_AT.x - c.x, BED_AT.y + 0.0125 - box.min.y, BED_AT.z - c.z);
+    return new THREE.Vector3(at.x - c.x, at.y + 0.0125 - box.min.y, at.z - c.z);
   }
 
   /** The heights the hook spans along a print direction, in its own frame (mm). */

@@ -71,6 +71,7 @@ export function SnapLanding() {
   const slow = useRef<HTMLSpanElement>(null);
   const opening = useRef<HTMLParagraphElement>(null);
   const legend = useRef<HTMLUListElement>(null);
+  const intro = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const scrollTo = useRef<(y: number) => void>((y) =>
     window.scrollTo({ top: y, behavior: 'smooth' }),
@@ -153,6 +154,11 @@ export function SnapLanding() {
         legend.current.style.opacity = onScreen
           ? String(k(2.4, 2.9) * (1 - k(T.snap - 0.05, T.snap + 0.05)))
           : '0';
+      // while the camera is in close on the break, the headline steps back
+      if (intro.current)
+        intro.current.style.opacity = onScreen
+          ? String(1 - 0.82 * k(2.5, 3.2) * (1 - k(4.15, 4.7)))
+          : '1';
     },
     [run, words, f, finish],
   );
@@ -322,25 +328,33 @@ export function SnapLanding() {
       <main id="main" tabIndex={-1} className="relative z-[2]">
         {/* 1 · What I do, and the film that shows it. */}
         <section data-sn="hero" className="relative h-dvh">
+          <div aria-hidden="true" className="sn-scrim sn-scrim--top" />
+          <div
+            aria-hidden="true"
+            className="sn-scrim sn-scrim--bottom"
+            style={{ opacity: words ? 1 : 0 }}
+          />
           <div className="absolute inset-x-4 top-[4.5rem] sm:top-24 sm:left-8 lg:right-auto lg:max-w-[40rem]">
-            <h1 className="sn-display text-[clamp(2.4rem,5.3vw,5.6rem)] text-balance">
-              {t('snap.title')}
-            </h1>
-            <ul className="sn-mono mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase">
-              {(['free', 'install', 'slicers'] as const).map((k, i) => (
-                <li key={k} className={i === 0 ? 'sn-accent-ink' : 'sn-muted'}>
-                  {t(`landing.facts.${k}`)}
-                </li>
-              ))}
-            </ul>
+            <div ref={intro}>
+              <h1 className="sn-display text-[clamp(2.4rem,5.3vw,5.6rem)] text-balance">
+                {t('snap.title')}
+              </h1>
+              <ul className="sn-mono mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase">
+                {(['free', 'install', 'slicers'] as const).map((k, i) => (
+                  <li key={k} className={i === 0 ? 'sn-accent-ink' : 'sn-muted'}>
+                    {t(`landing.facts.${k}`)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className="sn-mono sn-muted pointer-events-none mt-6 text-xs uppercase">
+              {t('snap.hud.test')} · {t('snap.hud.spool', { material: 'PLA' })} · t{' '}
+              <span ref={clock}>0.00 s</span>{' '}
+              <span ref={slow} className="sn-accent-ink opacity-0 transition-opacity">
+                · {t('snap.hud.slow')}
+              </span>
+            </p>
           </div>
-          <p className="sn-mono sn-muted pointer-events-none absolute top-[4.6rem] right-4 hidden text-right text-xs uppercase sm:right-8 lg:block">
-            {t('snap.hud.test')} · {t('snap.hud.spool', { material: 'PLA' })}
-            <br />t <span ref={clock}>0.00 s</span>{' '}
-            <span ref={slow} className="sn-accent-ink opacity-0 transition-opacity">
-              · {t('snap.hud.slow')}
-            </span>
-          </p>
           <p
             ref={opening}
             aria-hidden="true"
@@ -484,7 +498,7 @@ export function SnapLanding() {
 
         {/* 3 · Your turn: lay the hook any way I tried. */}
         <section data-sn="play" className="relative h-[220vh] touch-pan-y select-none">
-          <div className="sticky top-0 flex h-dvh flex-col justify-end px-4 pt-20 pb-6 sm:px-8 lg:justify-center">
+          <div className="sticky top-0 flex h-dvh flex-col justify-end px-3 pt-20 pb-3 sm:px-8 sm:pb-6 lg:justify-start lg:pt-24">
             <div className="max-w-md">
               <YourTurn choice={choice} onChoose={choose} />
             </div>
