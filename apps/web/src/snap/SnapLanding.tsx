@@ -89,8 +89,15 @@ export function SnapLanding() {
   const [beat, setBeat] = useState(-1);
   const [holds, setHolds] = useState(false);
   const [choice, setChoice] = useState(FILM.asDrawn);
-  // what the frame loop and the scroll share, outside React
-  const run = useRef({ hero: 0, story: 0, playing: film, prev: 0 });
+  // what the frame loop and the scroll share, outside React; `pace` times the first frames of a
+  // film that started by itself
+  const run = useRef({ hero: 0, story: 0, playing: film, prev: 0, pace: film ? [] : null } as {
+    hero: number;
+    story: number;
+    playing: boolean;
+    prev: number;
+    pace: number[] | null;
+  });
 
   // The 3D after first paint: the words are on screen before three.js loads.
   useEffect(() => whenIdle(() => setScene(true), 100), []);
@@ -115,10 +122,25 @@ export function SnapLanding() {
     markSeen();
   }, []);
 
-  // The film's clock, run by the scene every frame while the first screen plays it.
+  // The film's clock, run by the scene every frame while the first screen plays it. True while
+  // the film runs: the scene keeps drawing; otherwise it draws only when something changes.
   const onFrame = useCallback(
-    (dt: number) => {
+    (dt: number, real: number) => {
       const d = director;
+      // A device that can't keep the film moving gets its last frame, not a slideshow (the
+      // first frames compile shaders, so they don't count). Watch it again still plays it.
+      const pace = run.current.pace;
+      if (run.current.playing && pace && pace.length < 24) {
+        pace.push(real);
+        if (pace.length === 24) {
+          const later = pace.slice(6).sort((a, b) => a - b);
+          if (later[Math.floor(later.length / 2)] > 0.07) {
+            d.s = T.end;
+            run.current.prev = T.end;
+            finish();
+          }
+        }
+      }
       if (run.current.playing && run.current.story === 0) {
         // scrolling on through the first screen hurries the film to its end
         const hurry = 1 + run.current.hero * 8;
@@ -159,6 +181,7 @@ export function SnapLanding() {
         intro.current.style.opacity = onScreen
           ? String(1 - 0.82 * k(2.5, 3.2) * (1 - k(4.15, 4.7)))
           : '1';
+      return run.current.playing;
     },
     [run, words, f, finish],
   );
@@ -274,11 +297,19 @@ export function SnapLanding() {
     setChoice(i);
   }, []);
   const ready = useCallback(() => setShown(true), []);
+  // without a GPU the film that started by itself goes to its last frame (Watch it again plays it)
+  const software = useCallback(() => {
+    if (!run.current.playing || !run.current.pace) return;
+    director.s = T.end;
+    run.current.prev = T.end;
+    finish();
+  }, [finish]);
 
   const replay = () => {
     scrollTo.current(0);
     director.s = 0;
     run.current.prev = 0;
+    run.current.pace = null;
     run.current.playing = live;
     setPlaying(live);
     setWords(!live);
@@ -312,7 +343,13 @@ export function SnapLanding() {
       >
         {scene && (
           <Suspense fallback={null}>
-            <SnapScene look={lookFor(theme)} onFrame={onFrame} onChoose={choose} onReady={ready} />
+            <SnapScene
+              look={lookFor(theme)}
+              onFrame={onFrame}
+              onChoose={choose}
+              onReady={ready}
+              onSoftware={software}
+            />
           </Suspense>
         )}
       </div>
@@ -608,6 +645,7 @@ export function SnapLanding() {
             accept={MESH_FILE_ACCEPT}
             className="sr-only"
             tabIndex={-1}
+            aria-label={t('home.openFile')}
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) handOver(file);

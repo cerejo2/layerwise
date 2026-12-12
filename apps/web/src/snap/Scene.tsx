@@ -4,7 +4,7 @@
  * and dragging into picking a pose and walking round the bed.
  */
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { director } from './director';
 import type { Look } from './looks';
@@ -12,28 +12,81 @@ import { Stage } from './stage';
 
 interface Props {
   look: Look;
-  onFrame: (dt: number) => void;
+  /** Runs the film's clock by `dt` (capped; `real` is the time since the last frame); true while
+   *  the film plays. */
+  onFrame: (dt: number, real: number) => boolean;
   /** You picked the pose whose dot you clicked, in your turn. */
   onChoose: (index: number) => void;
   /** The first frame is on screen. */
   onReady: () => void;
+  /** No GPU here (WebGL drawn in software): the film would be a slideshow. */
+  onSoftware: () => void;
 }
 
 /** Anything the page puts over the canvas that takes the pointer itself. */
 const onControl = (e: EventTarget | null) =>
   e instanceof Element && !!e.closest('a, button, input, label, select, textarea, [data-ui]');
 
-function Film({ look, onFrame, onChoose, onReady }: Props) {
-  const { gl, scene, camera, size } = useThree();
+/** What the scene draws from: when none of it changes and nothing moves by itself, no frame. */
+const signature = () => {
+  const d = director;
+  return [
+    d.s,
+    d.inspect,
+    d.rewind,
+    d.why,
+    d.turn,
+    d.print,
+    d.back,
+    d.pull,
+    d.play,
+    d.choice,
+    d.orbit,
+    d.fade,
+    d.px,
+    d.py,
+    d.wide,
+  ].join();
+};
+
+function Film({ look, onFrame, onChoose, onReady, onSoftware }: Props) {
+  const { gl, scene, camera, size, invalidate } = useThree();
   const [stage] = useState(() => new Stage(gl, scene));
   const [ready, setReady] = useState(false);
+  const running = useRef(true);
   useEffect(() => {
     scene.add(stage.root);
     return () => {
       scene.remove(stage.root);
     };
   }, [scene, stage]);
-  useEffect(() => stage.paint(look, gl, scene), [stage, look, gl, scene]);
+  useEffect(() => {
+    stage.paint(look, gl, scene);
+    invalidate();
+  }, [stage, look, gl, scene, invalidate]);
+  useEffect(() => {
+    const ctx = gl.getContext();
+    const info = ctx.getExtension('WEBGL_debug_renderer_info');
+    const name = info ? String(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/swiftshader|llvmpipe|softpipe|software/i.test(name)) onSoftware();
+  }, [gl, onSoftware]);
+
+  // Draw on demand: while the film plays, while something settles, or when the page has moved
+  // the director (the scroll, the pointer, a pick). A still page costs nothing.
+  useEffect(() => {
+    let last = '';
+    let raf = 0;
+    const tick = () => {
+      const now = signature();
+      if (running.current || stage.busy || now !== last) {
+        last = now;
+        invalidate();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [stage, invalidate]);
   useEffect(() => {
     if (ready) onReady();
   }, [ready, onReady]);
@@ -82,7 +135,7 @@ function Film({ look, onFrame, onChoose, onReady }: Props) {
 
   useFrame((state, dt) => {
     const step = Math.min(dt, 1 / 20);
-    onFrame(step);
+    running.current = onFrame(step, dt);
     stage.frame(camera as THREE.PerspectiveCamera, state.clock.elapsedTime, step);
     if (!ready) setReady(true);
   });
@@ -90,10 +143,12 @@ function Film({ look, onFrame, onChoose, onReady }: Props) {
 }
 
 export default function SnapScene(props: Props) {
+  const [phone] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   return (
     <Canvas
+      frameloop="demand"
       shadows="soft"
-      dpr={[1, 1.75]}
+      dpr={[1, phone ? 1.5 : 1.75]}
       camera={{ fov: 30, near: 0.05, far: 80, position: [4.6, 0.5, 9.6] }}
       gl={{ antialias: true, powerPreference: 'high-performance' }}
       aria-hidden="true"

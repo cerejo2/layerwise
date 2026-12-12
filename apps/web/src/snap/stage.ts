@@ -217,6 +217,8 @@ export class Stage {
   private orbit = 0;
   /** The dot under the pointer in your turn, or -1. */
   hover = -1;
+  /** Something is still moving by itself (a spring, a move, the nozzle): keep drawing. */
+  busy = false;
   private readonly tmp = new THREE.Object3D();
 
   constructor(renderer: THREE.WebGLRenderer, scene: THREE.Scene) {
@@ -226,7 +228,9 @@ export class Stage {
 
     this.key.position.set(-3.5, 6, 4.5);
     this.key.castShadow = true;
-    this.key.shadow.mapSize.set(2048, 2048);
+    // a phone gets a lighter shadow map: the same soft shadows, half the work
+    const phone = window.matchMedia('(pointer: coarse)').matches;
+    this.key.shadow.mapSize.setScalar(phone ? 1024 : 2048);
     const sc = this.key.shadow.camera;
     sc.left = -4;
     sc.right = 4;
@@ -655,6 +659,15 @@ export class Stage {
       look.y -= 0.12 * dist * panel;
     }
     camera.lookAt(look);
+
+    this.busy =
+      this.arrows.visible ||
+      this.nozzle.visible ||
+      f.uFresh.value > 0 ||
+      this.trialK < 1 ||
+      Math.abs(this.orbit - d.orbit) > 1e-4 ||
+      Math.abs(sp.v) > 1e-4 ||
+      Math.abs(sp.y - target) > 1e-5;
   }
 
   /** Your turn: the fresh hook drops onto the bed, then turns to each pose you pick. */
