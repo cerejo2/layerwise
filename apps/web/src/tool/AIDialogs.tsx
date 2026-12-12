@@ -167,7 +167,7 @@ export function AISettingsDialog({ ref }: { ref: Ref<DialogHandle> }) {
               key={p}
               className={`flex cursor-pointer gap-3 rounded-md border p-3 transition-colors duration-150 ${
                 settings.provider === p
-                  ? 'border-accent bg-surface-2'
+                  ? 'border-accent-ink bg-surface-2'
                   : 'border-border hover:bg-surface-2'
               }`}
             >

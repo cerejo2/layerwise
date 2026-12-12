@@ -149,7 +149,7 @@ export function JobPage({ id }: { id: string }) {
                       now
                         ? 'border-accent bg-accent'
                         : done
-                          ? 'border-accent bg-surface'
+                          ? 'border-accent-ink bg-surface'
                           : 'border-border-strong bg-surface'
                     }`}
                   />

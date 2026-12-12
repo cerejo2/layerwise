@@ -83,7 +83,7 @@ export function ShopPage() {
 
   return (
     <AccountShell>
-      <h1 className="text-3xl font-medium tracking-[-0.02em] text-balance">
+      <h1 className="lw-title text-4xl text-balance sm:text-5xl">
         {shop ? shop.name : t('shop.title')}
       </h1>
       <p className="mt-3 max-w-2xl text-fg-muted text-pretty">

@@ -23,9 +23,7 @@ export function PrivacyPage() {
   return (
     <AccountShell>
       <article className="max-w-2xl">
-        <h1 className="text-3xl font-medium tracking-[-0.02em] text-balance">
-          {t('privacy.title')}
-        </h1>
+        <h1 className="lw-title text-4xl text-balance sm:text-5xl">{t('privacy.title')}</h1>
         <p className="mt-2 font-mono text-xs text-fg-subtle">{t('privacy.updated')}</p>
         <p className="mt-6 text-fg-muted text-pretty">{t('privacy.intro')}</p>
         {/* Turnstile is only in builds that have its site key (captcha.ts). */}

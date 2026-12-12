@@ -54,14 +54,14 @@ export function ConsentPage() {
       <div className="max-w-lg">
         {error ? (
           <>
-            <h1 className="text-2xl font-medium text-balance">{t('consent.failedTitle')}</h1>
+            <h1 className="lw-title text-4xl text-balance">{t('consent.failedTitle')}</h1>
             <p role="alert" className="mt-3 text-fg-muted text-pretty">
               {t(`account.error.${error}`)} {t('consent.tryAgain')}
             </p>
           </>
         ) : !session ? (
           <>
-            <h1 className="text-2xl font-medium text-balance">{t('consent.signInTitle')}</h1>
+            <h1 className="lw-title text-4xl text-balance">{t('consent.signInTitle')}</h1>
             <p className="mt-3 mb-8 text-fg-muted text-pretty">{t('consent.signInIntro')}</p>
             <SignInPanel returnTo={window.location.pathname + window.location.search} />
           </>
@@ -79,7 +79,7 @@ export function ConsentPage() {
           </div>
         ) : (
           <>
-            <h1 className="text-2xl font-medium text-balance">
+            <h1 className="lw-title text-4xl text-balance">
               {t('consent.title', { client: ask.client })}
             </h1>
             <p className="mt-3 text-fg-muted text-pretty">
