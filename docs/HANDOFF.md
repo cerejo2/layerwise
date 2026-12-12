@@ -50,6 +50,7 @@ Para uma conversa nova do Claude Code que continua o Layerwise. Lê isto, depois
 
 ## A landing page (2026-12-11)
 
+- **Substituído em 2026-12-12:** a raiz do site é agora o Snap (`apps/web/src/snap/`, ver `docs/redesign/snap.md`), e o resto do site tem o tema dele, calmo (design-system.md → v3). O que se segue descreve a landing anterior, que saiu:
 - **Código em `apps/web/src/landing/`**, e é a raiz do site (`App.tsx` cai nela; a antiga Home saiu):
   - `Story.tsx`: o palco fixo (440svh) com o título, os três passos, as leituras (escritas direto no DOM a partir do progresso) e "Saltar para as definições"; com movimento reduzido, uma lista parada;
   - `StoryScene.tsx`: o canvas R3F (frames a pedido) com o suporte de prateleira, a seta da carga, os suportes medidos e as riscas das camadas; carrega à primeira intenção (scroll, toque, rato, tecla) ou 3 s depois (`onFirstIntent` em `lib/whenIdle.ts`);

@@ -6,17 +6,19 @@ Goal-driven 3D-print assistant that runs entirely in the browser. The plan is [d
 
 ```
 apps/web/        Vite + React app
-  src/landing/   the landing page, the site's root: the scroll story of one part (story.json from
-                 pnpm showroom, timeline.ts), your turn (play.ts), the G-code easter eggs
-                 (firmware.ts), the printed name; GSAP and Lenis only here
-  src/components/button.ts, src/lib/buttons3d.ts, src/lib/field.ts, src/components/Backdrop.tsx
-                 the printed-slab buttons and cards, and the filament field behind every page
-                 but the tool (design-system.md → v2)
+  src/snap/      the landing page, the site's root: the film of a spool hanger, printed as drawn,
+                 letting go along a layer (stage.ts, intro.ts), the scroll story that explains it
+                 (story.ts), your turn (yours.ts, YourTurn.tsx); the hook and the engine's study
+                 come from pnpm showroom (film.json, meshes.json); GSAP and Lenis only here
+  src/components/button.ts, src/components/Backdrop.tsx, src/styles/tokens.css
+                 the site's calm buttons, the landing's set (still) behind every page but the
+                 tool, and the two themes: Workshop (dark) and Studio (light) (design-system.md → v3)
   src/tool/      the questions screen (#ask): store, 3D picking, AI card and dialogs
   src/account/   the one-click account (Supabase Auth, plain fetch), the connector's consent
                  step (/oauth/consent), My parts (#parts), the privacy page (#privacy)
   src/debug/     the engine's debug view (#debug)
-  src/showroom/  the first screen's shelf of sample parts (#try=<part> opens one in the tool)
+  src/showroom/  the sample parts (#try=<part> opens one in the tool) and the three turning on the
+                 sign-in page
   src/farm/      farm mode: #shop (the shop's settings and queue), #s=<shop> (the tool for its
                  clients, with the quote and Send), #job=<id> (the client's status page); plain fetch
 packages/core/   the engine: pure TypeScript, no DOM
@@ -55,8 +57,8 @@ pnpm bench          # simulated benchmark + 1b check + split check + export chec
                     # (--stl <dir> also writes the 20 test parts and the split pieces as STL;
                     #  --3mf <dir> writes every exported 3MF and a manifest, for slicer-check)
 pnpm showroom       # the Showroom's poses from the real engine → apps/web/src/showroom/shelf.json,
-                    # and the landing's story → apps/web/src/landing/story.json
-                    # (run it when shelf.test.ts or story.test.ts says they're stale)
+                    # and the landing's film → apps/web/src/snap/film.json and meshes.json
+                    # (run it when shelf.test.ts or film.test.ts says they're stale)
 pnpm slicer-check   # opens those 3MF files in real PrusaSlicer, OrcaSlicer and Bambu Studio
                     # (--in <dir> --work <dir> --prusa <exe> --orca <exe> --bambu <exe>)
                     # → docs/slicer-check.md. The slicers are not in the repo: download them

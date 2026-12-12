@@ -76,7 +76,7 @@
 
   --lw-fg: #151413;
   --lw-fg-muted: #57524b; /* 6.1:1 on bg */
-  --lw-fg-subtle: #67615a; /* 4.6:1 on surface-2 */
+  --lw-fg-subtle: #67615a; /* 4.8:1 on bg, 5.0:1 on surface-2 */
 
   --lw-accent: #e04a10; /* the orange, a shade deeper on paper: 3.2:1 on bg, dark text 4.5:1 */
   --lw-accent-ink: #a8380a; /* 5.1:1 on bg */
