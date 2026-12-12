@@ -4,23 +4,27 @@
  * (light: orange PLA on a paper cyclorama) and Workshop (dark: the same hook under a lamp, a
  * pegboard, a wooden bench). The scene reads its colours from here.
  *
- * Contrast (WCAG): fg, muted, accent-ink, good and bad are at least 4.5:1 on bg and on panel.
- * The accent itself (the plastic's orange) is a fill, with on-accent text on it (5.9:1).
+ * The words take the site's colours (tokens.css: contrast noted there); the set's own are here.
  */
-@import '@fontsource-variable/big-shoulders-display';
+
+:root {
+  /* the words' colours are the site's (tokens.css) */
+  --sn-bg: var(--lw-bg);
+  --sn-fg: var(--lw-fg);
+  --sn-muted: var(--lw-fg-muted);
+  --sn-accent: var(--lw-accent);
+  --sn-accent-ink: var(--lw-accent-ink);
+  --sn-on-accent: var(--lw-on-accent);
+  --sn-good: var(--lw-success);
+  --sn-bad: var(--lw-danger);
+}
 
 :root,
 :root[data-theme='dark'] {
-  --sn-bg: #13110f;
   --sn-cove: #1c1815;
-  --sn-fg: #f2ece4;
-  --sn-muted: #a39a8e; /* 6.8:1 on bg */
   --sn-line: rgb(242 236 228 / 0.14);
   --sn-panel: rgb(26 22 19 / 0.82);
   --sn-header: rgb(19 17 15 / 0.78);
-  --sn-accent: #ff5a1f;
-  --sn-accent-ink: #ff6a33; /* 6.6:1 on bg */
-  --sn-on-accent: #151413;
   --sn-hook: #ff5a1f;
   --sn-filament: #ff5a1f;
   --sn-flange: #141414;
@@ -31,21 +35,13 @@
   --sn-rim-b: #86b4ff;
   --sn-band: #fff1e6;
   --sn-dot: #5b544c;
-  --sn-good: #5fd38d;
-  --sn-bad: #ff7b6b;
 }
 
 :root[data-theme='light'] {
-  --sn-bg: #e8e4dd;
   --sn-cove: #e4e0d8;
-  --sn-fg: #151413;
-  --sn-muted: #5c5750; /* 5.6:1 on bg */
   --sn-line: rgb(21 20 19 / 0.14);
   --sn-panel: rgb(244 241 236 / 0.86);
   --sn-header: rgb(232 228 221 / 0.8);
-  --sn-accent: #ff5a1f;
-  --sn-accent-ink: #a8380a; /* 5.1:1 on bg */
-  --sn-on-accent: #151413;
   --sn-hook: #ff5a1f;
   --sn-filament: #ff5a1f;
   --sn-flange: #c4a175;
@@ -56,8 +52,6 @@
   --sn-rim-b: #ffd8c0;
   --sn-band: #fff1e6;
   --sn-dot: #8f887e;
-  --sn-good: #17703d;
-  --sn-bad: #b42318;
 }
 
 html:has(.sn-root) {
@@ -66,7 +60,7 @@ html:has(.sn-root) {
 
 @layer components {
   .sn-root {
-    --sn-display: 'Big Shoulders Display Variable', 'IBM Plex Sans', system-ui, sans-serif;
+    --sn-display: var(--font-display);
     background: var(--sn-bg);
     color: var(--sn-fg);
     transition:
@@ -114,6 +108,11 @@ html:has(.sn-root) {
       background-color 300ms var(--lw-ease-out),
       border-color 300ms var(--lw-ease-out),
       backdrop-filter 300ms var(--lw-ease-out);
+  }
+  /* the header's controls keep a backing of their own over the film */
+  .sn-header .sn-chip {
+    background: color-mix(in oklab, var(--sn-bg) 55%, transparent);
+    backdrop-filter: blur(6px);
   }
   .sn-header[data-scrolled='true'] {
     background: var(--sn-header);

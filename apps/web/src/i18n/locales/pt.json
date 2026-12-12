@@ -4,90 +4,15 @@
     "skipToContent": "Saltar para o conteúdo"
   },
   "home": {
-    "eyebrow": "Ainda em obras · fase 6, o movimento",
-    "title": "Diz-me para que serve a peça",
-    "subtitle": "Eu encontro a orientação, as definições e os cortes para lá chegar, e explico-te porquê",
-    "dropTitle": "Mostra-me a peça: STL, 3MF ou OBJ",
-    "dropHint": "Abre-a no ecrã das perguntas. Leio-a aqui, no teu browser, e nunca a envio para lado nenhum.",
-    "start": "Começar com uma peça",
-    "tryEngine": "Vê como eu escolho",
     "openFile": "Escolher ficheiro",
     "dropNow": "Larga-a para a abrir"
   },
   "landing": {
-    "title1": "Diz-me para que serve.",
-    "title2": "Eu digo-te de que lado imprimir.",
-    "subtitle": "Experimento cerca de duzentas maneiras de pôr a peça na mesa, escolho a que serve o trabalho dela e dou-te as definições e as minhas razões. Tudo aqui, no teu browser.",
     "open": "Abrir uma peça",
-    "watch": "Vê-me escolher",
     "facts": {
       "free": "Grátis",
       "install": "Nada para instalar",
       "slicers": "Abre no PrusaSlicer, no OrcaSlicer e no Bambu Studio"
-    },
-    "play": {
-      "title": "A tua vez",
-      "hint": "Arrasta a peça para a rodar, ou clica numa face para a deitar na mesa. Meço cada posição à medida que mexes",
-      "asDrawn": "Como foi desenhada",
-      "yours": "A tua posição",
-      "minePose": "A minha escolha",
-      "choose": "Agora mostra-me a tua",
-      "searching": "A testar todas as posições",
-      "tried": "Testei {{count}} posições em {{ms}} ms, aqui no teu computador",
-      "same": "Encontraste a minha escolha",
-      "beats": "A tua é melhor do que {{count}} das minhas {{total}}",
-      "again": "Recomeçar",
-      "label": {
-        "face": "Deitar nesta face",
-        "support": "Suporte de que precisaria: {{cm3}} cm³",
-        "arrow": "O peso da prateleira",
-        "drag": "Larga para a pousar"
-      }
-    },
-    "rail": {
-      "label": "Nesta página",
-      "story": "A tua vez e a história",
-      "output": "O que levas para a impressora",
-      "shelf": "Seis peças",
-      "privacy": "O teu ficheiro fica aqui",
-      "ways": "Três maneiras de entrar",
-      "final": "Abre a tua peça"
-    },
-    "gcode": {
-      "home": "G28: a ir à origem. De volta ao topo",
-      "off": "M84: motores desligados. A página fica parada",
-      "on": "M17: motores ligados",
-      "beep": "M300: é assim que uma impressora diz que acabou",
-      "firmware": "Firmware Layerwise. Percebo G28, M84, M17, M300, M117 e um código que talvez conheças",
-      "reprint": "A reimprimir a página",
-      "hint": "fala G-code, experimenta M115",
-      "console": "Viro as peças para imprimirem melhor. Escreve M115 na página para veres o que mais percebo. O motor é open source: github.com/cerejo2/layerwise"
-    },
-    "wordmark": {
-      "done": "Impressão concluída"
-    },
-    "skip": "Saltar para as definições",
-    "loading": "A imprimir a peça",
-    "partLabel": "Suporte de prateleira",
-    "sceneLabel": "O suporte de prateleira na mesa, a rodar enquanto fazes scroll, da forma como foi desenhado até à posição que escolho",
-    "stepIndex": "{{n}} de {{total}}",
-    "steps": {
-      "holds": {
-        "title": "Segura uma prateleira",
-        "body": "Por isso, a resistência vem primeiro. Como foi desenhado, o braço fica no ar: precisa de suporte, e o peso da prateleira separa as camadas."
-      },
-      "search": {
-        "title": "Experimento {{count}} posições",
-        "body": "Cada uma avaliada para este trabalho: o suporte de que precisa, a altura, a estabilidade, e como a carga apanha as camadas."
-      },
-      "pick": {
-        "title": "De lado",
-        "body": "A minha escolha. O peso da prateleira segue as camadas, nada precisa de suporte e fica {{pct}}% mais baixo."
-      }
-    },
-    "now": {
-      "upsideDown": "Ao contrário: sem suporte, mas o peso continua a separar as camadas",
-      "onBack": "De costas: as camadas seguem a carga, mas continua com {{mm}} mm de altura"
     },
     "readout": {
       "support": "Suporte",
@@ -99,9 +24,6 @@
       "summary": "Suporte {{cm3}} cm³, altura {{mm}} mm, o peso {{load}}",
       "alongShort": "segue as camadas",
       "acrossShort": "vai contra as camadas"
-    },
-    "shelf": {
-      "title": "Seis peças, seis lições"
     },
     "output": {
       "title": "O que levas para a impressora",
@@ -126,8 +48,7 @@
     "privacy": {
       "text": "Trabalho aqui mesmo, no teu computador. O teu ficheiro nunca sai deste browser, a não ser que o envies tu a uma loja de impressão.",
       "small": "Se pedires ajuda a uma IA, ela vê sete imagens da peça e as medidas, nunca o ficheiro.",
-      "link": "Como trato os teus dados",
-      "walls": "{{n}} paredes, como a imprimiria"
+      "link": "Como trato os teus dados"
     },
     "ways": {
       "title": "Três maneiras de começar",
@@ -154,8 +75,6 @@
     }
   },
   "showroom": {
-    "title": "Sem ficheiro à mão? Experimenta uma das minhas",
-    "hint": "Cada uma vira-se para a posição que eu escolheria. Abre uma e eu faço a pesquisa toda nela.",
     "supportGone": "{{pose}} · sem suporte, onde precisava de {{cm3}} cm³",
     "because": "{{pose}} · {{reason}}",
     "alreadyRight": "Já está na melhor posição, por isso deixo-a como está",
@@ -176,7 +95,6 @@
     "themeToLight": "Mudar para o tema claro"
   },
   "footer": {
-    "privacy": "Os teus ficheiros nunca saem deste browser: trabalho aqui mesmo, no teu computador",
     "license": "Open source · Apache 2.0"
   },
   "notFound": {
@@ -1124,32 +1042,6 @@
     "partsTitle": "As tuas peças",
     "partsBody": "Cada peça feita na conversa fica na tua conta como receita, as formas e medidas de que é feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas peças e desligar o Claude nas definições do conector. O conector nunca vê a tua conversa, só o que o Claude passa às minhas ferramentas."
   },
-  "showpieces": {
-    "names": {
-      "nemaMount": "Suporte de motor NEMA 17",
-      "spurGear": "Roda dentada, 36 dentes",
-      "impeller": "Turbina de ventilador",
-      "enclosure": "Caixa para eletrónica",
-      "droneFrame": "Chassis de drone de 5 polegadas",
-      "latticeShade": "Abajur em treliça",
-      "knurledKnob": "Botão serrilhado, M5",
-      "pillowBlock": "Chumaceira para rolamento 608"
-    },
-    "notes": {
-      "nemaMount": "Quadrado de furos de 31 mm, guia de 22 mm, rasgos para esticar a correia",
-      "spurGear": "Módulo 1,5, dentes em evolvente, furo em D e parafuso de aperto",
-      "impeller": "Doze pás curvas para trás num disco de 62 mm",
-      "enclosure": "Ventilação em favo de mel, quatro espaçadores, porta USB-C, encaixe para a tampa",
-      "droneFrame": "Furação de motor de 16 mm, stack de 30,5 mm, rasgos de alívio",
-      "latticeShade": "Janelas em losango que imprimem sem suporte",
-      "knurledKnob": "24 estrias para agarrar e um encaixe para a porca",
-      "pillowBlock": "Dois assentos de 608 com um ressalto entre eles"
-    },
-    "open": "Abrir na ferramenta",
-    "building": "A construí-la aqui com o Manifold",
-    "tried": "Testei {{count}} posições em {{ms}} ms, no teu computador",
-    "triangles": "{{count}} triângulos"
-  },
   "snap": {
     "sceneLabel": "Um suporte de bobine impresso parte-se por uma camada debaixo de uma bobine de filamento. Depois é impresso outra vez, de lado, e aguenta",
     "kicker": "Um suporte de bobine, impresso como foi desenhado",
@@ -1213,7 +1105,6 @@
       }
     },
     "openHook": "Abrir este gancho na ferramenta",
-    "footer": "Layerwise · feito para imprimir",
     "verdict": "Partiu-se por uma camada",
     "play": {
       "kicker": "A tua vez",

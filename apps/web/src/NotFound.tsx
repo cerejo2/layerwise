@@ -49,7 +49,7 @@ export function NotFoundPage() {
       >
         <div>
           <p className="font-mono text-sm text-fg-subtle">404</p>
-          <h1 className="mt-3 max-w-[14ch] text-[clamp(2.4rem,1rem+4vw,5rem)] leading-[1] font-medium tracking-[-0.04em] text-balance">
+          <h1 className="lw-title mt-3 max-w-[14ch] text-[clamp(3rem,1rem+5vw,6.5rem)] text-balance">
             {t('notFound.title')}
           </h1>
           <p className="mt-5 max-w-md text-lg text-fg-muted text-pretty">{t('notFound.body')}</p>

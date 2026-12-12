@@ -115,7 +115,7 @@ export default function ToolPage() {
       {dragging && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-lg border-2 border-dashed border-accent bg-bg/80"
+          className="pointer-events-none fixed inset-3 z-50 grid place-items-center rounded-lg border-2 border-dashed border-accent-ink bg-bg/80"
         >
           <p className="text-lg font-medium">{t('tool.dropHere')}</p>
         </div>
@@ -137,7 +137,7 @@ export default function ToolPage() {
         <section aria-labelledby="tool-title" className={`${panel} flex flex-col gap-6 p-5`}>
           <div>
             {s.shop && <p className="mb-1 text-xs text-fg-subtle">{s.shop.name}</p>}
-            <h1 id="tool-title" className="text-2xl font-medium tracking-[-0.01em] text-balance">
+            <h1 id="tool-title" className="lw-title text-[2rem] text-balance">
               {t('tool.title')}
             </h1>
             <p className="mt-2 text-sm text-fg-muted text-pretty">
@@ -248,7 +248,7 @@ function PartPicker({ disabled, dragging }: { disabled: boolean; dragging: boole
       <label
         className={`mt-2 flex min-h-20 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border border-dashed px-3 py-3 text-center transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring has-disabled:cursor-not-allowed has-disabled:opacity-50 ${
           dragging
-            ? 'border-accent bg-accent/10'
+            ? 'border-accent-ink bg-accent/10'
             : 'border-border-strong bg-surface hover:bg-surface-2'
         }`}
       >
@@ -583,7 +583,7 @@ function Results() {
         onClick={() => void selectOption(search.baselineIndex)}
         className={`mt-3 w-full rounded-md border p-3 text-left transition-colors duration-150 ${
           s.selected === search.baselineIndex
-            ? 'border-accent bg-surface-2'
+            ? 'border-accent-ink bg-surface-2'
             : 'border-border hover:bg-surface-2'
         }`}
       >
@@ -615,7 +615,7 @@ function SupportSaved({ now, before }: { now: number; before: number }) {
   return (
     <p className={`${overlay} pointer-events-none absolute bottom-3 left-3 text-sm`}>
       <span className="sr-only">{pct.format(saved)} </span>
-      <span aria-hidden="true" className="tabular font-medium text-accent">
+      <span aria-hidden="true" className="tabular font-medium text-accent-ink">
         {pct.format(shown)}
       </span>{' '}
       <span className="text-fg-muted">{t('results.supportSaved')}</span>

@@ -4,90 +4,15 @@
     "skipToContent": "Skip to content"
   },
   "home": {
-    "eyebrow": "Work in progress · phase 6, motion",
-    "title": "Tell me what the part is for",
-    "subtitle": "I'll find the orientation, settings and cuts to get there, and tell you why",
-    "dropTitle": "Show me the part: STL, 3MF or OBJ",
-    "dropHint": "Open it on the questions screen. I read it here, in your browser, and never send it anywhere.",
-    "start": "Start with a part",
-    "tryEngine": "See how I choose",
     "openFile": "Choose a file",
     "dropNow": "Drop it to open it"
   },
   "landing": {
-    "title1": "Tell me what it's for.",
-    "title2": "I'll tell you which way up.",
-    "subtitle": "I try about two hundred ways to put your part on the bed, pick the one that suits its job, and give you the settings and my reasons. All here, in your browser.",
     "open": "Open a part",
-    "watch": "Watch me choose",
     "facts": {
       "free": "Free",
       "install": "Nothing to install",
       "slicers": "Opens in PrusaSlicer, OrcaSlicer and Bambu Studio"
-    },
-    "play": {
-      "title": "Your turn",
-      "hint": "Drag the part to turn it, or click a face to lay it on the bed. I measure each pose as you go",
-      "asDrawn": "As drawn",
-      "yours": "Your pose",
-      "minePose": "My pick",
-      "choose": "Now show me yours",
-      "searching": "Trying every way up",
-      "tried": "I tried {{count}} ways in {{ms}} ms, here on your computer",
-      "same": "You found my pick",
-      "beats": "Yours beats {{count}} of my {{total}}",
-      "again": "Start again",
-      "label": {
-        "face": "Lay it on this face",
-        "support": "Support I'd need: {{cm3}} cm³",
-        "arrow": "The shelf's weight",
-        "drag": "Let go to set it down"
-      }
-    },
-    "rail": {
-      "label": "On this page",
-      "story": "Your turn and the story",
-      "output": "What you take to the printer",
-      "shelf": "Six parts",
-      "privacy": "Your file stays here",
-      "ways": "Three ways in",
-      "final": "Open your part"
-    },
-    "gcode": {
-      "home": "G28: homing. Back to the top",
-      "off": "M84: motors off. The page stands still",
-      "on": "M17: motors on",
-      "beep": "M300: that's how a printer says it's done",
-      "firmware": "Layerwise firmware. I understand G28, M84, M17, M300, M117 and a code you may know",
-      "reprint": "Reprinting the page",
-      "hint": "speaks G-code, try M115",
-      "console": "I turn parts the way they print best. Type M115 on the page for what else I understand. The engine is open source: github.com/cerejo2/layerwise"
-    },
-    "wordmark": {
-      "done": "Print complete"
-    },
-    "skip": "Skip to the settings",
-    "loading": "Printing the part",
-    "partLabel": "Shelf bracket",
-    "sceneLabel": "The shelf bracket on the bed, turning as you scroll from the way it was drawn to the pose I pick",
-    "stepIndex": "{{n}} of {{total}}",
-    "steps": {
-      "holds": {
-        "title": "It holds a shelf",
-        "body": "So strength comes first. As drawn, the arm hangs in the air: it needs support, and the shelf's weight pries the layers apart."
-      },
-      "search": {
-        "title": "I try {{count}} ways up",
-        "body": "Each one scored for this job: the support it needs, its height, how steady it stands, and how the load meets the layers."
-      },
-      "pick": {
-        "title": "On its side",
-        "body": "My pick. The shelf's weight runs along the layers, nothing needs support, and it stands {{pct}}% lower."
-      }
-    },
-    "now": {
-      "upsideDown": "Upside down: no support, but the weight still pries the layers apart",
-      "onBack": "On its back: the layers run along the load, but it's still {{mm}} mm tall"
     },
     "readout": {
       "support": "Support",
@@ -99,9 +24,6 @@
       "summary": "Support {{cm3}} cm³, height {{mm}} mm, the weight {{load}}",
       "alongShort": "along the layers",
       "acrossShort": "across the layers"
-    },
-    "shelf": {
-      "title": "Six parts, six lessons"
     },
     "output": {
       "title": "What you take to the printer",
@@ -126,8 +48,7 @@
     "privacy": {
       "text": "I work right here, on your computer. Your file never leaves this browser, unless you send it to a print shop yourself.",
       "small": "If you ask an AI for help, it sees seven pictures of the part and its measurements, never the file.",
-      "link": "How I handle your data",
-      "walls": "{{n}} walls, as I'd print it"
+      "link": "How I handle your data"
     },
     "ways": {
       "title": "Three ways in",
@@ -154,8 +75,6 @@
     }
   },
   "showroom": {
-    "title": "No file at hand? Try one of mine",
-    "hint": "Each one turns to the pose I'd pick for it. Open one and I'll run the whole search on it.",
     "supportGone": "{{pose}} · no support, where it needed {{cm3}} cm³",
     "because": "{{pose}} · {{reason}}",
     "alreadyRight": "Already the best way up, so I leave it as it is",
@@ -176,7 +95,6 @@
     "themeToLight": "Switch to light theme"
   },
   "footer": {
-    "privacy": "Your files never leave this browser: I work right here, on your computer",
     "license": "Open source · Apache 2.0"
   },
   "notFound": {
@@ -1124,32 +1042,6 @@
     "partsTitle": "Your parts",
     "partsBody": "Each part made in the chat is kept in your account as its recipe, the shapes and measures it’s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink Claude in its connector settings. The connector never sees your chat, only what Claude passes to my tools."
   },
-  "showpieces": {
-    "names": {
-      "nemaMount": "NEMA 17 motor mount",
-      "spurGear": "Spur gear, 36 teeth",
-      "impeller": "Blower impeller",
-      "enclosure": "Electronics enclosure",
-      "droneFrame": "5-inch quad frame",
-      "latticeShade": "Diagrid lamp shade",
-      "knurledKnob": "Knurled knob, M5",
-      "pillowBlock": "Pillow block, 608 bearing"
-    },
-    "notes": {
-      "nemaMount": "31 mm hole square, a 22 mm pilot, slots to tension the belt",
-      "spurGear": "Module 1.5, involute teeth, a D bore and a set screw",
-      "impeller": "Twelve backward-curved blades on a 62 mm disc",
-      "enclosure": "Honeycomb vents, four standoffs, a USB-C port, a lip for the lid",
-      "droneFrame": "16 mm motor patterns, a 30.5 mm stack, lightening slots",
-      "latticeShade": "Diamond windows that print without support",
-      "knurledKnob": "24 grip grooves and a trap for the nut",
-      "pillowBlock": "Two 608 seats with a shoulder between them"
-    },
-    "open": "Open it in the tool",
-    "building": "Building it here with Manifold",
-    "tried": "I tried {{count}} ways up in {{ms}} ms, on your computer",
-    "triangles": "{{count}} triangles"
-  },
   "snap": {
     "sceneLabel": "A printed spool hanger breaks along a layer under a spool of filament. Then it is printed again on its side, and it holds",
     "kicker": "A spool hanger, printed as drawn",
@@ -1213,7 +1105,6 @@
       }
     },
     "openHook": "Open this hook in the tool",
-    "footer": "Layerwise · made to be printed",
     "verdict": "It let go along a layer",
     "play": {
       "kicker": "Your turn",

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { accountsOn, appHref, auth, useSession } from '../account/index';
-import { LogoMark } from './Logo';
 import { SettingsBar } from './SettingsBar';
 
 export function SkipLink() {
@@ -37,9 +36,8 @@ export function AppHeader({
     <header
       className={`mx-auto flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-4 sm:px-6 lg:flex-nowrap ${wide ? 'max-w-[1440px]' : 'max-w-6xl'}`}
     >
-      <a href={appHref('#')} className="mr-auto flex min-h-11 items-center gap-2.5 rounded-md">
-        <LogoMark className="size-7" />
-        <span className="text-base font-medium">{t('app.name')}</span>
+      <a href={appHref('#')} className="mr-auto flex min-h-11 items-center rounded-sm">
+        <span className="lw-title text-[1.75rem] leading-none">{t('app.name')}</span>
       </a>
       {children}
       {account && <AccountLinks />}

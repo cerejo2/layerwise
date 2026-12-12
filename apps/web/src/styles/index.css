@@ -1,7 +1,10 @@
 @import 'tailwindcss';
 @import './tokens.css';
+/* The display face: titles and the name, as on the landing (snap/). Its file loads only where
+   it's used. */
+@import '@fontsource-variable/big-shoulders-display';
 
-/* A screen wide enough for the landing story's copy and part side by side (landing/). */
+/* A screen wide and short enough for words and a picture side by side. */
 @custom-variant wide (@media (min-width: 1024px) and (min-aspect-ratio: 23/20));
 
 /* Map tokens to Tailwind utilities: bg-surface, text-fg-muted, border-border-strong, ... */
@@ -16,6 +19,7 @@
   --color-fg-muted: var(--lw-fg-muted);
   --color-fg-subtle: var(--lw-fg-subtle);
   --color-accent: var(--lw-accent);
+  --color-accent-ink: var(--lw-accent-ink);
   --color-on-accent: var(--lw-on-accent);
   --color-success: var(--lw-success);
   --color-info: var(--lw-info);
@@ -37,11 +41,13 @@
 @theme {
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', monospace;
+  --font-display: 'Big Shoulders Display Variable', 'IBM Plex Sans', system-ui, sans-serif;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* Square-ish, like a print off the bed: a hair of rounding, never pills */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
 }
 
 @layer base {
@@ -75,24 +81,20 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+
+  /* A page's title, in the landing's display face: tall, narrow, upper case. */
+  .lw-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    line-height: 0.92;
+  }
 }
 
-/* The site's buttons (components/button.ts). A printed slab: its edge shows the layers it was
-   printed in, and on a computer it leans towards the pointer, slides a little after it and
-   catches the light where the pointer is (lib/buttons3d.ts writes --lw-rx/--lw-ry/--lw-mx/--lw-my
-   and --lw-px/--lw-py). Hovered, it lifts a layer and the colour prints in from the bottom in
-   six steps; pressed, it sinks into the bed. On touch the fill prints on press. Reduced motion:
-   no lean, no slide, the durations are 0. */
-@property --lw-depth {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 4px;
-}
-@property --lw-lift {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
+/* The site's buttons (components/button.ts), calm, as on the landing: square, flat, a hairline
+   or a fill. Hovered, the colour prints in from the bottom in six steps, like layers; pressed,
+   it sinks a pixel. On touch the fill prints on press. Reduced motion: the durations are 0. */
 @layer components {
   .lw-btn {
     --lw-btn-bg: transparent;
@@ -100,15 +102,6 @@
     --lw-btn-border: transparent;
     --lw-btn-fill: var(--lw-surface-2);
     --lw-btn-line: color-mix(in oklab, var(--lw-fg) 8%, transparent);
-    --lw-btn-edge: color-mix(in oklab, var(--lw-border-strong) 70%, var(--lw-bg));
-    --lw-btn-edge-line: color-mix(in oklab, var(--lw-border-strong) 40%, var(--lw-bg));
-    --lw-btn-sheen: var(--lw-sheen-soft);
-    --lw-rx: 0deg;
-    --lw-ry: 0deg;
-    --lw-mx: 0px;
-    --lw-my: 0px;
-    --lw-px: 50%;
-    --lw-py: 50%;
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -119,7 +112,7 @@
     min-height: 2.75rem;
     padding-inline: 1rem;
     border: 1px solid var(--lw-btn-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background-color: var(--lw-btn-bg);
     color: var(--lw-btn-fg);
     font-size: 0.875rem;
@@ -130,23 +123,10 @@
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    transform: perspective(640px) translate3d(var(--lw-mx), calc(var(--lw-my) - var(--lw-lift)), 0)
-      rotateX(var(--lw-rx)) rotateY(var(--lw-ry));
-    /* The edge: layers of the slab, a stripe every pixel, as deep as --lw-depth. */
-    box-shadow:
-      0 min(1px, var(--lw-depth)) 0 var(--lw-btn-edge),
-      0 min(2px, var(--lw-depth)) 0 var(--lw-btn-edge-line),
-      0 min(3px, var(--lw-depth)) 0 var(--lw-btn-edge),
-      0 min(4px, var(--lw-depth)) 0 var(--lw-btn-edge-line),
-      0 min(5px, var(--lw-depth)) 0 var(--lw-btn-edge),
-      0 min(6px, var(--lw-depth)) 0 var(--lw-btn-edge-line),
-      0 min(7px, var(--lw-depth)) 0 var(--lw-btn-edge);
     transition:
       color var(--lw-dur-fast) var(--lw-ease-out),
       border-color var(--lw-dur-fast) var(--lw-ease-out),
-      transform var(--lw-dur-base) var(--lw-ease-out),
-      --lw-depth var(--lw-dur-fast) var(--lw-ease-out),
-      --lw-lift var(--lw-dur-fast) var(--lw-ease-out);
+      transform var(--lw-dur-instant) var(--lw-ease-out);
   }
   .lw-btn::before {
     content: '';
@@ -162,31 +142,9 @@
     clip-path: inset(100% 0 0 0);
     transition: clip-path var(--lw-dur-base) steps(6, jump-start);
   }
-  /* The light the pointer catches on the plastic. */
-  .lw-btn::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(
-      9rem circle at var(--lw-px) var(--lw-py),
-      var(--lw-btn-sheen),
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity var(--lw-dur-fast) var(--lw-ease-out);
-    pointer-events: none;
-  }
   @media (hover: hover) {
-    .lw-btn:hover {
-      --lw-lift: 2px;
-      --lw-depth: 7px;
-    }
     .lw-btn:hover::before {
       clip-path: inset(0 0 0 0);
-    }
-    .lw-btn:hover::after {
-      opacity: 1;
     }
   }
   .lw-btn:focus-visible::before,
@@ -194,43 +152,32 @@
     clip-path: inset(0 0 0 0);
   }
   .lw-btn:active {
-    --lw-lift: -2px;
-    --lw-depth: 1px;
-    transition-duration: var(--lw-dur-instant);
+    transform: translateY(1px);
   }
   .lw-btn:disabled,
   .lw-btn[aria-disabled='true'] {
     cursor: not-allowed;
     opacity: 0.5;
-    --lw-lift: 0px;
-    --lw-depth: 2px;
+    transform: none;
   }
   .lw-btn:disabled::before,
-  .lw-btn[aria-disabled='true']::before,
-  .lw-btn:disabled::after,
-  .lw-btn[aria-disabled='true']::after {
+  .lw-btn[aria-disabled='true']::before {
     clip-path: inset(100% 0 0 0);
-    opacity: 0;
   }
 
   .lw-btn--primary {
     --lw-btn-bg: var(--lw-accent);
     --lw-btn-fg: var(--lw-on-accent);
     --lw-btn-border: var(--lw-accent);
-    --lw-btn-fill: color-mix(in oklab, var(--lw-accent) 92%, var(--lw-fg));
-    --lw-btn-line: color-mix(in oklab, var(--lw-on-accent) 22%, transparent);
-    --lw-btn-edge: color-mix(in oklab, var(--lw-accent) 62%, var(--lw-bg));
-    --lw-btn-edge-line: color-mix(in oklab, var(--lw-accent) 38%, var(--lw-bg));
-    --lw-btn-sheen: var(--lw-sheen);
+    --lw-btn-fill: color-mix(in oklab, var(--lw-accent) 88%, var(--lw-on-accent));
+    --lw-btn-line: color-mix(in oklab, var(--lw-on-accent) 18%, transparent);
   }
   .lw-btn--secondary {
     --lw-btn-border: var(--lw-border-strong);
   }
   .lw-btn--ghost {
     --lw-btn-fg: var(--lw-fg-muted);
-    --lw-depth: 0px;
     padding-inline: 0.75rem;
-    box-shadow: none;
   }
   @media (hover: hover) {
     .lw-btn--ghost:hover {
@@ -243,248 +190,29 @@
     --lw-btn-border: var(--lw-danger);
     --lw-btn-fill: color-mix(in oklab, var(--lw-danger) 84%, var(--lw-fg));
     --lw-btn-line: color-mix(in oklab, var(--lw-on-danger) 16%, transparent);
-    --lw-btn-edge: color-mix(in oklab, var(--lw-danger) 62%, var(--lw-bg));
-    --lw-btn-edge-line: color-mix(in oklab, var(--lw-danger) 38%, var(--lw-bg));
-    --lw-btn-sheen: var(--lw-sheen);
   }
+  /* A page's main call: the landing's display face, upper case. */
   .lw-btn--lg {
     min-height: 3rem;
     padding-inline: 1.25rem;
-    font-size: 1rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
     line-height: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
   }
   .lw-btn--block {
     width: 100%;
   }
-
-  /* An arrow in a button or link nudges the way it points. */
-  .lw-arrow,
-  .lw-arrow-down {
-    transition: transform var(--lw-dur-fast) var(--lw-ease-out);
-  }
-  @media (hover: hover) {
-    :is(.lw-btn, .group):hover .lw-arrow {
-      transform: translateX(3px);
-    }
-    :is(.lw-btn, .group):hover .lw-arrow-down {
-      transform: translateY(3px);
-    }
-  }
 }
 
-/* Cards you can point at (landing v2): printed slabs like the buttons, leaning a little towards
-   the pointer (lib/buttons3d.ts) and lifting a layer; their drawing prints again. */
-.lw-card {
-  --lw-rx: 0deg;
-  --lw-ry: 0deg;
-  --lw-px: 50%;
-  --lw-py: 50%;
-  --lw-card-edge: color-mix(in oklab, var(--lw-border-strong) 55%, var(--lw-bg));
-  --lw-card-edge-line: color-mix(in oklab, var(--lw-border-strong) 30%, var(--lw-bg));
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  transform: perspective(1000px) translateY(calc(-1 * var(--lw-lift))) rotateX(var(--lw-rx))
-    rotateY(var(--lw-ry));
-  box-shadow:
-    0 min(1px, var(--lw-depth)) 0 var(--lw-card-edge),
-    0 min(2px, var(--lw-depth)) 0 var(--lw-card-edge-line),
-    0 min(3px, var(--lw-depth)) 0 var(--lw-card-edge),
-    0 min(4px, var(--lw-depth)) 0 var(--lw-card-edge-line),
-    0 min(5px, var(--lw-depth)) 0 var(--lw-card-edge),
-    0 min(6px, var(--lw-depth)) 0 var(--lw-card-edge-line),
-    0 min(7px, var(--lw-depth)) 0 var(--lw-card-edge);
-  transition:
-    transform var(--lw-dur-slow) var(--lw-ease-out),
-    border-color var(--lw-dur-fast) var(--lw-ease-out),
-    --lw-depth var(--lw-dur-base) var(--lw-ease-out),
-    --lw-lift var(--lw-dur-base) var(--lw-ease-out);
-}
-.lw-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(
-    22rem circle at var(--lw-px) var(--lw-py),
-    var(--lw-sheen-soft),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity var(--lw-dur-base) var(--lw-ease-out);
-  pointer-events: none;
-}
-@media (hover: hover) {
-  .lw-card:hover {
-    --lw-lift: 3px;
-    --lw-depth: 7px;
-    border-color: var(--lw-border-strong);
-  }
-  .lw-card:hover::after {
-    opacity: 1;
-  }
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .group:hover .lw-reprint,
-  .group:focus-visible .lw-reprint {
-    animation: lw-reprint 900ms steps(10, end) both;
-  }
-  .group:hover .lw-reprint-x,
-  .group:focus-visible .lw-reprint-x {
-    animation: lw-reprint-x 900ms steps(12, end) both;
-  }
-}
-@keyframes lw-reprint {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes lw-reprint-x {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-/* The name at the foot of the landing (landing/Wordmark.tsx): letters made of layers. Pointing
-   at one shifts its top layers sideways, as a slipping belt would, then they step back. The
-   last letter finishes printing as it comes into view, the nozzle's line climbing it. */
-.lw-wordmark {
-  --lw-pitch: 0.052em;
-  --lw-bead: 0.036em;
-}
-.lw-glyph {
-  position: relative;
-  display: inline-block;
-}
-.lw-glyph-base,
-.lw-glyph-top {
-  display: block;
-  /* Room for the tail of a y and the dot of an i: the stripes are painted on the box only. */
-  padding-block: 0.12em 0.3em;
-  margin-block: -0.12em -0.3em;
-  color: transparent;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--lw-fg-muted) 0 var(--lw-bead),
-    transparent var(--lw-bead) var(--lw-pitch)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-.lw-glyph-base {
-  clip-path: inset(var(--lw-left, 0%) -0.1em -0.4em -0.1em);
-  transition: clip-path 0s 280ms;
-}
-.lw-glyph-last .lw-glyph-base {
-  transition: clip-path 1.6s steps(14, end);
-}
-.lw-glyph-top {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(-0.1em -0.1em 54% -0.1em);
-  opacity: 0;
-  transition:
-    transform 260ms steps(4, end),
-    opacity 0s 280ms;
-}
-.lw-glyph-nozzle {
-  position: absolute;
-  inset-inline: 6%;
-  top: var(--lw-left, 0%);
-  height: max(2px, 0.02em);
-  background: var(--lw-accent);
-  transition:
-    top 1.6s steps(14, end),
-    opacity 0.4s 1.7s;
-}
-.lw-glyph-nozzle::before {
-  content: '';
-  position: absolute;
-  bottom: 100%;
-  left: 40%;
-  width: 0.07em;
-  height: 0.1em;
-  background: var(--lw-accent);
-  animation: lw-sweep 255ms ease-in-out infinite alternate both;
-}
-.lw-glyph-last[data-done='true'] .lw-glyph-nozzle {
-  opacity: 0;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .lw-glyph:not([data-done='false']):hover .lw-glyph-base {
-    clip-path: inset(46% -0.1em -0.4em -0.1em);
-    transition: none;
-  }
-  .lw-glyph:not([data-done='false']):hover .lw-glyph-top {
-    opacity: 1;
-    transform: translateX(calc(var(--lw-shift) * 0.08em));
-    transition:
-      transform 140ms steps(3, end),
-      opacity 0s;
-  }
-}
-
-/* The Konami code (landing/PrinterDisplay.tsx): the page prints again from the bed up. */
-.lw-reprint-page {
-  background: var(--lw-bg);
-  animation: lw-page-print 1.9s steps(28, end) both;
-}
-.lw-reprint-nozzle {
-  height: 2px;
-  background: var(--lw-accent);
-  animation: lw-page-nozzle 1.9s steps(28, end) both;
-}
-@keyframes lw-page-print {
-  from {
-    clip-path: inset(0 0 0 0);
-  }
-  to {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-@keyframes lw-page-nozzle {
-  from {
-    bottom: 0;
-  }
-  to {
-    bottom: 100%;
-  }
-}
-.lw-caret {
-  animation: lw-caret 1s steps(2, jump-none) infinite;
-}
-@keyframes lw-caret {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-/* M84 (landing/firmware.ts): the motors are off, so nothing leans or slides. */
-[data-motors='off'] :is(.lw-btn, .lw-card) {
-  --lw-rx: 0deg !important;
-  --lw-ry: 0deg !important;
-  --lw-mx: 0px !important;
-  --lw-my: 0px !important;
-}
-
-/* The skirt round the landing's drop zone while a file is dragged over: it runs. */
-.lw-skirt-live {
-  stroke-dasharray: 0.018 0.01;
-  animation: lw-march 1.4s linear infinite;
-}
-@keyframes lw-march {
-  to {
-    stroke-dashoffset: -0.028;
-  }
+/* The page behind every screen but the tool (components/Backdrop.tsx): the landing's set, still.
+   A soft light from above on the cove, falling off towards the floor and the sides. */
+.lw-cove {
+  background:
+    radial-gradient(120% 70% at 30% -10%, var(--lw-cove-light), transparent 70%),
+    radial-gradient(140% 90% at 50% 120%, var(--lw-cove-shade), transparent 70%), var(--lw-bg);
 }
 
 /* The 404's tangle (NotFound.tsx): the filament draws itself once. */
@@ -501,37 +229,6 @@
   to {
     stroke-dashoffset: 0;
   }
-}
-
-/* A drawing that prints in when it appears (the settings sheet's preview, landing v2). */
-@media (prefers-reduced-motion: no-preference) {
-  .lw-print-once {
-    animation: lw-reprint 700ms steps(10, end) both;
-  }
-}
-
-/* A landing title's line printing in (landing/motion.ts): what is printed so far shows, the
-   newest layer hot on top. --lw-print runs from 130% (nothing) to 0% (all). */
-.lw-line {
-  position: relative;
-  width: fit-content;
-  clip-path: inset(var(--lw-print, 0%) -0.25em -0.35em -0.25em);
-}
-.lw-line::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: var(--lw-print, 0%);
-  height: max(2px, 0.035em);
-  background: var(--lw-accent);
-  opacity: var(--lw-hot, 0);
-  pointer-events: none;
-}
-
-/* With the filament field behind the landing (landing/field.ts), the story's stage lets it
-   show through around the bed. */
-[data-field='on'] .lw-stage {
-  background-color: transparent;
 }
 
 /* While a part loads (components/PrintingLayers.tsx): the layers build up one step at a time
@@ -603,18 +300,6 @@
   }
   to {
     opacity: 1;
-  }
-}
-
-/* The landing page's first screen comes in as it loads (landing/Landing.tsx): each line rises a
-   little into place, one after another. Reduced motion: it is there at once. */
-.lw-enter {
-  animation: lw-enter 820ms var(--lw-ease-out) both;
-}
-@keyframes lw-enter {
-  from {
-    opacity: 0;
-    transform: translateY(0.4em);
   }
 }
 

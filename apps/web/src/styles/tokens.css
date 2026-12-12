@@ -2,105 +2,111 @@
  * Layerwise design tokens. Source of truth: docs/design-system.md.
  * Dark is the default theme; [data-theme='light'] overrides it.
  * Components never use raw hex values: they use the Tailwind names mapped in index.css.
- *
- * Direction (unslop pass, 2026-12-07): a workshop at night. Graphite surfaces with a hint of
- * warmth, one "hot nozzle" orange for the action and the best result, and the colour saved for
- * the part on the bed.
  */
 
+/*
+ * Direction (2026-12-12, the Snap theme): the landing's two sets, carried calmly through the
+ * site. Dark is the Workshop: warm near-black, a lamp's warmth in the greys. Light is the
+ * Studio: a paper cyclorama, warm and matt. One orange, the plastic the landing's hook is
+ * printed in: a fill (buttons, chips, bars) with dark text on it, and a deeper ink of it for
+ * text and outlines where the fill wouldn't read.
+ */
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Surfaces: one graphite ramp, a touch warm */
-  --lw-bg: #141312;
-  --lw-viewport: #0e0d0c; /* 3D canvas background, a step deeper than the page */
-  --lw-surface: #1b1a18;
-  --lw-surface-2: #252321; /* raised: inputs, active rows, selected cards */
-  --lw-border: rgb(237 235 231 / 0.08); /* hairlines */
-  --lw-border-strong: #6f6b65; /* form fields and controls: 3.5:1 on bg */
+  /* Surfaces: one warm ramp */
+  --lw-bg: #13110f;
+  --lw-viewport: #0d0c0a; /* 3D canvas background, a step deeper than the page */
+  --lw-surface: #1a1714;
+  --lw-surface-2: #24201c; /* raised: inputs, active rows, selected cards */
+  --lw-border: rgb(242 236 228 / 0.09); /* hairlines */
+  --lw-border-strong: #756d63; /* form fields and controls: 3.7:1 on bg */
 
   /* Text: three roles */
-  --lw-fg: #edebe7; /* primary, 16:1 on bg */
-  --lw-fg-muted: #a8a49d; /* secondary, 7.5:1 on bg, 6.3:1 on surface-2 */
-  --lw-fg-subtle: #8f8b84; /* meta and captions only, 4.6:1 on surface-2 */
+  --lw-fg: #f2ece4; /* primary, 16:1 on bg */
+  --lw-fg-muted: #a39a8e; /* secondary, 6.8:1 on bg, 5.8:1 on surface-2 */
+  --lw-fg-subtle: #8f877c; /* meta and captions only, 4.6:1 on surface-2 */
 
-  /* Brand: "hot nozzle" orange, for the main action and the best result */
-  --lw-accent: #f97316; /* 6.6:1 on bg */
-  --lw-on-accent: #141312;
+  /* Brand: the hook's orange PLA. A fill with dark text (5.9:1); its ink for text (6.6:1) */
+  --lw-accent: #ff5a1f; /* 6.0:1 on bg */
+  --lw-accent-ink: #ff6a33;
+  --lw-on-accent: #151413;
 
   /* Meaning, toned to sit inside the ramp */
   --lw-success: #4cc38a; /* what a pose gains */
   --lw-info: #56b6c9; /* load direction */
   --lw-warning: #e5a33b; /* what a pose costs */
   --lw-danger: #f2666a;
-  --lw-on-danger: #141312;
-  --lw-ring: #edebe7; /* focus ring: visible over the 3D canvas */
+  --lw-on-danger: #13110f;
+  --lw-ring: #f2ece4; /* focus ring: visible over the 3D canvas */
 
-  /* Score map: worse -> better, from the dark ramp up to the nozzle orange */
+  /* Score map: worse -> better, from the dark ramp up to the orange */
   --lw-heat-0: #45403b;
   --lw-heat-1: #5a4a3d;
   --lw-heat-2: #8a5a37;
-  --lw-heat-3: #c2652a;
-  --lw-heat-4: #f97316;
+  --lw-heat-3: #c45a2a;
+  --lw-heat-4: #ff5a1f;
 
   /* 3D view: three.js reads these at runtime */
   --lw-part: #d4d1cb; /* the part's plastic */
   --lw-overhang: #e5484d; /* faces that need support: red, as in most slicers */
   --lw-support: #0e7490; /* support the engine measured, under the overhangs */
   --lw-cut: #a0704a; /* faces a split leaves, and the dowels that join them */
-  --lw-bed-cell: #262422; /* print-bed grid, 10 mm */
-  --lw-bed-section: #4a4743; /* print-bed grid, 50 mm */
+  --lw-bed-cell: #24211e; /* print-bed grid, 10 mm */
+  --lw-bed-section: #48433e; /* print-bed grid, 50 mm */
 
   /* Depth on dark comes from surface steps and hairlines, not shadows */
   --lw-shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.03) inset;
 
-  /* Light caught on plastic where the pointer is (buttons on a computer, v2) */
-  --lw-sheen: rgb(255 255 255 / 0.3);
-  --lw-sheen-soft: rgb(255 255 255 / 0.07);
+  /* The page behind (components/Backdrop.tsx): a lamp over the bench, still */
+  --lw-cove-light: rgb(255 190 140 / 0.07);
+  --lw-cove-shade: rgb(0 0 0 / 0.35);
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  --lw-bg: #f7f6f3;
-  --lw-viewport: #e9e7e2;
-  --lw-surface: #ffffff;
-  --lw-surface-2: #f0eeea;
-  --lw-border: rgb(27 26 23 / 0.1);
-  --lw-border-strong: #78736b; /* 4.4:1 on bg */
+  --lw-bg: #e8e4dd;
+  --lw-viewport: #ddd8cf;
+  --lw-surface: #f4f1ec;
+  --lw-surface-2: #ece8e1;
+  --lw-border: rgb(21 20 19 / 0.12);
+  --lw-border-strong: #7c766d; /* 3.6:1 on bg */
 
-  --lw-fg: #1b1a17;
-  --lw-fg-muted: #57534c; /* 7.1:1 on bg */
-  --lw-fg-subtle: #6c675f; /* 4.8:1 on surface-2 */
+  --lw-fg: #151413;
+  --lw-fg-muted: #57524b; /* 6.1:1 on bg */
+  --lw-fg-subtle: #67615a; /* 4.6:1 on surface-2 */
 
-  --lw-accent: #b93d0b; /* 5.2:1 on bg */
-  --lw-on-accent: #ffffff; /* 5.6:1 on accent */
+  --lw-accent: #e04a10; /* the orange, a shade deeper on paper: 3.2:1 on bg, dark text 4.5:1 */
+  --lw-accent-ink: #a8380a; /* 5.1:1 on bg */
+  --lw-on-accent: #151413;
 
-  --lw-success: #137638;
+  --lw-success: #17703d;
   --lw-info: #0d6e88;
   --lw-warning: #a14a07;
-  --lw-danger: #c53030;
+  --lw-danger: #b42318;
   --lw-on-danger: #ffffff;
-  --lw-ring: #1b1a17;
+  --lw-ring: #151413;
 
-  --lw-heat-0: #cfcac2;
-  --lw-heat-1: #c9b09b;
-  --lw-heat-2: #d08a55;
-  --lw-heat-3: #d4621f;
-  --lw-heat-4: #b93d0b;
+  --lw-heat-0: #d3cdc4;
+  --lw-heat-1: #cfb29b;
+  --lw-heat-2: #d98a55;
+  --lw-heat-3: #e2622a;
+  --lw-heat-4: #e04a10;
 
   --lw-part: #a8a49d;
   --lw-overhang: #dc2626;
   --lw-support: #0891b2;
   --lw-cut: #b9773f;
-  --lw-bed-cell: #d6d3cd;
-  --lw-bed-section: #a8a49d;
+  --lw-bed-cell: #d3cec5;
+  --lw-bed-section: #a39d94;
 
   --lw-shadow-panel: 0 1px 2px 0 rgb(0 0 0 / 0.05);
 
-  --lw-sheen: rgb(255 255 255 / 0.35);
-  --lw-sheen-soft: rgb(255 255 255 / 0.6);
+  /* The page behind: a paper cyclorama, lit from above */
+  --lw-cove-light: rgb(255 255 255 / 0.55);
+  --lw-cove-shade: rgb(80 60 40 / 0.1);
 }
 
 /* Motion. GSAP reads these too (Phase 6). UI transitions use ease-out; the 3D part moves use

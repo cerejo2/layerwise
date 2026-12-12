@@ -176,9 +176,7 @@ export function SignInPage({ returnTo, failure }: { returnTo: string; failure?: 
           <Showcase />
         </div>
         <div className="lg:order-1">
-          <h1 className="text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">
-            {t('account.title')}
-          </h1>
+          <h1 className="lw-title text-4xl text-balance sm:text-5xl">{t('account.title')}</h1>
           <p className="mt-3 mb-8 max-w-md text-fg-muted text-pretty">{t('account.intro')}</p>
           <SignInPanel returnTo={returnTo} failure={failure} />
           <section

@@ -92,7 +92,7 @@ export function Questions() {
                 <li
                   key={i}
                   className={`rounded-md border p-3 transition-colors duration-150 ${
-                    selected ? 'border-accent bg-surface-2' : 'border-border'
+                    selected ? 'border-accent-ink bg-surface-2' : 'border-border'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -288,7 +288,7 @@ function ChoiceNote() {
                 <button
                   type="button"
                   onClick={() => setMaterial(a.id)}
-                  className="min-h-11 rounded-sm text-sm text-accent underline-offset-4 hover:underline"
+                  className="min-h-11 rounded-sm text-sm text-accent-ink underline-offset-4 hover:underline"
                 >
                   {t('choice.use', { material: text.name(a.id) })}
                 </button>

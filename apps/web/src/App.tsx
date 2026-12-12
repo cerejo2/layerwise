@@ -75,8 +75,7 @@ export function App() {
   const hash = useHash();
   const session = useSession();
   const { finishing, failure } = useFinishSignIn();
-  // Every page but the tool, the debug view and the pages for reading has the filament field
-  // behind it (Backdrop).
+  // Every page but the tool and the debug view has the landing's set behind it, still (Backdrop).
   const page = (node: ReactNode, backdrop = true) => (
     <>
       {backdrop && <Backdrop />}
@@ -88,9 +87,8 @@ export function App() {
 
   if (finishing) return <PageLoading />;
   if (onConsentPath()) return page(<ConsentPage />);
-  // Pages for reading keep a still background: the field would move behind the words.
-  if (hash === '#privacy') return page(<PrivacyPage />, false);
-  if (hash === '#claude') return page(<ClaudePage />, false);
+  if (hash === '#privacy') return page(<PrivacyPage />);
+  if (hash === '#claude') return page(<ClaudePage />);
   if (hash === '#signin')
     return page(<SignInPage returnTo="#ask" failure={failure ?? undefined} />);
   if (hash === '#parts') {

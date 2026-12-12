@@ -399,7 +399,7 @@ export default function DebugPage() {
                 onClick={() => void select(search.baselineIndex)}
                 className={`mt-3 w-full rounded-md border p-3 text-left transition-colors duration-150 ${
                   selected === search.baselineIndex
-                    ? 'border-accent bg-surface-2'
+                    ? 'border-accent-ink bg-surface-2'
                     : 'border-border hover:bg-surface-2'
                 }`}
               >

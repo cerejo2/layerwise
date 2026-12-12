@@ -45,14 +45,14 @@ export function OptionCard({
     <div
       onClick={onSelect}
       className={`cursor-pointer rounded-md border p-3 transition-colors duration-150 ${
-        selected ? 'border-accent bg-surface-2' : 'border-border hover:bg-surface-2'
+        selected ? 'border-accent-ink bg-surface-2' : 'border-border hover:bg-surface-2'
       }`}
     >
       <button type="button" aria-pressed={selected} className="w-full rounded-sm text-left">
         <span className="flex items-baseline justify-between gap-2">
           <span className="text-sm font-medium">
             {title}
-            {best && <span className="ml-2 text-xs text-accent">{t('results.best')}</span>}
+            {best && <span className="ml-2 text-xs text-accent-ink">{t('results.best')}</span>}
           </span>
           <span className="text-xs text-fg-muted">{f.pose(option.pose)}</span>
         </span>
