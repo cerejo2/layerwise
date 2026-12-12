@@ -18982,8 +18982,8 @@ var en_default = {
       },
       chat: {
         title: "In your chat",
-        body: "Ask Claude for a part in words: I build it, find the best way to print it, and the app makes the file.",
-        link: "Make one in Claude"
+        body: "Ask Claude, ChatGPT, Gemini or Grok for a part in words: I build it, find the best way to print it, and the app makes the file.",
+        link: "Connect your chat"
       },
       shop: {
         title: "For print shops",
@@ -19059,7 +19059,7 @@ var en_default = {
   part: {
     info: "{{triangles}} triangles \xB7 {{x}} \xD7 {{y}} \xD7 {{z}} mm",
     inverted: "The file was inside out. I fixed it.",
-    fromChat: "Made in Claude",
+    fromChat: "Made in a chat",
     repairTitle: "I tidied the mesh first",
     repairClean: "The mesh was closed and clean, nothing to fix",
     repairDuplicates: "Duplicate triangles removed: {{n}}",
@@ -19104,7 +19104,7 @@ var en_default = {
     loading: "Loading\u2026",
     facesLoading: "Finding the faces you can click\u2026",
     loadError: "I couldn't read that file. Is it a valid STL, OBJ or 3MF?",
-    linkError: "I couldn't read the part in this link. Ask Claude to make it again.",
+    linkError: "I couldn't read the part in this link. Ask the chat to make it again.",
     search: "Find the best orientation",
     searching: "Trying orientations: {{done}} of {{total}}",
     searchError: "I couldn't finish the search",
@@ -19278,16 +19278,6 @@ var en_default = {
       },
       ask: "Ask the AI \xB7 {{limit}} free a day"
     },
-    inClaude: {
-      title: "Layerwise in Claude",
-      body: "If you use Claude, add the Layerwise connector: you ask for a part in the chat, with its measures, Claude makes it and works out how to print it, and it opens here. It runs on your own Claude plan, with no key.",
-      address: "Connector address",
-      copy: "Copy",
-      copied: "Copied",
-      steps: "In Claude, add a custom connector with this address and sign in with this account. The parts you make there show up in",
-      parts: "My parts",
-      guide: "How it works"
-    },
     think: {
       drawing: "Drawing the part from seven sides",
       drew: "Drew the part from seven sides",
@@ -19295,6 +19285,16 @@ var en_default = {
       lookingFree: "The free AI is looking at the views",
       fill: "Then I fill in the answers it is sure of",
       slow: "When they are busy, the free services can take up to a minute"
+    },
+    inChat: {
+      title: "Layerwise in your chat",
+      body: "If you use Claude, ChatGPT, Gemini or Grok, add the Layerwise connector: you ask for a part in the chat, with its measures, the chat makes it and works out how to print it, and it opens here. It runs on your own plan, with no key.",
+      address: "Connector address",
+      copy: "Copy",
+      copied: "Copied",
+      steps: "In your chat app, add a custom connector with this address and sign in with this account. The parts you make there show up in",
+      parts: "My parts",
+      guide: "How it works"
     }
   },
   fixtures: {
@@ -19674,7 +19674,7 @@ var en_default = {
     sentBody: "I sent a sign-in link to {{email}}. Open it in this browser and you come back signed in.",
     sentAgain: "Use another email",
     keepsTitle: "What your account keeps",
-    keepsParts: "The parts Claude makes for you",
+    keepsParts: "The parts your chat makes for you",
     keepsPartsNote: "Each one as its recipe, a few lines of text, so it opens here on any device",
     keepsNot: "Never a file from your computer",
     keepsNotNote: "A part you open from your disk stays in this browser, signed in or not",
@@ -19696,8 +19696,8 @@ var en_default = {
     }
   },
   consent: {
-    signInTitle: "Sign in to link Claude",
-    signInIntro: "Claude asked to use your Layerwise account. Sign in first and I'll show you what it can do.",
+    signInTitle: "Sign in to link your chat",
+    signInIntro: "A chat app asked to use your Layerwise account. Sign in first and I'll show you which one and what it can do.",
     loading: "Reading the request\u2026",
     title: "{{client}} wants to use your Layerwise account",
     as: "You're signed in as {{who}}.",
@@ -19710,17 +19710,17 @@ var en_default = {
     cannotOther: "See anything else in your account, or anyone else's",
     allow: "Allow",
     deny: "Don't allow",
-    undo: "You can unlink Claude at any time in Claude's connector settings",
-    failedTitle: "I couldn't link Claude",
-    tryAgain: "Go back to Claude and connect Layerwise again.",
+    undo: "You can unlink it at any time in the chat app's connector settings",
+    failedTitle: "I couldn't link your chat",
+    tryAgain: "Go back to the chat app and connect Layerwise again.",
     returnsTo: "After you answer, you go back to"
   },
   parts: {
     title: "My parts",
-    intro: "The parts Claude made for you through the Layerwise connector. Open one to orient it, choose the settings and export it.",
+    intro: "The parts your chat made for you through the Layerwise connector. Open one to orient it, choose the settings and export it.",
     loading: "Loading your parts\u2026",
     emptyTitle: "No parts yet",
-    emptyBody: "Turn on the Layerwise connector in Claude and ask for a part, with its measures. It shows up here.",
+    emptyBody: "Turn on the Layerwise connector in your chat (Claude, ChatGPT, Gemini or Grok) and ask for a part, with its measures. It shows up here.",
     open: "Open",
     delete: "Delete",
     confirmDelete: "Delete {{name}}? This can't be undone."
@@ -19923,8 +19923,8 @@ var en_default = {
     shopOwnersBody: "Your shop keeps what you type in its settings: its name and link, the note for clients, the printer, the filaments and the prices. Anyone with the link sees the name, the note, the printer and the prices, because the quote is worked out from them. Your email is never shown to clients.\n\nClients' jobs are yours to handle: you can open, move and delete them on #shop. The 30-day clean-up above applies to them too.",
     accountTitle: "Your account",
     accountBody: "To sign you in I keep your email, your name and picture if Google or GitHub share them, and when you signed in. Supabase Auth handles the sign-in. There is no password, so none is stored.\n\nThe account also keeps the parts Claude makes for you: each one's name and recipe (the shapes and measures it is built from) and the date.",
-    connectorTitle: "The Layerwise connector in Claude",
-    connectorBody: "When you link Claude, it sends me the recipes of the parts you ask for, and I send back their size, seven views, the orientation and the settings, and the part in 3D for the card that shows it in the chat. This runs on a Supabase Edge Function, as you, and keeps nothing besides the recipes above.\n\nWhat you write in the chat stays between you and Anthropic, under Anthropic's privacy policy. I only see what Claude passes to my tools.",
+    connectorTitle: "The Layerwise connector in your chat",
+    connectorBody: "When you link a chat app (Claude, ChatGPT, Gemini or Grok), it sends me the recipes of the parts you ask for, and I send back their size, seven views, the orientation and the settings, and the part in 3D for the card that shows it in the chat. This runs on a Supabase Edge Function, as you, and keeps nothing besides the recipes above.\n\nWhat you write in the chat stays between you and the company behind that chat app (Anthropic, OpenAI, Google or xAI), under its privacy policy. I only see what the chat passes to my tools.",
     whereTitle: "Where it is kept",
     whereBody: "The account, the parts, the shops, the jobs and their files are in a Supabase project in the European Union (Paris). The app is a static site on GitHub Pages; GitHub may keep standard server logs, such as IP addresses, for its own security.",
     neverTitle: "What I never do",
@@ -19939,31 +19939,6 @@ var en_default = {
     changesBody: "If this page changes, the date above changes with it, and the history is public in the project's repository.",
     contactTitle: "Contact",
     contactBody: "Questions or requests about your data:"
-  },
-  claude: {
-    title: "Layerwise in Claude",
-    intro: "Ask Claude for a part in words. I build it, find the best way to print it and show it in the chat, and the app makes the file for your slicer. It uses your Claude plan: there's no key to set up.",
-    connectTitle: "Connect it",
-    connect1: "In Claude, open Settings, then Connectors.",
-    connect2: "Find Layerwise in the directory, or add a custom connector with the address below.",
-    connect3: "Sign in with Google or GitHub when Claude asks. It's free, and this account keeps the parts you make.",
-    askTitle: "Ask for a part",
-    askBody: "Say what the part is for and give the measures you know. Claude writes the part as simple solids, checks seven views of it and fixes what doesn't match. Then tell it what the part has to withstand, and I search about 200 orientations for your goal.",
-    example: {
-      hook: "Make me a hook to hang a backpack on a door, with two screw holes",
-      bracket: "A shelf bracket with a brace, 80 mm on each side. Print it strong",
-      box: "A box 80 \xD7 50 \xD7 30 mm with a lid that slides in",
-      settings: "What settings should I use in PETG?"
-    },
-    cardTitle: "What you see in the chat",
-    cardBody: "A card with the part in 3D on the bed: drag it to turn it. After the search it shows the best three ways up. Pick one and the part turns onto it, with my reasons, the support it needs, its height and an estimate of filament, time and cost.",
-    cardAlt: "The card in the chat: a backpack hook on the bed, three ways to print it, the reasons for the best one and an estimate",
-    appTitle: "Open it in the app",
-    appBody: "\u201COpen in Layerwise\u201D opens the part here, signed in. You can change the goal and the filament, compare the poses, cut it if it\u2019s too big for your bed, and export a 3MF with the settings for PrusaSlicer, Bambu Studio or OrcaSlicer, or an STL with a settings sheet.",
-    limitsTitle: "What it does well",
-    limitsBody: "Functional parts: hooks, brackets, boxes, lids, spacers, adapters, knobs. Organic shapes such as figures are out of reach of a recipe; for those, open your own file in the app.\n\nThe engine decides how to print and Claude explains its reasons. Time and filament are ranges, not a slicer: check the slicer\u2019s numbers before you print.",
-    partsTitle: "Your parts",
-    partsBody: "Each part made in the chat is kept in your account as its recipe, the shapes and measures it\u2019s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink Claude in its connector settings. The connector never sees your chat, only what Claude passes to my tools."
   },
   snap: {
     sceneLabel: "A printed spool hanger breaks along a layer under a spool of filament. Then it is printed again on its side, and it holds",
@@ -20016,7 +19991,7 @@ var en_default = {
       title: "How I'd do it with yours",
       one: {
         title: "Show me the part",
-        body: "STL, 3MF or OBJ, or ask Claude for one in words. I read it here, in your browser."
+        body: "STL, 3MF or OBJ, or ask your chat for one in words. I read it here, in your browser."
       },
       two: {
         title: "Tell me what it's for",
@@ -20054,6 +20029,62 @@ var en_default = {
       },
       estimate: "My estimate with typical PLA, not a test"
     }
+  },
+  chat: {
+    title: "Layerwise in your chat",
+    intro: "Ask your chat for a part in words. I build it, find the best way to print it and show it there, and the app makes the file for your slicer. It works in Claude, ChatGPT, Gemini and Grok, with the same address and on your own plan: there's no key to set up.",
+    connectTitle: "Connect it",
+    pick: "Your chat",
+    menus: "Menus change: if a step doesn't match, look for \u201Ccustom connector\u201D or \u201Ccustom app\u201D in the chat's settings.",
+    apps: {
+      claude: {
+        name: "Claude",
+        s1: "In Claude, open Settings, then Connectors.",
+        s2: "Find Layerwise in the directory, or add a custom connector with the address below.",
+        s3: "Sign in with Google or GitHub when Claude asks. It's free, and this account keeps the parts you make."
+      },
+      chatgpt: {
+        name: "ChatGPT",
+        s1: "In ChatGPT, open Settings, then Apps. If there's no way to add your own, turn on developer mode in the advanced settings.",
+        s2: "Create an app with the address below, with OAuth to sign in.",
+        s3: "Sign in with Google or GitHub when ChatGPT asks, then turn Layerwise on in the chat's tools.",
+        note: "Adding your own app takes a paid ChatGPT plan, and some plans allow it only in developer mode. OpenAI's help says which."
+      },
+      gemini: {
+        name: "Gemini",
+        s1: "On gemini.google.com, open Settings, then Connected apps.",
+        s2: "Under Custom apps, add one with the address below.",
+        s3: "Sign in with Google or GitHub when Gemini asks.",
+        note: "Custom apps are reaching Gemini accounts over time. Until yours has them, Gemini CLI connects with the same address."
+      },
+      grok: {
+        name: "Grok",
+        s1: "On grok.com, open Connectors and add a new one: Custom.",
+        s2: "Give it the address below.",
+        s3: "Sign in with Google or GitHub when Grok asks.",
+        note: "On Grok Business and Enterprise, an admin may have to add it in the xAI console first."
+      }
+    },
+    localTitle: "On your own computer",
+    localBody: "The same tools also run on your computer, for Claude Desktop, Claude Code, Codex, Gemini CLI, Cursor and VS Code. They read and write the files on your disk and need no account.",
+    localLink: "How to set it up",
+    askTitle: "Ask for a part",
+    askBody: "Say what the part is for and give the measures you know. The chat writes the part as simple solids, checks seven views of it and fixes what doesn't match. Then tell it what the part has to withstand, and I search about 200 orientations for your goal.",
+    example: {
+      hook: "Make me a hook to hang a backpack on a door, with two screw holes",
+      bracket: "A shelf bracket with a brace, 80 mm on each side. Print it strong",
+      box: "A box 80 \xD7 50 \xD7 30 mm with a lid that slides in",
+      settings: "What settings should I use in PETG?"
+    },
+    cardTitle: "What you see in the chat",
+    cardBody: "In chats that show MCP apps, such as Claude, a card with the part in 3D on the bed: drag it to turn it. After the search it shows the best three ways up. Pick one and the part turns onto it, with my reasons, the support it needs, its height and an estimate of filament, time and cost. Elsewhere the same answer comes as text and pictures.",
+    cardAlt: "The card in the chat: a backpack hook on the bed, three ways to print it, the reasons for the best one and an estimate",
+    appTitle: "Open it in the app",
+    appBody: "\u201COpen in Layerwise\u201D opens the part here, signed in. You can change the goal and the filament, compare the poses, cut it if it\u2019s too big for your bed, and export a 3MF with the settings for PrusaSlicer, Bambu Studio or OrcaSlicer, or an STL with a settings sheet.",
+    limitsTitle: "What it does well",
+    limitsBody: "Functional parts: hooks, brackets, boxes, lids, spacers, adapters, knobs. Organic shapes such as figures are out of reach of a recipe; for those, open your own file in the app.\n\nThe engine decides how to print and the chat explains its reasons. Time and filament are ranges, not a slicer: check the slicer\u2019s numbers before you print.",
+    partsTitle: "Your parts",
+    partsBody: "Each part made in the chat is kept in your account as its recipe, the shapes and measures it\u2019s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink a chat in its connector settings. The connector never sees your conversation, only what the chat passes to my tools."
   }
 };
 
@@ -20119,8 +20150,8 @@ var pt_default = {
       },
       chat: {
         title: "No teu chat",
-        body: "Pede uma pe\xE7a ao Claude por palavras: eu construo-a, encontro a melhor forma de a imprimir e a app faz o ficheiro.",
-        link: "Fazer uma no Claude"
+        body: "Pede uma pe\xE7a ao Claude, ao ChatGPT, ao Gemini ou ao Grok por palavras: eu construo-a, encontro a melhor forma de a imprimir e a app faz o ficheiro.",
+        link: "Liga o teu chat"
       },
       shop: {
         title: "Para lojas de impress\xE3o",
@@ -20196,7 +20227,7 @@ var pt_default = {
   part: {
     info: "{{triangles}} tri\xE2ngulos \xB7 {{x}} \xD7 {{y}} \xD7 {{z}} mm",
     inverted: "O ficheiro estava virado do avesso. J\xE1 o corrigi.",
-    fromChat: "Feita no Claude",
+    fromChat: "Feita num chat",
     repairTitle: "Arrumei a malha primeiro",
     repairClean: "A malha estava fechada e limpa, n\xE3o havia nada a corrigir",
     repairDuplicates: "Tri\xE2ngulos duplicados removidos: {{n}}",
@@ -20241,7 +20272,7 @@ var pt_default = {
     loading: "A carregar\u2026",
     facesLoading: "A encontrar as faces em que podes clicar\u2026",
     loadError: "N\xE3o consegui ler esse ficheiro. \xC9 um STL, OBJ ou 3MF v\xE1lido?",
-    linkError: "N\xE3o consegui ler a pe\xE7a deste link. Pede ao Claude para a fazer outra vez.",
+    linkError: "N\xE3o consegui ler a pe\xE7a deste link. Pede ao chat para a fazer outra vez.",
     search: "Encontrar a melhor orienta\xE7\xE3o",
     searching: "A testar orienta\xE7\xF5es: {{done}} de {{total}}",
     searchError: "N\xE3o consegui terminar a procura",
@@ -20415,16 +20446,6 @@ var pt_default = {
       },
       ask: "Pedir \xE0 IA \xB7 {{limit}} gr\xE1tis por dia"
     },
-    inClaude: {
-      title: "A Layerwise no Claude",
-      body: "Se usas o Claude, liga o conector da Layerwise: pedes a pe\xE7a no chat, com as medidas, o Claude faz a pe\xE7a e descobre como imprimi-la, e ela abre aqui. Usa o teu plano do Claude, sem chave.",
-      address: "Endere\xE7o do conector",
-      copy: "Copiar",
-      copied: "Copiado",
-      steps: "No Claude, adiciona um conector personalizado com este endere\xE7o e entra com esta conta. As pe\xE7as que fizeres l\xE1 aparecem em",
-      parts: "As minhas pe\xE7as",
-      guide: "Como funciona"
-    },
     think: {
       drawing: "A desenhar a pe\xE7a de sete lados",
       drew: "Desenhei a pe\xE7a de sete lados",
@@ -20432,6 +20453,16 @@ var pt_default = {
       lookingFree: "A IA gratuita est\xE1 a olhar para as vistas",
       fill: "Depois preencho as respostas de que ela tiver a certeza",
       slow: "Quando est\xE3o cheios, os servi\xE7os gr\xE1tis podem demorar at\xE9 um minuto"
+    },
+    inChat: {
+      title: "A Layerwise no teu chat",
+      body: "Se usas o Claude, o ChatGPT, o Gemini ou o Grok, liga o conector da Layerwise: pedes a pe\xE7a no chat, com as medidas, o chat faz a pe\xE7a e descobre como imprimi-la, e ela abre aqui. Usa o teu pr\xF3prio plano, sem chave.",
+      address: "Endere\xE7o do conector",
+      copy: "Copiar",
+      copied: "Copiado",
+      steps: "Na tua app de chat, adiciona um conector personalizado com este endere\xE7o e entra com esta conta. As pe\xE7as que fizeres l\xE1 aparecem em",
+      parts: "As minhas pe\xE7as",
+      guide: "Como funciona"
     }
   },
   fixtures: {
@@ -20811,7 +20842,7 @@ var pt_default = {
     sentBody: "Enviei um link para entrar para {{email}}. Abre-o neste browser e voltas j\xE1 com a sess\xE3o iniciada.",
     sentAgain: "Usar outro email",
     keepsTitle: "O que a tua conta guarda",
-    keepsParts: "As pe\xE7as que o Claude faz para ti",
+    keepsParts: "As pe\xE7as que o teu chat faz para ti",
     keepsPartsNote: "Cada uma como a sua receita, umas linhas de texto, para abrir aqui em qualquer dispositivo",
     keepsNot: "Nunca um ficheiro do teu computador",
     keepsNotNote: "Uma pe\xE7a que abres do teu disco fica neste browser, com ou sem sess\xE3o",
@@ -20833,8 +20864,8 @@ var pt_default = {
     }
   },
   consent: {
-    signInTitle: "Entra para ligar o Claude",
-    signInIntro: "O Claude pediu para usar a tua conta Layerwise. Entra primeiro e eu mostro-te o que ele pode fazer.",
+    signInTitle: "Entra para ligar o teu chat",
+    signInIntro: "Uma app de chat pediu para usar a tua conta Layerwise. Entra primeiro e eu mostro-te qual \xE9 e o que pode fazer.",
     loading: "A ler o pedido\u2026",
     title: "O {{client}} quer usar a tua conta Layerwise",
     as: "Tens a sess\xE3o iniciada como {{who}}.",
@@ -20847,17 +20878,17 @@ var pt_default = {
     cannotOther: "Ver mais nada da tua conta, nem a conta de outra pessoa",
     allow: "Permitir",
     deny: "N\xE3o permitir",
-    undo: "Podes desligar o Claude quando quiseres, nas defini\xE7\xF5es de conectores do Claude",
-    failedTitle: "N\xE3o consegui ligar o Claude",
-    tryAgain: "Volta ao Claude e liga o Layerwise outra vez.",
+    undo: "Podes deslig\xE1-la quando quiseres, nas defini\xE7\xF5es de conectores da app de chat",
+    failedTitle: "N\xE3o consegui ligar o teu chat",
+    tryAgain: "Volta \xE0 app de chat e liga o Layerwise outra vez.",
     returnsTo: "Depois de responderes, voltas a"
   },
   parts: {
     title: "As minhas pe\xE7as",
-    intro: "As pe\xE7as que o Claude fez para ti com o conector Layerwise. Abre uma para a orientar, escolher as defini\xE7\xF5es e exportar.",
+    intro: "As pe\xE7as que o teu chat fez para ti com o conector Layerwise. Abre uma para a orientar, escolher as defini\xE7\xF5es e exportar.",
     loading: "A carregar as tuas pe\xE7as\u2026",
     emptyTitle: "Ainda n\xE3o tens pe\xE7as",
-    emptyBody: "Liga o conector Layerwise no Claude e pede uma pe\xE7a, com as medidas. Aparece aqui.",
+    emptyBody: "Liga o conector Layerwise no teu chat (Claude, ChatGPT, Gemini ou Grok) e pede uma pe\xE7a, com as medidas. Aparece aqui.",
     open: "Abrir",
     delete: "Apagar",
     confirmDelete: "Apagar {{name}}? N\xE3o d\xE1 para desfazer."
@@ -21060,8 +21091,8 @@ var pt_default = {
     shopOwnersBody: "A tua loja guarda o que escreves nas defini\xE7\xF5es: o nome e o link, a nota para clientes, a impressora, os filamentos e os pre\xE7os. Quem tiver o link v\xEA o nome, a nota, a impressora e os pre\xE7os, porque o or\xE7amento \xE9 feito a partir deles. O teu email nunca \xE9 mostrado aos clientes.\n\nOs trabalhos dos clientes ficam ao teu cuidado: podes abri-los, mud\xE1-los de estado e apag\xE1-los em #shop. A limpeza de 30 dias acima tamb\xE9m se aplica a eles.",
     accountTitle: "A tua conta",
     accountBody: "Para iniciar a sess\xE3o guardo o teu email, o teu nome e a fotografia se o Google ou o GitHub os partilharem, e quando entraste. A entrada \xE9 feita pelo Supabase Auth. N\xE3o h\xE1 palavra-passe, por isso nenhuma \xE9 guardada.\n\nA conta guarda tamb\xE9m as pe\xE7as que o Claude faz para ti: o nome e a receita de cada uma (as formas e medidas de que \xE9 feita) e a data.",
-    connectorTitle: "O conector Layerwise no Claude",
-    connectorBody: "Quando ligas o Claude, ele envia-me as receitas das pe\xE7as que pedes, e eu devolvo o tamanho, sete vistas, a orienta\xE7\xE3o e as defini\xE7\xF5es, e a pe\xE7a em 3D para o cart\xE3o que a mostra na conversa. Isto corre numa Edge Function do Supabase, em teu nome, e n\xE3o guarda mais nada al\xE9m das receitas acima.\n\nO que escreves no chat fica entre ti e a Anthropic, ao abrigo da pol\xEDtica de privacidade da Anthropic. Eu s\xF3 vejo o que o Claude passa \xE0s minhas ferramentas.",
+    connectorTitle: "O conector Layerwise no teu chat",
+    connectorBody: "Quando ligas uma app de chat (Claude, ChatGPT, Gemini ou Grok), ela envia-me as receitas das pe\xE7as que pedes, e eu devolvo o tamanho, sete vistas, a orienta\xE7\xE3o e as defini\xE7\xF5es, e a pe\xE7a em 3D para o cart\xE3o que a mostra na conversa. Isto corre numa Edge Function do Supabase, em teu nome, e n\xE3o guarda mais nada al\xE9m das receitas acima.\n\nO que escreves no chat fica entre ti e a empresa por tr\xE1s dessa app (Anthropic, OpenAI, Google ou xAI), ao abrigo da pol\xEDtica de privacidade dela. Eu s\xF3 vejo o que o chat passa \xE0s minhas ferramentas.",
     whereTitle: "Onde fica guardado",
     whereBody: "A conta, as pe\xE7as, as lojas, os trabalhos e os ficheiros deles est\xE3o num projeto Supabase na Uni\xE3o Europeia (Paris). A app \xE9 um site est\xE1tico no GitHub Pages; o GitHub pode guardar registos normais do servidor, como endere\xE7os IP, para a sua pr\xF3pria seguran\xE7a.",
     neverTitle: "O que nunca fa\xE7o",
@@ -21076,31 +21107,6 @@ var pt_default = {
     changesBody: "Se esta p\xE1gina mudar, a data acima muda com ela, e o hist\xF3rico \xE9 p\xFAblico no reposit\xF3rio do projeto.",
     contactTitle: "Contacto",
     contactBody: "Perguntas ou pedidos sobre os teus dados:"
-  },
-  claude: {
-    title: "A Layerwise no Claude",
-    intro: "Pede uma pe\xE7a ao Claude por palavras. Eu fa\xE7o-a, descubro a melhor forma de a imprimir e mostro-a na conversa, e a app faz o ficheiro para o teu fatiador. Usa o teu plano do Claude: n\xE3o h\xE1 chave para configurar.",
-    connectTitle: "Liga-a",
-    connect1: "No Claude, abre as Defini\xE7\xF5es e depois Conectores.",
-    connect2: "Procura a Layerwise no diret\xF3rio ou adiciona um conector personalizado com o endere\xE7o abaixo.",
-    connect3: "Entra com o Google ou o GitHub quando o Claude pedir. \xC9 gr\xE1tis, e \xE9 esta conta que guarda as pe\xE7as que fazes.",
-    askTitle: "Pede uma pe\xE7a",
-    askBody: "Diz para que serve a pe\xE7a e d\xE1 as medidas que souberes. O Claude escreve a pe\xE7a com s\xF3lidos simples, confere sete vistas dela e corrige o que n\xE3o bater certo. Depois diz-lhe o que a pe\xE7a tem de aguentar, e eu procuro entre cerca de 200 orienta\xE7\xF5es a melhor para o teu objetivo.",
-    example: {
-      hook: "Faz-me um gancho para pendurar uma mochila numa porta, com dois furos para parafusos",
-      bracket: "Um suporte de prateleira com refor\xE7o, 80 mm de cada lado. Imprime-o resistente",
-      box: "Uma caixa de 80 \xD7 50 \xD7 30 mm com uma tampa de correr",
-      settings: "Que defini\xE7\xF5es devo usar em PETG?"
-    },
-    cardTitle: "O que v\xEAs na conversa",
-    cardBody: "Um cart\xE3o com a pe\xE7a em 3D na base: arrasta-a para a rodar. Depois da procura mostra as tr\xEAs melhores posi\xE7\xF5es. Escolhe uma e a pe\xE7a roda para ela, com as minhas raz\xF5es, o suporte de que precisa, a altura e uma estimativa de filamento, tempo e custo.",
-    cardAlt: "O cart\xE3o na conversa: um gancho para mochila na base, tr\xEAs formas de o imprimir, as raz\xF5es da melhor e uma estimativa",
-    appTitle: "Abre-a na app",
-    appBody: "\u201CAbrir no Layerwise\u201D abre aqui a pe\xE7a, com a tua conta. Podes mudar o objetivo e o filamento, comparar as posi\xE7\xF5es, cort\xE1-la se for grande demais para a tua base e exportar um 3MF com as defini\xE7\xF5es para o PrusaSlicer, o Bambu Studio ou o OrcaSlicer, ou um STL com uma folha de defini\xE7\xF5es.",
-    limitsTitle: "O que faz bem",
-    limitsBody: "Pe\xE7as funcionais: ganchos, suportes, caixas, tampas, espa\xE7adores, adaptadores, bot\xF5es. Formas org\xE2nicas, como figuras, est\xE3o fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o Claude explica as raz\xF5es. O tempo e o filamento s\xE3o intervalos, n\xE3o um fatiador: confere os n\xFAmeros do fatiador antes de imprimir.",
-    partsTitle: "As tuas pe\xE7as",
-    partsBody: "Cada pe\xE7a feita na conversa fica na tua conta como receita, as formas e medidas de que \xE9 feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas pe\xE7as e desligar o Claude nas defini\xE7\xF5es do conector. O conector nunca v\xEA a tua conversa, s\xF3 o que o Claude passa \xE0s minhas ferramentas."
   },
   snap: {
     sceneLabel: "Um suporte de bobine impresso parte-se por uma camada debaixo de uma bobine de filamento. Depois \xE9 impresso outra vez, de lado, e aguenta",
@@ -21153,7 +21159,7 @@ var pt_default = {
       title: "Como o faria com a tua",
       one: {
         title: "Mostra-me a pe\xE7a",
-        body: "STL, 3MF ou OBJ, ou pede uma ao Claude por palavras. Leio-a aqui, no teu browser."
+        body: "STL, 3MF ou OBJ, ou pede uma ao teu chat por palavras. Leio-a aqui, no teu browser."
       },
       two: {
         title: "Diz-me para que serve",
@@ -21191,6 +21197,62 @@ var pt_default = {
       },
       estimate: "Estimativa minha com PLA t\xEDpico, n\xE3o \xE9 um teste"
     }
+  },
+  chat: {
+    title: "A Layerwise no teu chat",
+    intro: "Pede uma pe\xE7a ao teu chat por palavras. Eu fa\xE7o-a, descubro a melhor forma de a imprimir e mostro-a l\xE1, e a app faz o ficheiro para o teu fatiador. Funciona no Claude, no ChatGPT, no Gemini e no Grok, com o mesmo endere\xE7o e no teu pr\xF3prio plano: n\xE3o h\xE1 chave para configurar.",
+    connectTitle: "Liga-a",
+    pick: "O teu chat",
+    menus: "Os menus mudam: se um passo n\xE3o bater certo, procura \u201Cconector personalizado\u201D ou \u201Capp personalizada\u201D nas defini\xE7\xF5es do chat.",
+    apps: {
+      claude: {
+        name: "Claude",
+        s1: "No Claude, abre as Defini\xE7\xF5es e depois Conectores.",
+        s2: "Procura a Layerwise no diret\xF3rio ou adiciona um conector personalizado com o endere\xE7o abaixo.",
+        s3: "Entra com o Google ou o GitHub quando o Claude pedir. \xC9 gr\xE1tis, e \xE9 esta conta que guarda as pe\xE7as que fazes."
+      },
+      chatgpt: {
+        name: "ChatGPT",
+        s1: "No ChatGPT, abre as Defini\xE7\xF5es e depois Apps. Se n\xE3o houver forma de adicionar a tua, liga o modo de programador nas defini\xE7\xF5es avan\xE7adas.",
+        s2: "Cria uma app com o endere\xE7o abaixo, com OAuth para entrar.",
+        s3: "Entra com o Google ou o GitHub quando o ChatGPT pedir, e depois liga a Layerwise nas ferramentas da conversa.",
+        note: "Adicionar uma app tua pede um plano pago do ChatGPT, e alguns planos s\xF3 o permitem no modo de programador. A ajuda da OpenAI diz quais."
+      },
+      gemini: {
+        name: "Gemini",
+        s1: "Em gemini.google.com, abre as Defini\xE7\xF5es e depois Apps ligadas.",
+        s2: "Em Apps personalizadas, adiciona uma com o endere\xE7o abaixo.",
+        s3: "Entra com o Google ou o GitHub quando o Gemini pedir.",
+        note: "As apps personalizadas est\xE3o a chegar \xE0s contas do Gemini aos poucos. Enquanto a tua n\xE3o as tiver, o Gemini CLI liga-se com o mesmo endere\xE7o."
+      },
+      grok: {
+        name: "Grok",
+        s1: "Em grok.com, abre os Conectores e adiciona um novo: Personalizado.",
+        s2: "D\xE1-lhe o endere\xE7o abaixo.",
+        s3: "Entra com o Google ou o GitHub quando o Grok pedir.",
+        note: "No Grok Business e Enterprise, pode ser preciso um administrador adicion\xE1-lo primeiro na consola da xAI."
+      }
+    },
+    localTitle: "No teu computador",
+    localBody: "As mesmas ferramentas tamb\xE9m correm no teu computador, para o Claude Desktop, o Claude Code, o Codex, o Gemini CLI, o Cursor e o VS Code. Leem e escrevem os ficheiros do teu disco e n\xE3o precisam de conta.",
+    localLink: "Como configurar",
+    askTitle: "Pede uma pe\xE7a",
+    askBody: "Diz para que serve a pe\xE7a e d\xE1 as medidas que souberes. O chat escreve a pe\xE7a com s\xF3lidos simples, confere sete vistas dela e corrige o que n\xE3o bater certo. Depois diz-lhe o que a pe\xE7a tem de aguentar, e eu procuro entre cerca de 200 orienta\xE7\xF5es a melhor para o teu objetivo.",
+    example: {
+      hook: "Faz-me um gancho para pendurar uma mochila numa porta, com dois furos para parafusos",
+      bracket: "Um suporte de prateleira com refor\xE7o, 80 mm de cada lado. Imprime-o resistente",
+      box: "Uma caixa de 80 \xD7 50 \xD7 30 mm com uma tampa de correr",
+      settings: "Que defini\xE7\xF5es devo usar em PETG?"
+    },
+    cardTitle: "O que v\xEAs na conversa",
+    cardBody: "Nos chats que mostram apps MCP, como o Claude, um cart\xE3o com a pe\xE7a em 3D na base: arrasta-a para a rodar. Depois da procura mostra as tr\xEAs melhores posi\xE7\xF5es. Escolhe uma e a pe\xE7a roda para ela, com as minhas raz\xF5es, o suporte de que precisa, a altura e uma estimativa de filamento, tempo e custo. Nos outros, a mesma resposta vem em texto e imagens.",
+    cardAlt: "O cart\xE3o na conversa: um gancho para mochila na base, tr\xEAs formas de o imprimir, as raz\xF5es da melhor e uma estimativa",
+    appTitle: "Abre-a na app",
+    appBody: "\u201CAbrir no Layerwise\u201D abre aqui a pe\xE7a, com a tua conta. Podes mudar o objetivo e o filamento, comparar as posi\xE7\xF5es, cort\xE1-la se for grande demais para a tua base e exportar um 3MF com as defini\xE7\xF5es para o PrusaSlicer, o Bambu Studio ou o OrcaSlicer, ou um STL com uma folha de defini\xE7\xF5es.",
+    limitsTitle: "O que faz bem",
+    limitsBody: "Pe\xE7as funcionais: ganchos, suportes, caixas, tampas, espa\xE7adores, adaptadores, bot\xF5es. Formas org\xE2nicas, como figuras, est\xE3o fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o chat explica as raz\xF5es. O tempo e o filamento s\xE3o intervalos, n\xE3o um fatiador: confere os n\xFAmeros do fatiador antes de imprimir.",
+    partsTitle: "As tuas pe\xE7as",
+    partsBody: "Cada pe\xE7a feita na conversa fica na tua conta como receita, as formas e medidas de que \xE9 feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas pe\xE7as e desligar um chat nas defini\xE7\xF5es de conectores dele. O conector nunca v\xEA a tua conversa, s\xF3 o que o chat passa \xE0s minhas ferramentas."
   }
 };
 
