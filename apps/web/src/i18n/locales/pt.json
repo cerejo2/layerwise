@@ -59,8 +59,8 @@
       },
       "chat": {
         "title": "No teu chat",
-        "body": "Pede uma peça ao Claude por palavras: eu construo-a, encontro a melhor forma de a imprimir e a app faz o ficheiro.",
-        "link": "Fazer uma no Claude"
+        "body": "Pede uma peça ao Claude, ao ChatGPT, ao Gemini ou ao Grok por palavras: eu construo-a, encontro a melhor forma de a imprimir e a app faz o ficheiro.",
+        "link": "Liga o teu chat"
       },
       "shop": {
         "title": "Para lojas de impressão",
@@ -136,7 +136,7 @@
   "part": {
     "info": "{{triangles}} triângulos · {{x}} × {{y}} × {{z}} mm",
     "inverted": "O ficheiro estava virado do avesso. Já o corrigi.",
-    "fromChat": "Feita no Claude",
+    "fromChat": "Feita num chat",
     "repairTitle": "Arrumei a malha primeiro",
     "repairClean": "A malha estava fechada e limpa, não havia nada a corrigir",
     "repairDuplicates": "Triângulos duplicados removidos: {{n}}",
@@ -181,7 +181,7 @@
     "loading": "A carregar…",
     "facesLoading": "A encontrar as faces em que podes clicar…",
     "loadError": "Não consegui ler esse ficheiro. É um STL, OBJ ou 3MF válido?",
-    "linkError": "Não consegui ler a peça deste link. Pede ao Claude para a fazer outra vez.",
+    "linkError": "Não consegui ler a peça deste link. Pede ao chat para a fazer outra vez.",
     "search": "Encontrar a melhor orientação",
     "searching": "A testar orientações: {{done}} de {{total}}",
     "searchError": "Não consegui terminar a procura",
@@ -355,16 +355,6 @@
       },
       "ask": "Pedir à IA · {{limit}} grátis por dia"
     },
-    "inClaude": {
-      "title": "A Layerwise no Claude",
-      "body": "Se usas o Claude, liga o conector da Layerwise: pedes a peça no chat, com as medidas, o Claude faz a peça e descobre como imprimi-la, e ela abre aqui. Usa o teu plano do Claude, sem chave.",
-      "address": "Endereço do conector",
-      "copy": "Copiar",
-      "copied": "Copiado",
-      "steps": "No Claude, adiciona um conector personalizado com este endereço e entra com esta conta. As peças que fizeres lá aparecem em",
-      "parts": "As minhas peças",
-      "guide": "Como funciona"
-    },
     "think": {
       "drawing": "A desenhar a peça de sete lados",
       "drew": "Desenhei a peça de sete lados",
@@ -372,6 +362,16 @@
       "lookingFree": "A IA gratuita está a olhar para as vistas",
       "fill": "Depois preencho as respostas de que ela tiver a certeza",
       "slow": "Quando estão cheios, os serviços grátis podem demorar até um minuto"
+    },
+    "inChat": {
+      "title": "A Layerwise no teu chat",
+      "body": "Se usas o Claude, o ChatGPT, o Gemini ou o Grok, liga o conector da Layerwise: pedes a peça no chat, com as medidas, o chat faz a peça e descobre como imprimi-la, e ela abre aqui. Usa o teu próprio plano, sem chave.",
+      "address": "Endereço do conector",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "steps": "Na tua app de chat, adiciona um conector personalizado com este endereço e entra com esta conta. As peças que fizeres lá aparecem em",
+      "parts": "As minhas peças",
+      "guide": "Como funciona"
     }
   },
   "fixtures": {
@@ -751,7 +751,7 @@
     "sentBody": "Enviei um link para entrar para {{email}}. Abre-o neste browser e voltas já com a sessão iniciada.",
     "sentAgain": "Usar outro email",
     "keepsTitle": "O que a tua conta guarda",
-    "keepsParts": "As peças que o Claude faz para ti",
+    "keepsParts": "As peças que o teu chat faz para ti",
     "keepsPartsNote": "Cada uma como a sua receita, umas linhas de texto, para abrir aqui em qualquer dispositivo",
     "keepsNot": "Nunca um ficheiro do teu computador",
     "keepsNotNote": "Uma peça que abres do teu disco fica neste browser, com ou sem sessão",
@@ -773,8 +773,8 @@
     }
   },
   "consent": {
-    "signInTitle": "Entra para ligar o Claude",
-    "signInIntro": "O Claude pediu para usar a tua conta Layerwise. Entra primeiro e eu mostro-te o que ele pode fazer.",
+    "signInTitle": "Entra para ligar o teu chat",
+    "signInIntro": "Uma app de chat pediu para usar a tua conta Layerwise. Entra primeiro e eu mostro-te qual é e o que pode fazer.",
     "loading": "A ler o pedido…",
     "title": "O {{client}} quer usar a tua conta Layerwise",
     "as": "Tens a sessão iniciada como {{who}}.",
@@ -787,17 +787,17 @@
     "cannotOther": "Ver mais nada da tua conta, nem a conta de outra pessoa",
     "allow": "Permitir",
     "deny": "Não permitir",
-    "undo": "Podes desligar o Claude quando quiseres, nas definições de conectores do Claude",
-    "failedTitle": "Não consegui ligar o Claude",
-    "tryAgain": "Volta ao Claude e liga o Layerwise outra vez.",
+    "undo": "Podes desligá-la quando quiseres, nas definições de conectores da app de chat",
+    "failedTitle": "Não consegui ligar o teu chat",
+    "tryAgain": "Volta à app de chat e liga o Layerwise outra vez.",
     "returnsTo": "Depois de responderes, voltas a"
   },
   "parts": {
     "title": "As minhas peças",
-    "intro": "As peças que o Claude fez para ti com o conector Layerwise. Abre uma para a orientar, escolher as definições e exportar.",
+    "intro": "As peças que o teu chat fez para ti com o conector Layerwise. Abre uma para a orientar, escolher as definições e exportar.",
     "loading": "A carregar as tuas peças…",
     "emptyTitle": "Ainda não tens peças",
-    "emptyBody": "Liga o conector Layerwise no Claude e pede uma peça, com as medidas. Aparece aqui.",
+    "emptyBody": "Liga o conector Layerwise no teu chat (Claude, ChatGPT, Gemini ou Grok) e pede uma peça, com as medidas. Aparece aqui.",
     "open": "Abrir",
     "delete": "Apagar",
     "confirmDelete": "Apagar {{name}}? Não dá para desfazer."
@@ -1000,8 +1000,8 @@
     "shopOwnersBody": "A tua loja guarda o que escreves nas definições: o nome e o link, a nota para clientes, a impressora, os filamentos e os preços. Quem tiver o link vê o nome, a nota, a impressora e os preços, porque o orçamento é feito a partir deles. O teu email nunca é mostrado aos clientes.\n\nOs trabalhos dos clientes ficam ao teu cuidado: podes abri-los, mudá-los de estado e apagá-los em #shop. A limpeza de 30 dias acima também se aplica a eles.",
     "accountTitle": "A tua conta",
     "accountBody": "Para iniciar a sessão guardo o teu email, o teu nome e a fotografia se o Google ou o GitHub os partilharem, e quando entraste. A entrada é feita pelo Supabase Auth. Não há palavra-passe, por isso nenhuma é guardada.\n\nA conta guarda também as peças que o Claude faz para ti: o nome e a receita de cada uma (as formas e medidas de que é feita) e a data.",
-    "connectorTitle": "O conector Layerwise no Claude",
-    "connectorBody": "Quando ligas o Claude, ele envia-me as receitas das peças que pedes, e eu devolvo o tamanho, sete vistas, a orientação e as definições, e a peça em 3D para o cartão que a mostra na conversa. Isto corre numa Edge Function do Supabase, em teu nome, e não guarda mais nada além das receitas acima.\n\nO que escreves no chat fica entre ti e a Anthropic, ao abrigo da política de privacidade da Anthropic. Eu só vejo o que o Claude passa às minhas ferramentas.",
+    "connectorTitle": "O conector Layerwise no teu chat",
+    "connectorBody": "Quando ligas uma app de chat (Claude, ChatGPT, Gemini ou Grok), ela envia-me as receitas das peças que pedes, e eu devolvo o tamanho, sete vistas, a orientação e as definições, e a peça em 3D para o cartão que a mostra na conversa. Isto corre numa Edge Function do Supabase, em teu nome, e não guarda mais nada além das receitas acima.\n\nO que escreves no chat fica entre ti e a empresa por trás dessa app (Anthropic, OpenAI, Google ou xAI), ao abrigo da política de privacidade dela. Eu só vejo o que o chat passa às minhas ferramentas.",
     "whereTitle": "Onde fica guardado",
     "whereBody": "A conta, as peças, as lojas, os trabalhos e os ficheiros deles estão num projeto Supabase na União Europeia (Paris). A app é um site estático no GitHub Pages; o GitHub pode guardar registos normais do servidor, como endereços IP, para a sua própria segurança.",
     "neverTitle": "O que nunca faço",
@@ -1016,31 +1016,6 @@
     "changesBody": "Se esta página mudar, a data acima muda com ela, e o histórico é público no repositório do projeto.",
     "contactTitle": "Contacto",
     "contactBody": "Perguntas ou pedidos sobre os teus dados:"
-  },
-  "claude": {
-    "title": "A Layerwise no Claude",
-    "intro": "Pede uma peça ao Claude por palavras. Eu faço-a, descubro a melhor forma de a imprimir e mostro-a na conversa, e a app faz o ficheiro para o teu fatiador. Usa o teu plano do Claude: não há chave para configurar.",
-    "connectTitle": "Liga-a",
-    "connect1": "No Claude, abre as Definições e depois Conectores.",
-    "connect2": "Procura a Layerwise no diretório ou adiciona um conector personalizado com o endereço abaixo.",
-    "connect3": "Entra com o Google ou o GitHub quando o Claude pedir. É grátis, e é esta conta que guarda as peças que fazes.",
-    "askTitle": "Pede uma peça",
-    "askBody": "Diz para que serve a peça e dá as medidas que souberes. O Claude escreve a peça com sólidos simples, confere sete vistas dela e corrige o que não bater certo. Depois diz-lhe o que a peça tem de aguentar, e eu procuro entre cerca de 200 orientações a melhor para o teu objetivo.",
-    "example": {
-      "hook": "Faz-me um gancho para pendurar uma mochila numa porta, com dois furos para parafusos",
-      "bracket": "Um suporte de prateleira com reforço, 80 mm de cada lado. Imprime-o resistente",
-      "box": "Uma caixa de 80 × 50 × 30 mm com uma tampa de correr",
-      "settings": "Que definições devo usar em PETG?"
-    },
-    "cardTitle": "O que vês na conversa",
-    "cardBody": "Um cartão com a peça em 3D na base: arrasta-a para a rodar. Depois da procura mostra as três melhores posições. Escolhe uma e a peça roda para ela, com as minhas razões, o suporte de que precisa, a altura e uma estimativa de filamento, tempo e custo.",
-    "cardAlt": "O cartão na conversa: um gancho para mochila na base, três formas de o imprimir, as razões da melhor e uma estimativa",
-    "appTitle": "Abre-a na app",
-    "appBody": "“Abrir no Layerwise” abre aqui a peça, com a tua conta. Podes mudar o objetivo e o filamento, comparar as posições, cortá-la se for grande demais para a tua base e exportar um 3MF com as definições para o PrusaSlicer, o Bambu Studio ou o OrcaSlicer, ou um STL com uma folha de definições.",
-    "limitsTitle": "O que faz bem",
-    "limitsBody": "Peças funcionais: ganchos, suportes, caixas, tampas, espaçadores, adaptadores, botões. Formas orgânicas, como figuras, estão fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o Claude explica as razões. O tempo e o filamento são intervalos, não um fatiador: confere os números do fatiador antes de imprimir.",
-    "partsTitle": "As tuas peças",
-    "partsBody": "Cada peça feita na conversa fica na tua conta como receita, as formas e medidas de que é feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas peças e desligar o Claude nas definições do conector. O conector nunca vê a tua conversa, só o que o Claude passa às minhas ferramentas."
   },
   "snap": {
     "sceneLabel": "Um suporte de bobine impresso parte-se por uma camada debaixo de uma bobine de filamento. Depois é impresso outra vez, de lado, e aguenta",
@@ -1093,7 +1068,7 @@
       "title": "Como o faria com a tua",
       "one": {
         "title": "Mostra-me a peça",
-        "body": "STL, 3MF ou OBJ, ou pede uma ao Claude por palavras. Leio-a aqui, no teu browser."
+        "body": "STL, 3MF ou OBJ, ou pede uma ao teu chat por palavras. Leio-a aqui, no teu browser."
       },
       "two": {
         "title": "Diz-me para que serve",
@@ -1131,5 +1106,61 @@
       },
       "estimate": "Estimativa minha com PLA típico, não é um teste"
     }
+  },
+  "chat": {
+    "title": "A Layerwise no teu chat",
+    "intro": "Pede uma peça ao teu chat por palavras. Eu faço-a, descubro a melhor forma de a imprimir e mostro-a lá, e a app faz o ficheiro para o teu fatiador. Funciona no Claude, no ChatGPT, no Gemini e no Grok, com o mesmo endereço e no teu próprio plano: não há chave para configurar.",
+    "connectTitle": "Liga-a",
+    "pick": "O teu chat",
+    "menus": "Os menus mudam: se um passo não bater certo, procura “conector personalizado” ou “app personalizada” nas definições do chat.",
+    "apps": {
+      "claude": {
+        "name": "Claude",
+        "s1": "No Claude, abre as Definições e depois Conectores.",
+        "s2": "Procura a Layerwise no diretório ou adiciona um conector personalizado com o endereço abaixo.",
+        "s3": "Entra com o Google ou o GitHub quando o Claude pedir. É grátis, e é esta conta que guarda as peças que fazes."
+      },
+      "chatgpt": {
+        "name": "ChatGPT",
+        "s1": "No ChatGPT, abre as Definições e depois Apps. Se não houver forma de adicionar a tua, liga o modo de programador nas definições avançadas.",
+        "s2": "Cria uma app com o endereço abaixo, com OAuth para entrar.",
+        "s3": "Entra com o Google ou o GitHub quando o ChatGPT pedir, e depois liga a Layerwise nas ferramentas da conversa.",
+        "note": "Adicionar uma app tua pede um plano pago do ChatGPT, e alguns planos só o permitem no modo de programador. A ajuda da OpenAI diz quais."
+      },
+      "gemini": {
+        "name": "Gemini",
+        "s1": "Em gemini.google.com, abre as Definições e depois Apps ligadas.",
+        "s2": "Em Apps personalizadas, adiciona uma com o endereço abaixo.",
+        "s3": "Entra com o Google ou o GitHub quando o Gemini pedir.",
+        "note": "As apps personalizadas estão a chegar às contas do Gemini aos poucos. Enquanto a tua não as tiver, o Gemini CLI liga-se com o mesmo endereço."
+      },
+      "grok": {
+        "name": "Grok",
+        "s1": "Em grok.com, abre os Conectores e adiciona um novo: Personalizado.",
+        "s2": "Dá-lhe o endereço abaixo.",
+        "s3": "Entra com o Google ou o GitHub quando o Grok pedir.",
+        "note": "No Grok Business e Enterprise, pode ser preciso um administrador adicioná-lo primeiro na consola da xAI."
+      }
+    },
+    "localTitle": "No teu computador",
+    "localBody": "As mesmas ferramentas também correm no teu computador, para o Claude Desktop, o Claude Code, o Codex, o Gemini CLI, o Cursor e o VS Code. Leem e escrevem os ficheiros do teu disco e não precisam de conta.",
+    "localLink": "Como configurar",
+    "askTitle": "Pede uma peça",
+    "askBody": "Diz para que serve a peça e dá as medidas que souberes. O chat escreve a peça com sólidos simples, confere sete vistas dela e corrige o que não bater certo. Depois diz-lhe o que a peça tem de aguentar, e eu procuro entre cerca de 200 orientações a melhor para o teu objetivo.",
+    "example": {
+      "hook": "Faz-me um gancho para pendurar uma mochila numa porta, com dois furos para parafusos",
+      "bracket": "Um suporte de prateleira com reforço, 80 mm de cada lado. Imprime-o resistente",
+      "box": "Uma caixa de 80 × 50 × 30 mm com uma tampa de correr",
+      "settings": "Que definições devo usar em PETG?"
+    },
+    "cardTitle": "O que vês na conversa",
+    "cardBody": "Nos chats que mostram apps MCP, como o Claude, um cartão com a peça em 3D na base: arrasta-a para a rodar. Depois da procura mostra as três melhores posições. Escolhe uma e a peça roda para ela, com as minhas razões, o suporte de que precisa, a altura e uma estimativa de filamento, tempo e custo. Nos outros, a mesma resposta vem em texto e imagens.",
+    "cardAlt": "O cartão na conversa: um gancho para mochila na base, três formas de o imprimir, as razões da melhor e uma estimativa",
+    "appTitle": "Abre-a na app",
+    "appBody": "“Abrir no Layerwise” abre aqui a peça, com a tua conta. Podes mudar o objetivo e o filamento, comparar as posições, cortá-la se for grande demais para a tua base e exportar um 3MF com as definições para o PrusaSlicer, o Bambu Studio ou o OrcaSlicer, ou um STL com uma folha de definições.",
+    "limitsTitle": "O que faz bem",
+    "limitsBody": "Peças funcionais: ganchos, suportes, caixas, tampas, espaçadores, adaptadores, botões. Formas orgânicas, como figuras, estão fora do alcance de uma receita; para essas, abre o teu ficheiro na app.\n\nO motor decide como imprimir e o chat explica as razões. O tempo e o filamento são intervalos, não um fatiador: confere os números do fatiador antes de imprimir.",
+    "partsTitle": "As tuas peças",
+    "partsBody": "Cada peça feita na conversa fica na tua conta como receita, as formas e medidas de que é feita, para a abrires sempre que precisares. Podes apagar qualquer uma em As minhas peças e desligar um chat nas definições de conectores dele. O conector nunca vê a tua conversa, só o que o chat passa às minhas ferramentas."
   }
 }

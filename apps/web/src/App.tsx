@@ -15,9 +15,7 @@ const ConsentPage = lazy(() =>
   import('./account/ConsentPage').then((m) => ({ default: m.ConsentPage })),
 );
 const PartsPage = lazy(() => import('./account/PartsPage').then((m) => ({ default: m.PartsPage })));
-const ClaudePage = lazy(() =>
-  import('./account/ClaudePage').then((m) => ({ default: m.ClaudePage })),
-);
+const ChatPage = lazy(() => import('./account/ChatPage').then((m) => ({ default: m.ChatPage })));
 const ShopPage = lazy(() => import('./farm/ShopPage').then((m) => ({ default: m.ShopPage })));
 const ClientPage = lazy(() => import('./farm/ClientPage').then((m) => ({ default: m.ClientPage })));
 const JobPage = lazy(() => import('./farm/JobPage').then((m) => ({ default: m.JobPage })));
@@ -88,7 +86,8 @@ export function App() {
   if (finishing) return <PageLoading />;
   if (onConsentPath()) return page(<ConsentPage />);
   if (hash === '#privacy') return page(<PrivacyPage />);
-  if (hash === '#claude') return page(<ClaudePage />);
+  // How to use Layerwise from a chat. #claude stays: Claude's directory links to it.
+  if (hash === '#chat' || hash === '#claude') return page(<ChatPage />);
   if (hash === '#signin')
     return page(<SignInPage returnTo="#ask" failure={failure ?? undefined} />);
   if (hash === '#parts') {

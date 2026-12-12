@@ -597,7 +597,7 @@ export function SnapLanding() {
                 {(
                   [
                     ['browser', '#ask'],
-                    ['chat', '#claude'],
+                    ['chat', '#chat'],
                     ['shop', '#shop'],
                   ] as const
                 ).map(([k, href]) => (

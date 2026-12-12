@@ -272,7 +272,7 @@ export function AISettingsDialog({ ref }: { ref: Ref<DialogHandle> }) {
         </label>
       )}
 
-      <InClaude />
+      <InChat />
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <button
@@ -378,8 +378,8 @@ function FreeDetails() {
   );
 }
 
-/** The other way to use an AI: Claude calls Layerwise, on the person's own Claude plan. */
-function InClaude() {
+/** The other way to use an AI: the person's own chat (Claude, ChatGPT, Gemini, Grok) calls Layerwise, on their own plan. */
+function InChat() {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const id = useId();
@@ -394,33 +394,33 @@ function InClaude() {
   };
   return (
     <section
-      aria-labelledby={`${id}-claude`}
+      aria-labelledby={`${id}-chat`}
       className="flex flex-col gap-3 border-t border-border pt-4"
     >
-      <h3 id={`${id}-claude`} className="text-sm font-medium">
-        {t('ai.inClaude.title')}
+      <h3 id={`${id}-chat`} className="text-sm font-medium">
+        {t('ai.inChat.title')}
       </h3>
-      <p className="text-xs text-fg-muted text-pretty">{t('ai.inClaude.body')}</p>
+      <p className="text-xs text-fg-muted text-pretty">{t('ai.inChat.body')}</p>
       <div className="flex gap-2">
         <input
           readOnly
-          aria-label={t('ai.inClaude.address')}
+          aria-label={t('ai.inChat.address')}
           value={connectorUrl}
           onFocus={(e) => e.currentTarget.select()}
           className={`${input} font-mono text-xs`}
         />
         <button type="button" onClick={() => void copy()} className={secondary}>
-          {copied ? t('ai.inClaude.copied') : t('ai.inClaude.copy')}
+          {copied ? t('ai.inChat.copied') : t('ai.inChat.copy')}
         </button>
       </div>
       <p className="text-xs text-fg-muted text-pretty">
-        {t('ai.inClaude.steps')}{' '}
+        {t('ai.inChat.steps')}{' '}
         <a href="#parts" className="text-fg underline underline-offset-4">
-          {t('ai.inClaude.parts')}
+          {t('ai.inChat.parts')}
         </a>
         {' · '}
-        <a href="#claude" className="text-fg underline underline-offset-4">
-          {t('ai.inClaude.guide')}
+        <a href="#chat" className="text-fg underline underline-offset-4">
+          {t('ai.inChat.guide')}
         </a>
       </p>
     </section>
