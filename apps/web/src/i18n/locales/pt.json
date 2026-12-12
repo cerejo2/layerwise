@@ -1151,25 +1151,19 @@
     "triangles": "{{count}} triângulos"
   },
   "snap": {
-    "variant": {
-      "label": "Cenário",
-      "studio": "Estúdio",
-      "workshop": "Oficina",
-      "night": "Noite"
-    },
     "sceneLabel": "Um suporte de bobine impresso parte-se por uma camada debaixo de uma bobine de filamento. Depois é impresso outra vez, de lado, e aguenta",
     "kicker": "Um suporte de bobine, impresso como foi desenhado",
     "hud": {
-      "test": "Teste de carga",
-      "spool": "Bobine: 1 kg de {{material}}",
+      "test": "Simulação",
+      "spool": "Uma bobine de 1 kg de {{material}}",
       "layers": "Camadas empilhadas ao longo da haste",
       "pull": "A bobine puxa para baixo",
       "slow": "Câmara lenta"
     },
     "skip": "Saltar",
     "again": "Ver outra vez",
-    "title": "Partiu-se por uma camada",
-    "body": "Impresso como foi desenhado, as camadas empilham-se ao longo da haste e a bobine puxa a direito para baixo. Entre duas camadas, uma impressão só aguenta onde o plástico fundiu.",
+    "title": "De que lado a imprimes decide se aguenta",
+    "body": "Impresso como foi desenhado, as camadas empilham-se ao longo da haste e a bobine separa-as. Mostra-me a tua peça e diz-me para que serve: eu encontro o lado que aguenta.",
     "showWhy": "Mostra-me porquê",
     "story": {
       "inspect": {
@@ -1182,7 +1176,8 @@
       },
       "why": {
         "title": "A força vai contra as camadas",
-        "body": "Empilhadas ao longo da haste, as camadas ficam atravessadas na força como uma pilha de moedas. A bobine não precisa de partir o plástico, só de separar duas camadas."
+        "body": "Empilhadas ao longo da haste, as camadas ficam atravessadas na força como uma pilha de moedas. A bobine não precisa de partir o plástico, só de separar duas camadas.",
+        "estimate": "Pelas minhas contas: {{stress}} MPa onde a haste dobra. O PLA típico aguenta cerca de {{along}} MPa ao longo das camadas e {{across}} contra elas"
       },
       "turn": {
         "title": "Testei {{count}} posições",
@@ -1218,6 +1213,32 @@
       }
     },
     "openHook": "Abrir este gancho na ferramenta",
-    "footer": "Snap · um estudo de design do Layerwise"
+    "footer": "Layerwise · feito para imprimir",
+    "verdict": "Partiu-se por uma camada",
+    "play": {
+      "kicker": "A tua vez",
+      "title": "Põe-no como quiseres",
+      "body": "Testei {{count}} posições. Escolhe uma e digo-te quanto custa e se aguenta",
+      "choose": "Posições",
+      "asDrawn": "Como foi desenhado",
+      "tilted": "De bico, {{deg}}°",
+      "pick": "A minha escolha",
+      "slider": "Todas as que testei, da melhor para a pior",
+      "rank": "{{n}}.ª de {{total}} para este trabalho",
+      "hint": "Ou clica num ponto à volta dele, e arrasta para dar a volta à mesa",
+      "pull": "A força da bobine",
+      "pullAngle": "{{pct}}% contra as camadas",
+      "strength": "O que aguenta ali",
+      "load": "O que a bobine lhe põe",
+      "holds": "Aguenta, com {{x}}× de folga",
+      "breaks": "Parte-se",
+      "mpa": "{{v}} MPa",
+      "note": {
+        "asDrawn": "A força vai direita contra as camadas. Foi este que partiu",
+        "tilted": "De bico, a força apanha as camadas na diagonal: aguenta, com menos folga, e fica {{times}} vezes mais alto do que de lado. Pôr de bico compensa quando a peça é puxada em duas direções ao mesmo tempo",
+        "pick": "A força segue todas as camadas, fica deitado e quase não precisa de suporte"
+      },
+      "estimate": "Estimativa minha com PLA típico, não é um teste"
+    }
   }
 }

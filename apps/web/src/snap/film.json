@@ -1,7 +1,9 @@
 {
   "asDrawn": 0,
   "pick": 4,
+  "tilted": 145,
   "reasons": [{ "code": "layersAlongLoad" }, { "code": "supportsRemoved" }, { "code": "steadier" }],
+  "stress": 29.4,
   "poses": [
     {
       "down": [0, 0, -1],
@@ -9,6 +11,7 @@
       "support": 11362,
       "height": 102.5,
       "across": 1,
+      "strength": 25,
       "kind": "same",
       "deg": 0
     },
@@ -18,6 +21,7 @@
       "support": 65798,
       "height": 102.5,
       "across": 1,
+      "strength": 25,
       "kind": "upsideDown",
       "deg": 180
     },
@@ -27,6 +31,7 @@
       "support": 65932,
       "height": 144.5,
       "across": 0,
+      "strength": 50,
       "kind": "onSide",
       "deg": 90
     },
@@ -36,6 +41,7 @@
       "support": 28839,
       "height": 144.5,
       "across": 0,
+      "strength": 50,
       "kind": "onSide",
       "deg": 90
     },
@@ -45,6 +51,7 @@
       "support": 80,
       "height": 6,
       "across": 0,
+      "strength": 50,
       "kind": "onSide",
       "deg": 90
     },
@@ -54,6 +61,7 @@
       "support": 80,
       "height": 6,
       "across": 0,
+      "strength": 50,
       "kind": "onSide",
       "deg": 90
     },
@@ -63,6 +71,7 @@
       "support": 7530,
       "height": 168.6,
       "across": 0.707,
+      "strength": 38.4,
       "kind": "tilted",
       "deg": 45
     },
@@ -72,6 +81,7 @@
       "support": 6616,
       "height": 104.3,
       "across": 0.707,
+      "strength": 38.4,
       "kind": "tilted",
       "deg": 45
     },
@@ -81,6 +91,7 @@
       "support": 40289,
       "height": 171.1,
       "across": 0.616,
+      "strength": 42.6,
       "kind": "tilted",
       "deg": 52
     },
@@ -90,6 +101,7 @@
       "support": 39821,
       "height": 171.1,
       "across": 0.616,
+      "strength": 42.6,
       "kind": "tilted",
       "deg": 128
     },
@@ -99,6 +111,7 @@
       "support": 32675,
       "height": 95.7,
       "across": 0.788,
+      "strength": 34.5,
       "kind": "tilted",
       "deg": 142
     },
@@ -108,6 +121,7 @@
       "support": 21173,
       "height": 95.7,
       "across": 0.788,
+      "strength": 34.5,
       "kind": "tilted",
       "deg": 38
     },
@@ -117,6 +131,7 @@
       "support": 66030,
       "height": 103.1,
       "across": 0.994,
+      "strength": 25.2,
       "kind": "upsideDown",
       "deg": 174
     },
@@ -126,6 +141,7 @@
       "support": 71543,
       "height": 120,
       "across": 0.981,
+      "strength": 25.7,
       "kind": "tilted",
       "deg": 169
     },
@@ -135,6 +151,7 @@
       "support": 64123,
       "height": 101,
       "across": 0.969,
+      "strength": 26.2,
       "kind": "tilted",
       "deg": 166
     },
@@ -144,6 +161,7 @@
       "support": 48054,
       "height": 101.4,
       "across": 0.956,
+      "strength": 26.8,
       "kind": "tilted",
       "deg": 163
     },
@@ -153,6 +171,7 @@
       "support": 74263,
       "height": 140.2,
       "across": 0.944,
+      "strength": 27.3,
       "kind": "tilted",
       "deg": 161
     },
@@ -162,6 +181,7 @@
       "support": 50476,
       "height": 100.4,
       "across": 0.931,
+      "strength": 27.8,
       "kind": "tilted",
       "deg": 159
     },
@@ -171,6 +191,7 @@
       "support": 62725,
       "height": 109.9,
       "across": 0.919,
+      "strength": 28.4,
       "kind": "tilted",
       "deg": 157
     },
@@ -180,6 +201,7 @@
       "support": 64167,
       "height": 120.8,
       "across": 0.906,
+      "strength": 28.9,
       "kind": "tilted",
       "deg": 155
     },
@@ -189,6 +211,7 @@
       "support": 45886,
       "height": 98.1,
       "across": 0.894,
+      "strength": 29.5,
       "kind": "tilted",
       "deg": 153
     },
@@ -198,6 +221,7 @@
       "support": 74960,
       "height": 149.7,
       "across": 0.881,
+      "strength": 30,
       "kind": "tilted",
       "deg": 152
     },
@@ -207,6 +231,7 @@
       "support": 43003,
       "height": 94.2,
       "across": 0.869,
+      "strength": 30.6,
       "kind": "tilted",
       "deg": 150
     },
@@ -216,6 +241,7 @@
       "support": 42277,
       "height": 92.5,
       "across": 0.856,
+      "strength": 31.2,
       "kind": "tilted",
       "deg": 149
     },
@@ -225,6 +251,7 @@
       "support": 74243,
       "height": 150.2,
       "across": 0.844,
+      "strength": 31.8,
       "kind": "tilted",
       "deg": 148
     },
@@ -234,6 +261,7 @@
       "support": 37672,
       "height": 93.7,
       "across": 0.831,
+      "strength": 32.4,
       "kind": "tilted",
       "deg": 146
     },
@@ -243,6 +271,7 @@
       "support": 60848,
       "height": 130.6,
       "across": 0.819,
+      "strength": 33,
       "kind": "tilted",
       "deg": 145
     },
@@ -252,6 +281,7 @@
       "support": 54252,
       "height": 96.1,
       "across": 0.806,
+      "strength": 33.6,
       "kind": "tilted",
       "deg": 144
     },
@@ -261,6 +291,7 @@
       "support": 35755,
       "height": 90.2,
       "across": 0.794,
+      "strength": 34.2,
       "kind": "tilted",
       "deg": 143
     },
@@ -270,6 +301,7 @@
       "support": 62572,
       "height": 164.5,
       "across": 0.781,
+      "strength": 34.8,
       "kind": "tilted",
       "deg": 141
     },
@@ -279,6 +311,7 @@
       "support": 33466,
       "height": 87.8,
       "across": 0.769,
+      "strength": 35.4,
       "kind": "tilted",
       "deg": 140
     },
@@ -288,6 +321,7 @@
       "support": 36499,
       "height": 85.4,
       "across": 0.756,
+      "strength": 36,
       "kind": "tilted",
       "deg": 139
     },
@@ -297,6 +331,7 @@
       "support": 58216,
       "height": 136.7,
       "across": 0.744,
+      "strength": 36.6,
       "kind": "tilted",
       "deg": 138
     },
@@ -306,6 +341,7 @@
       "support": 40014,
       "height": 101.8,
       "across": 0.731,
+      "strength": 37.2,
       "kind": "tilted",
       "deg": 137
     },
@@ -315,6 +351,7 @@
       "support": 63962,
       "height": 153.1,
       "across": 0.719,
+      "strength": 37.8,
       "kind": "tilted",
       "deg": 136
     },
@@ -324,6 +361,7 @@
       "support": 1106,
       "height": 78.3,
       "across": 0.706,
+      "strength": 38.5,
       "kind": "tilted",
       "deg": 135
     },
@@ -333,6 +371,7 @@
       "support": 3317,
       "height": 79.7,
       "across": 0.694,
+      "strength": 39.1,
       "kind": "tilted",
       "deg": 134
     },
@@ -342,6 +381,7 @@
       "support": 14343,
       "height": 166.1,
       "across": 0.681,
+      "strength": 39.6,
       "kind": "tilted",
       "deg": 133
     },
@@ -351,6 +391,7 @@
       "support": 7061,
       "height": 101.3,
       "across": 0.669,
+      "strength": 40.2,
       "kind": "tilted",
       "deg": 132
     },
@@ -360,6 +401,7 @@
       "support": 1634,
       "height": 110.2,
       "across": 0.656,
+      "strength": 40.8,
       "kind": "tilted",
       "deg": 131
     },
@@ -369,6 +411,7 @@
       "support": 61845,
       "height": 104.7,
       "across": 0.644,
+      "strength": 41.4,
       "kind": "tilted",
       "deg": 130
     },
@@ -378,6 +421,7 @@
       "support": 6709,
       "height": 101.9,
       "across": 0.631,
+      "strength": 41.9,
       "kind": "tilted",
       "deg": 129
     },
@@ -387,6 +431,7 @@
       "support": 42608,
       "height": 168.6,
       "across": 0.619,
+      "strength": 42.5,
       "kind": "tilted",
       "deg": 128
     },
@@ -396,6 +441,7 @@
       "support": 1928,
       "height": 72.5,
       "across": 0.606,
+      "strength": 43,
       "kind": "tilted",
       "deg": 127
     },
@@ -405,6 +451,7 @@
       "support": 45724,
       "height": 67.2,
       "across": 0.594,
+      "strength": 43.5,
       "kind": "tilted",
       "deg": 126
     },
@@ -414,6 +461,7 @@
       "support": 10235,
       "height": 150.3,
       "across": 0.581,
+      "strength": 44,
       "kind": "tilted",
       "deg": 126
     },
@@ -423,6 +471,7 @@
       "support": 42369,
       "height": 114.7,
       "across": 0.569,
+      "strength": 44.5,
       "kind": "tilted",
       "deg": 125
     },
@@ -432,6 +481,7 @@
       "support": 6309,
       "height": 137.5,
       "across": 0.556,
+      "strength": 44.9,
       "kind": "tilted",
       "deg": 124
     },
@@ -441,6 +491,7 @@
       "support": 43084,
       "height": 60.8,
       "across": 0.544,
+      "strength": 45.3,
       "kind": "tilted",
       "deg": 123
     },
@@ -450,6 +501,7 @@
       "support": 3307,
       "height": 86.7,
       "across": 0.531,
+      "strength": 45.8,
       "kind": "tilted",
       "deg": 122
     },
@@ -459,6 +511,7 @@
       "support": 45595,
       "height": 171.2,
       "across": 0.519,
+      "strength": 46.2,
       "kind": "tilted",
       "deg": 121
     },
@@ -468,6 +521,7 @@
       "support": 5539,
       "height": 99.7,
       "across": 0.506,
+      "strength": 46.5,
       "kind": "tilted",
       "deg": 120
     },
@@ -477,6 +531,7 @@
       "support": 50776,
       "height": 76.3,
       "across": 0.494,
+      "strength": 46.9,
       "kind": "tilted",
       "deg": 120
     },
@@ -486,6 +541,7 @@
       "support": 58431,
       "height": 117.2,
       "across": 0.481,
+      "strength": 47.2,
       "kind": "tilted",
       "deg": 119
     },
@@ -495,6 +551,7 @@
       "support": 44568,
       "height": 117.2,
       "across": 0.469,
+      "strength": 47.5,
       "kind": "tilted",
       "deg": 118
     },
@@ -504,6 +561,7 @@
       "support": 37442,
       "height": 158.8,
       "across": 0.456,
+      "strength": 47.8,
       "kind": "tilted",
       "deg": 117
     },
@@ -513,6 +571,7 @@
       "support": 30956,
       "height": 55.1,
       "across": 0.444,
+      "strength": 48.1,
       "kind": "tilted",
       "deg": 116
     },
@@ -522,6 +581,7 @@
       "support": 33703,
       "height": 57.8,
       "across": 0.431,
+      "strength": 48.3,
       "kind": "tilted",
       "deg": 116
     },
@@ -531,6 +591,7 @@
       "support": 38600,
       "height": 159.2,
       "across": 0.419,
+      "strength": 48.6,
       "kind": "tilted",
       "deg": 115
     },
@@ -540,6 +601,7 @@
       "support": 48083,
       "height": 118.6,
       "across": 0.406,
+      "strength": 48.8,
       "kind": "tilted",
       "deg": 114
     },
@@ -549,6 +611,7 @@
       "support": 58809,
       "height": 108.7,
       "across": 0.394,
+      "strength": 49,
       "kind": "tilted",
       "deg": 113
     },
@@ -558,6 +621,7 @@
       "support": 44995,
       "height": 70.4,
       "across": 0.381,
+      "strength": 49.1,
       "kind": "tilted",
       "deg": 112
     },
@@ -567,6 +631,7 @@
       "support": 31622,
       "height": 105.1,
       "across": 0.369,
+      "strength": 49.3,
       "kind": "tilted",
       "deg": 112
     },
@@ -576,6 +641,7 @@
       "support": 42552,
       "height": 167,
       "across": 0.356,
+      "strength": 49.4,
       "kind": "tilted",
       "deg": 111
     },
@@ -585,6 +651,7 @@
       "support": 54116,
       "height": 87.2,
       "across": 0.344,
+      "strength": 49.5,
       "kind": "tilted",
       "deg": 110
     },
@@ -594,6 +661,7 @@
       "support": 28694,
       "height": 40,
       "across": 0.331,
+      "strength": 49.6,
       "kind": "tilted",
       "deg": 109
     },
@@ -603,6 +671,7 @@
       "support": 3643,
       "height": 129.3,
       "across": 0.319,
+      "strength": 49.7,
       "kind": "tilted",
       "deg": 109
     },
@@ -612,6 +681,7 @@
       "support": 56177,
       "height": 124.7,
       "across": 0.306,
+      "strength": 49.8,
       "kind": "tilted",
       "deg": 108
     },
@@ -621,6 +691,7 @@
       "support": 23625,
       "height": 136.8,
       "across": 0.294,
+      "strength": 49.9,
       "kind": "tilted",
       "deg": 107
     },
@@ -630,6 +701,7 @@
       "support": 22279,
       "height": 36.3,
       "across": 0.281,
+      "strength": 49.9,
       "kind": "tilted",
       "deg": 106
     },
@@ -639,6 +711,7 @@
       "support": 51619,
       "height": 78.3,
       "across": 0.269,
+      "strength": 50,
       "kind": "tilted",
       "deg": 106
     },
@@ -648,6 +721,7 @@
       "support": 39645,
       "height": 160.5,
       "across": 0.256,
+      "strength": 50,
       "kind": "tilted",
       "deg": 105
     },
@@ -657,6 +731,7 @@
       "support": 44968,
       "height": 112.7,
       "across": 0.244,
+      "strength": 50,
       "kind": "tilted",
       "deg": 104
     },
@@ -666,6 +741,7 @@
       "support": 42308,
       "height": 70.4,
       "across": 0.231,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 103
     },
@@ -675,6 +751,7 @@
       "support": 48882,
       "height": 83.9,
       "across": 0.219,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 103
     },
@@ -684,6 +761,7 @@
       "support": 48338,
       "height": 118.6,
       "across": 0.206,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 102
     },
@@ -693,6 +771,7 @@
       "support": 33655,
       "height": 152.9,
       "across": 0.194,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 101
     },
@@ -702,6 +781,7 @@
       "support": 48127,
       "height": 66.3,
       "across": 0.181,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 100
     },
@@ -711,6 +791,7 @@
       "support": 27650,
       "height": 40.1,
       "across": 0.169,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 100
     },
@@ -720,6 +801,7 @@
       "support": 25539,
       "height": 136.9,
       "across": 0.156,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 99
     },
@@ -729,6 +811,7 @@
       "support": 61880,
       "height": 132.3,
       "across": 0.144,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 98
     },
@@ -738,6 +821,7 @@
       "support": 48090,
       "height": 104.7,
       "across": 0.131,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 98
     },
@@ -747,6 +831,7 @@
       "support": 16179,
       "height": 28.5,
       "across": 0.119,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 97
     },
@@ -756,6 +841,7 @@
       "support": 33478,
       "height": 101.9,
       "across": 0.106,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 96
     },
@@ -765,6 +851,7 @@
       "support": 32540,
       "height": 152.2,
       "across": 0.094,
+      "strength": 50,
       "kind": "onSide",
       "deg": 95
     },
@@ -774,6 +861,7 @@
       "support": 33928,
       "height": 105.7,
       "across": 0.081,
+      "strength": 50,
       "kind": "onSide",
       "deg": 95
     },
@@ -783,6 +871,7 @@
       "support": 14171,
       "height": 26.3,
       "across": 0.069,
+      "strength": 50,
       "kind": "onSide",
       "deg": 94
     },
@@ -792,6 +881,7 @@
       "support": 44529,
       "height": 96.4,
       "across": 0.056,
+      "strength": 50,
       "kind": "onSide",
       "deg": 93
     },
@@ -801,6 +891,7 @@
       "support": 57839,
       "height": 140.1,
       "across": 0.044,
+      "strength": 50,
       "kind": "onSide",
       "deg": 93
     },
@@ -810,6 +901,7 @@
       "support": 21654,
       "height": 128.5,
       "across": 0.031,
+      "strength": 50,
       "kind": "onSide",
       "deg": 92
     },
@@ -819,6 +911,7 @@
       "support": 31171,
       "height": 43.4,
       "across": 0.019,
+      "strength": 50,
       "kind": "onSide",
       "deg": 91
     },
@@ -828,6 +921,7 @@
       "support": 51772,
       "height": 70.3,
       "across": 0.006,
+      "strength": 50,
       "kind": "onSide",
       "deg": 90
     },
@@ -837,6 +931,7 @@
       "support": 27443,
       "height": 136.9,
       "across": 0.006,
+      "strength": 50,
       "kind": "onSide",
       "deg": 90
     },
@@ -846,6 +941,7 @@
       "support": 52872,
       "height": 138,
       "across": 0.019,
+      "strength": 50,
       "kind": "onSide",
       "deg": 89
     },
@@ -855,6 +951,7 @@
       "support": 29843,
       "height": 65.8,
       "across": 0.031,
+      "strength": 50,
       "kind": "onSide",
       "deg": 88
     },
@@ -864,6 +961,7 @@
       "support": 18916,
       "height": 44.7,
       "across": 0.044,
+      "strength": 50,
       "kind": "onSide",
       "deg": 87
     },
@@ -873,6 +971,7 @@
       "support": 48274,
       "height": 132.1,
       "across": 0.056,
+      "strength": 50,
       "kind": "onSide",
       "deg": 87
     },
@@ -882,6 +981,7 @@
       "support": 26649,
       "height": 137.7,
       "across": 0.069,
+      "strength": 50,
       "kind": "onSide",
       "deg": 86
     },
@@ -891,6 +991,7 @@
       "support": 60876,
       "height": 96.1,
       "across": 0.081,
+      "strength": 50,
       "kind": "onSide",
       "deg": 85
     },
@@ -900,6 +1001,7 @@
       "support": 18580,
       "height": 31.7,
       "across": 0.094,
+      "strength": 50,
       "kind": "onSide",
       "deg": 85
     },
@@ -909,6 +1011,7 @@
       "support": 12661,
       "height": 105.7,
       "across": 0.106,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 84
     },
@@ -918,6 +1021,7 @@
       "support": 63357,
       "height": 154.1,
       "across": 0.119,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 83
     },
@@ -927,6 +1031,7 @@
       "support": 10517,
       "height": 97.8,
       "across": 0.131,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 82
     },
@@ -936,6 +1041,7 @@
       "support": 13668,
       "height": 28,
       "across": 0.144,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 82
     },
@@ -945,6 +1051,7 @@
       "support": 63490,
       "height": 109,
       "across": 0.156,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 81
     },
@@ -954,6 +1061,7 @@
       "support": 20583,
       "height": 130.5,
       "across": 0.169,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 80
     },
@@ -963,6 +1071,7 @@
       "support": 38077,
       "height": 137,
       "across": 0.181,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 80
     },
@@ -972,6 +1081,7 @@
       "support": 19341,
       "height": 38,
       "across": 0.194,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 79
     },
@@ -981,6 +1091,7 @@
       "support": 28547,
       "height": 68.8,
       "across": 0.206,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 78
     },
@@ -990,6 +1101,7 @@
       "support": 61414,
       "height": 155.4,
       "across": 0.219,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 77
     },
@@ -999,6 +1111,7 @@
       "support": 17563,
       "height": 117.4,
       "across": 0.231,
+      "strength": 50.1,
       "kind": "tilted",
       "deg": 77
     },
@@ -1008,6 +1121,7 @@
       "support": 50916,
       "height": 83.2,
       "across": 0.244,
+      "strength": 50,
       "kind": "tilted",
       "deg": 76
     },
@@ -1017,6 +1131,7 @@
       "support": 45893,
       "height": 75.3,
       "across": 0.256,
+      "strength": 50,
       "kind": "tilted",
       "deg": 75
     },
@@ -1026,6 +1141,7 @@
       "support": 14591,
       "height": 113.6,
       "across": 0.269,
+      "strength": 50,
       "kind": "tilted",
       "deg": 74
     },
@@ -1035,6 +1151,7 @@
       "support": 65501,
       "height": 161.2,
       "across": 0.281,
+      "strength": 49.9,
       "kind": "tilted",
       "deg": 74
     },
@@ -1044,6 +1161,7 @@
       "support": 31836,
       "height": 76.2,
       "across": 0.294,
+      "strength": 49.9,
       "kind": "tilted",
       "deg": 73
     },
@@ -1053,6 +1171,7 @@
       "support": 21577,
       "height": 39.1,
       "across": 0.306,
+      "strength": 49.8,
       "kind": "tilted",
       "deg": 72
     },
@@ -1062,6 +1181,7 @@
       "support": 48618,
       "height": 140,
       "across": 0.319,
+      "strength": 49.7,
       "kind": "tilted",
       "deg": 71
     },
@@ -1071,6 +1191,7 @@
       "support": 17340,
       "height": 124.1,
       "across": 0.331,
+      "strength": 49.6,
       "kind": "tilted",
       "deg": 71
     },
@@ -1080,6 +1201,7 @@
       "support": 571,
       "height": 128.7,
       "across": 0.344,
+      "strength": 49.5,
       "kind": "tilted",
       "deg": 70
     },
@@ -1089,6 +1211,7 @@
       "support": 18648,
       "height": 42.3,
       "across": 0.356,
+      "strength": 49.4,
       "kind": "tilted",
       "deg": 69
     },
@@ -1098,6 +1221,7 @@
       "support": 319,
       "height": 88.8,
       "across": 0.369,
+      "strength": 49.3,
       "kind": "tilted",
       "deg": 68
     },
@@ -1107,6 +1231,7 @@
       "support": 62102,
       "height": 168.1,
       "across": 0.381,
+      "strength": 49.1,
       "kind": "tilted",
       "deg": 68
     },
@@ -1116,6 +1241,7 @@
       "support": 13755,
       "height": 103.3,
       "across": 0.394,
+      "strength": 49,
       "kind": "tilted",
       "deg": 67
     },
@@ -1125,6 +1251,7 @@
       "support": 36882,
       "height": 69.9,
       "across": 0.406,
+      "strength": 48.8,
       "kind": "tilted",
       "deg": 66
     },
@@ -1134,6 +1261,7 @@
       "support": 60008,
       "height": 112.6,
       "across": 0.419,
+      "strength": 48.6,
       "kind": "tilted",
       "deg": 65
     },
@@ -1143,6 +1271,7 @@
       "support": 21235,
       "height": 118.4,
       "across": 0.431,
+      "strength": 48.3,
       "kind": "tilted",
       "deg": 64
     },
@@ -1152,6 +1281,7 @@
       "support": 55102,
       "height": 158.9,
       "across": 0.444,
+      "strength": 48.1,
       "kind": "tilted",
       "deg": 64
     },
@@ -1161,6 +1291,7 @@
       "support": 31404,
       "height": 56.4,
       "across": 0.456,
+      "strength": 47.8,
       "kind": "tilted",
       "deg": 63
     },
@@ -1170,6 +1301,7 @@
       "support": 33930,
       "height": 57.7,
       "across": 0.469,
+      "strength": 47.5,
       "kind": "tilted",
       "deg": 62
     },
@@ -1179,6 +1311,7 @@
       "support": 53997,
       "height": 160.5,
       "across": 0.481,
+      "strength": 47.2,
       "kind": "tilted",
       "deg": 61
     },
@@ -1188,6 +1321,7 @@
       "support": 20250,
       "height": 115.6,
       "across": 0.494,
+      "strength": 46.9,
       "kind": "tilted",
       "deg": 60
     },
@@ -1197,6 +1331,7 @@
       "support": 57018,
       "height": 116.4,
       "across": 0.506,
+      "strength": 46.5,
       "kind": "tilted",
       "deg": 60
     },
@@ -1206,6 +1341,7 @@
       "support": 40234,
       "height": 80.9,
       "across": 0.519,
+      "strength": 46.2,
       "kind": "tilted",
       "deg": 59
     },
@@ -1215,6 +1351,7 @@
       "support": 3182,
       "height": 100,
       "across": 0.531,
+      "strength": 45.8,
       "kind": "tilted",
       "deg": 58
     },
@@ -1224,6 +1361,7 @@
       "support": 56317,
       "height": 171.2,
       "across": 0.544,
+      "strength": 45.3,
       "kind": "tilted",
       "deg": 57
     },
@@ -1233,6 +1371,7 @@
       "support": 2917,
       "height": 84.5,
       "across": 0.556,
+      "strength": 44.9,
       "kind": "tilted",
       "deg": 56
     },
@@ -1242,6 +1381,7 @@
       "support": 28059,
       "height": 63.5,
       "across": 0.569,
+      "strength": 44.5,
       "kind": "tilted",
       "deg": 55
     },
@@ -1251,6 +1391,7 @@
       "support": 7225,
       "height": 139.9,
       "across": 0.581,
+      "strength": 44,
       "kind": "tilted",
       "deg": 54
     },
@@ -1260,6 +1401,7 @@
       "support": 17843,
       "height": 113.2,
       "across": 0.594,
+      "strength": 43.5,
       "kind": "tilted",
       "deg": 54
     },
@@ -1269,6 +1411,7 @@
       "support": 8087,
       "height": 149.2,
       "across": 0.606,
+      "strength": 43,
       "kind": "tilted",
       "deg": 53
     },
@@ -1278,6 +1421,7 @@
       "support": 32852,
       "height": 69.4,
       "across": 0.619,
+      "strength": 42.5,
       "kind": "tilted",
       "deg": 52
     },
@@ -1287,6 +1431,7 @@
       "support": 3345,
       "height": 74.8,
       "across": 0.631,
+      "strength": 41.9,
       "kind": "tilted",
       "deg": 51
     },
@@ -1296,6 +1441,7 @@
       "support": 51263,
       "height": 168.7,
       "across": 0.644,
+      "strength": 41.4,
       "kind": "tilted",
       "deg": 50
     },
@@ -1305,6 +1451,7 @@
       "support": 3265,
       "height": 99.5,
       "across": 0.656,
+      "strength": 40.8,
       "kind": "tilted",
       "deg": 49
     },
@@ -1314,6 +1461,7 @@
       "support": 365,
       "height": 104.1,
       "across": 0.669,
+      "strength": 40.2,
       "kind": "tilted",
       "deg": 48
     },
@@ -1323,6 +1471,7 @@
       "support": 453,
       "height": 113.4,
       "across": 0.681,
+      "strength": 39.6,
       "kind": "tilted",
       "deg": 47
     },
@@ -1332,6 +1481,7 @@
       "support": 3451,
       "height": 100.1,
       "across": 0.694,
+      "strength": 39.1,
       "kind": "tilted",
       "deg": 46
     },
@@ -1341,6 +1491,7 @@
       "support": 10369,
       "height": 164.7,
       "across": 0.706,
+      "strength": 38.5,
       "kind": "tilted",
       "deg": 45
     },
@@ -1350,6 +1501,7 @@
       "support": 18338,
       "height": 81.7,
       "across": 0.719,
+      "strength": 37.8,
       "kind": "tilted",
       "deg": 44
     },
@@ -1359,6 +1511,7 @@
       "support": 12404,
       "height": 80.8,
       "across": 0.731,
+      "strength": 37.2,
       "kind": "tilted",
       "deg": 43
     },
@@ -1368,6 +1521,7 @@
       "support": 33125,
       "height": 153.5,
       "across": 0.744,
+      "strength": 36.6,
       "kind": "tilted",
       "deg": 42
     },
@@ -1377,6 +1531,7 @@
       "support": 24395,
       "height": 99,
       "across": 0.756,
+      "strength": 36,
       "kind": "tilted",
       "deg": 41
     },
@@ -1386,6 +1541,7 @@
       "support": 28121,
       "height": 135.1,
       "across": 0.769,
+      "strength": 35.4,
       "kind": "tilted",
       "deg": 40
     },
@@ -1395,6 +1551,7 @@
       "support": 9956,
       "height": 89.3,
       "across": 0.781,
+      "strength": 34.8,
       "kind": "tilted",
       "deg": 39
     },
@@ -1404,6 +1561,7 @@
       "support": 22982,
       "height": 89.9,
       "across": 0.794,
+      "strength": 34.2,
       "kind": "tilted",
       "deg": 37
     },
@@ -1413,6 +1571,7 @@
       "support": 29756,
       "height": 162.4,
       "across": 0.806,
+      "strength": 33.6,
       "kind": "tilted",
       "deg": 36
     },
@@ -1422,6 +1581,7 @@
       "support": 23562,
       "height": 92.1,
       "across": 0.819,
+      "strength": 33,
       "kind": "tilted",
       "deg": 35
     },
@@ -1431,6 +1591,7 @@
       "support": 10662,
       "height": 96.3,
       "across": 0.831,
+      "strength": 32.4,
       "kind": "tilted",
       "deg": 34
     },
@@ -1440,6 +1601,7 @@
       "support": 27137,
       "height": 131.3,
       "across": 0.844,
+      "strength": 31.8,
       "kind": "tilted",
       "deg": 32
     },
@@ -1449,6 +1611,7 @@
       "support": 24863,
       "height": 95.4,
       "across": 0.856,
+      "strength": 31.2,
       "kind": "tilted",
       "deg": 31
     },
@@ -1458,6 +1621,7 @@
       "support": 33686,
       "height": 147,
       "across": 0.869,
+      "strength": 30.6,
       "kind": "tilted",
       "deg": 30
     },
@@ -1467,6 +1631,7 @@
       "support": 16447,
       "height": 94.5,
       "across": 0.881,
+      "strength": 30,
       "kind": "tilted",
       "deg": 28
     },
@@ -1476,6 +1641,7 @@
       "support": 23087,
       "height": 96.3,
       "across": 0.894,
+      "strength": 29.5,
       "kind": "tilted",
       "deg": 27
     },
@@ -1485,6 +1651,7 @@
       "support": 33190,
       "height": 146.2,
       "across": 0.906,
+      "strength": 28.9,
       "kind": "tilted",
       "deg": 25
     },
@@ -1494,6 +1661,7 @@
       "support": 25263,
       "height": 99.7,
       "across": 0.919,
+      "strength": 28.4,
       "kind": "tilted",
       "deg": 23
     },
@@ -1503,6 +1671,7 @@
       "support": 22956,
       "height": 118.5,
       "across": 0.931,
+      "strength": 27.8,
       "kind": "tilted",
       "deg": 21
     },
@@ -1512,6 +1681,7 @@
       "support": 20289,
       "height": 110.8,
       "across": 0.944,
+      "strength": 27.3,
       "kind": "tilted",
       "deg": 19
     },
@@ -1521,6 +1691,7 @@
       "support": 21859,
       "height": 101.9,
       "across": 0.956,
+      "strength": 26.8,
       "kind": "tilted",
       "deg": 17
     },
@@ -1530,6 +1701,7 @@
       "support": 26660,
       "height": 131.6,
       "across": 0.969,
+      "strength": 26.2,
       "kind": "tilted",
       "deg": 14
     },
@@ -1539,6 +1711,7 @@
       "support": 18267,
       "height": 102.7,
       "across": 0.981,
+      "strength": 25.7,
       "kind": "tilted",
       "deg": 11
     },
@@ -1548,6 +1721,7 @@
       "support": 16412,
       "height": 102.6,
       "across": 0.994,
+      "strength": 25.2,
       "kind": "tilted",
       "deg": 6
     },
@@ -1557,6 +1731,7 @@
       "support": 9159,
       "height": 16.7,
       "across": 0.105,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 96
     },
@@ -1566,6 +1741,7 @@
       "support": 12039,
       "height": 23.9,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 93
     },
@@ -1575,6 +1751,7 @@
       "support": 6926,
       "height": 18.3,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 87
     },
@@ -1584,6 +1761,7 @@
       "support": 5637,
       "height": 16.7,
       "across": 0.105,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 84
     },
@@ -1593,6 +1771,7 @@
       "support": 12908,
       "height": 23.9,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 87
     },
@@ -1602,6 +1781,7 @@
       "support": 10683,
       "height": 18.3,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 93
     },
@@ -1611,6 +1791,7 @@
       "support": 5511,
       "height": 16.7,
       "across": 0.105,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 84
     },
@@ -1620,6 +1801,7 @@
       "support": 6918,
       "height": 18.3,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 87
     },
@@ -1629,6 +1811,7 @@
       "support": 9149,
       "height": 16.7,
       "across": 0.105,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 96
     },
@@ -1638,6 +1821,7 @@
       "support": 10742,
       "height": 18.3,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 93
     },
@@ -1647,6 +1831,7 @@
       "support": 12913,
       "height": 23.9,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 87
     },
@@ -1656,6 +1841,7 @@
       "support": 21803,
       "height": 136.7,
       "across": 0.105,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 84
     },
@@ -1665,6 +1851,7 @@
       "support": 26728,
       "height": 140.7,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 87
     },
@@ -1674,6 +1861,7 @@
       "support": 29324,
       "height": 148.9,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 93
     },
@@ -1683,6 +1871,7 @@
       "support": 32740,
       "height": 148.9,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 93
     },
@@ -1692,6 +1881,7 @@
       "support": 30028,
       "height": 140.7,
       "across": 0.052,
+      "strength": 50,
       "kind": "onSide",
       "deg": 87
     },
@@ -1701,6 +1891,7 @@
       "support": 46664,
       "height": 96.2,
       "across": 0.589,
+      "strength": 43.7,
       "kind": "tilted",
       "deg": 54
     },
@@ -1710,6 +1901,7 @@
       "support": 40870,
       "height": 89.7,
       "across": 0.642,
+      "strength": 41.4,
       "kind": "tilted",
       "deg": 50
     },
@@ -1719,6 +1911,7 @@
       "support": 11303,
       "height": 97,
       "across": 0.718,
+      "strength": 37.9,
       "kind": "tilted",
       "deg": 44
     },
@@ -1728,6 +1921,7 @@
       "support": 17961,
       "height": 110.8,
       "across": 0.741,
+      "strength": 36.8,
       "kind": "tilted",
       "deg": 42
     },
@@ -1737,6 +1931,7 @@
       "support": 5884,
       "height": 117.5,
       "across": 0.688,
+      "strength": 39.3,
       "kind": "tilted",
       "deg": 47
     },
@@ -1746,6 +1941,7 @@
       "support": 51260,
       "height": 110.3,
       "across": 0.612,
+      "strength": 42.7,
       "kind": "tilted",
       "deg": 52
     },
@@ -1755,6 +1951,7 @@
       "support": 5844,
       "height": 13.1,
       "across": 0.068,
+      "strength": 50,
       "kind": "onSide",
       "deg": 94
     },
@@ -1764,6 +1961,7 @@
       "support": 3173,
       "height": 12,
       "across": 0.022,
+      "strength": 50,
       "kind": "onSide",
       "deg": 89
     },
@@ -1773,6 +1971,7 @@
       "support": 11237,
       "height": 26,
       "across": 0.022,
+      "strength": 50,
       "kind": "onSide",
       "deg": 89
     },
@@ -1782,6 +1981,7 @@
       "support": 22280,
       "height": 41,
       "across": 0.068,
+      "strength": 50,
       "kind": "onSide",
       "deg": 94
     },
@@ -1791,6 +1991,7 @@
       "support": 24961,
       "height": 42.2,
       "across": 0.159,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 99
     },
@@ -1800,6 +2001,7 @@
       "support": 16885,
       "height": 28,
       "across": 0.159,
+      "strength": 50.1,
       "kind": "onSide",
       "deg": 99
     },
@@ -1809,6 +2011,7 @@
       "support": 1847,
       "height": 97.5,
       "across": 0.367,
+      "strength": 49.3,
       "kind": "tilted",
       "deg": 68
     },
@@ -1818,6 +2021,7 @@
       "support": 2545,
       "height": 92.1,
       "across": 0.451,
+      "strength": 47.9,
       "kind": "tilted",
       "deg": 63
     },
@@ -1827,6 +2031,7 @@
       "support": 1975,
       "height": 83.1,
       "across": 0.451,
+      "strength": 47.9,
       "kind": "tilted",
       "deg": 63
     },
@@ -1836,6 +2041,7 @@
       "support": 33128,
       "height": 79.2,
       "across": 0.367,
+      "strength": 49.3,
       "kind": "tilted",
       "deg": 68
     },
@@ -1845,6 +2051,7 @@
       "support": 32393,
       "height": 84.7,
       "across": 0.283,
+      "strength": 49.9,
       "kind": "tilted",
       "deg": 74
     },
@@ -1854,6 +2061,7 @@
       "support": 208,
       "height": 93.9,
       "across": 0.283,
+      "strength": 49.9,
       "kind": "tilted",
       "deg": 74
     }

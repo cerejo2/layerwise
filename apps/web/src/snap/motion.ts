@@ -12,6 +12,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 export interface ScrollHooks {
   onHero: (p: number) => void;
   onStory: (p: number) => void;
+  /** Your turn's section, from its top entering the screen to its bottom leaving it. */
+  onPlay: (p: number) => void;
   onAfter: (p: number) => void;
   onScrollTo: (fn: (y: number) => void) => void;
 }
@@ -28,6 +30,7 @@ export function startSnapMotion(root: HTMLElement, hooks: ScrollHooks): () => vo
     const at = (sel: string) => root.querySelector(sel);
     const hero = at('[data-sn="hero"]');
     const story = at('[data-sn="story"]');
+    const play = at('[data-sn="play"]');
     const after = at('[data-sn="after"]');
     if (hero)
       ScrollTrigger.create({
@@ -42,6 +45,13 @@ export function startSnapMotion(root: HTMLElement, hooks: ScrollHooks): () => vo
         start: 'top top',
         end: 'bottom bottom',
         onUpdate: (s) => hooks.onStory(s.progress),
+      });
+    if (play)
+      ScrollTrigger.create({
+        trigger: play,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (s) => hooks.onPlay(s.progress),
       });
     if (after)
       ScrollTrigger.create({

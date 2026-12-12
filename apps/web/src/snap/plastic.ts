@@ -5,7 +5,8 @@
  * - the crack itself, running across the section as it opens;
  * - the fracture face: the layer it broke along, with its two walls and the sparse infill inside,
  *   air between the lines;
- * - a print in progress: nothing above the layer being laid, the newest layer hot;
+ * - a print in progress: nothing above the layer being laid, the newest layers still glossy (PLA
+ *   at 210 °C doesn't glow: it shines, wet, until it cools);
  * - an x-ray of the layers, two-tone bands, to show which way they're stacked.
  * A MeshPhysicalMaterial underneath (clearcoat, the room's reflections, soft shadows).
  */
@@ -22,11 +23,10 @@ export interface PlasticUniforms {
   /** The crack's front across the shank, mm along x (-6 → 6), and how open it is, 0..1. */
   uFront: { value: number };
   uOpen: { value: number };
-  /** Above this height (mm, along uAxis) nothing is printed yet; uHeat makes the newest layer glow. */
+  /** Above this height (mm, along uAxis) nothing is printed yet; uFresh makes the newest layers wet. */
   uCut: { value: number };
-  uHeat: { value: number };
+  uFresh: { value: number };
   uXray: { value: number };
-  uHot: { value: THREE.Color };
   uBand: { value: THREE.Color };
   uTime: { value: number };
 }
@@ -54,9 +54,8 @@ uniform float uStress;
 uniform float uFront;
 uniform float uOpen;
 uniform float uCut;
-uniform float uHeat;
+uniform float uFresh;
 uniform float uXray;
-uniform vec3 uHot;
 uniform vec3 uBand;
 uniform float uTime;
 const float CRACK_Z = ${CRACK_Z.toFixed(3)};
@@ -113,6 +112,14 @@ if (snapFace) {
   diffuseColor.rgb = c;
 }
 
+// printing: the layers just laid are still wet, a touch deeper in colour, and glossy (below)
+float snapWet = 0.0;
+if (uCut < 1e5) {
+  snapWet = exp(-max(uCut - snapH, 0.0) / (uLayer * 6.0)) * uFresh;
+  if (!gl_FrontFacing) snapWet = uFresh;
+  diffuseColor.rgb *= 1.0 - 0.14 * snapWet;
+}
+
 // printing: from above you see the newest layer, solid, its infill lines catching the light
 if (!gl_FrontFacing && uCut < 1e5) {
   vec3 a = abs(uAxis);
@@ -127,6 +134,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 0.55, uBand, 0.6
 `;
 
 const FRAG_ROUGH = /* glsl */ `
+roughnessFactor = mix(roughnessFactor, 0.08, snapWet);
 roughnessFactor = mix(roughnessFactor, 0.92, snapFrac);
 roughnessFactor = mix(roughnessFactor, 0.75, clamp(snapWhite, 0.0, 1.0) * 0.6);
 `;
@@ -144,14 +152,6 @@ if (snapFrac < 0.5) {
 }
 `;
 
-const FRAG_EMISSIVE = /* glsl */ `
-float snapAbove = uCut - snapH;
-float snapGlow = exp(-max(snapAbove, 0.0) / (uLayer * 3.0));
-// the top of a part being printed is the layer just laid: it glows across, not only at its edge
-if (!gl_FrontFacing && uCut < 1e5) snapGlow = 0.55;
-totalEmissiveRadiance += uHot * snapGlow * uHeat * 2.2;
-`;
-
 const FRAG_CLIP = /* glsl */ `
 if (dot(vObj, uAxis) > uCut) discard;
 `;
@@ -167,9 +167,8 @@ export function makePlastic(colour: THREE.ColorRepresentation): {
     uFront: { value: -100 },
     uOpen: { value: 0 },
     uCut: { value: 1e6 },
-    uHeat: { value: 0 },
+    uFresh: { value: 0 },
     uXray: { value: 0 },
-    uHot: { value: new THREE.Color('#ff6a1a') },
     uBand: { value: new THREE.Color('#ffffff') },
     uTime: { value: 0 },
   };
@@ -198,10 +197,9 @@ export function makePlastic(colour: THREE.ColorRepresentation): {
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>\n${FRAG_ROUGH}`,
       )
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${FRAG_NORMAL}`)
       .replace(
-        '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>\n${FRAG_EMISSIVE}`,
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>\n${FRAG_NORMAL}`,
       );
   };
   // Every hook shares one program; each keeps its own uniforms.
