@@ -59,8 +59,8 @@
       },
       "chat": {
         "title": "In your chat",
-        "body": "Ask Claude for a part in words: I build it, find the best way to print it, and the app makes the file.",
-        "link": "Make one in Claude"
+        "body": "Ask Claude, ChatGPT, Gemini or Grok for a part in words: I build it, find the best way to print it, and the app makes the file.",
+        "link": "Connect your chat"
       },
       "shop": {
         "title": "For print shops",
@@ -136,7 +136,7 @@
   "part": {
     "info": "{{triangles}} triangles · {{x}} × {{y}} × {{z}} mm",
     "inverted": "The file was inside out. I fixed it.",
-    "fromChat": "Made in Claude",
+    "fromChat": "Made in a chat",
     "repairTitle": "I tidied the mesh first",
     "repairClean": "The mesh was closed and clean, nothing to fix",
     "repairDuplicates": "Duplicate triangles removed: {{n}}",
@@ -181,7 +181,7 @@
     "loading": "Loading…",
     "facesLoading": "Finding the faces you can click…",
     "loadError": "I couldn't read that file. Is it a valid STL, OBJ or 3MF?",
-    "linkError": "I couldn't read the part in this link. Ask Claude to make it again.",
+    "linkError": "I couldn't read the part in this link. Ask the chat to make it again.",
     "search": "Find the best orientation",
     "searching": "Trying orientations: {{done}} of {{total}}",
     "searchError": "I couldn't finish the search",
@@ -355,16 +355,6 @@
       },
       "ask": "Ask the AI · {{limit}} free a day"
     },
-    "inClaude": {
-      "title": "Layerwise in Claude",
-      "body": "If you use Claude, add the Layerwise connector: you ask for a part in the chat, with its measures, Claude makes it and works out how to print it, and it opens here. It runs on your own Claude plan, with no key.",
-      "address": "Connector address",
-      "copy": "Copy",
-      "copied": "Copied",
-      "steps": "In Claude, add a custom connector with this address and sign in with this account. The parts you make there show up in",
-      "parts": "My parts",
-      "guide": "How it works"
-    },
     "think": {
       "drawing": "Drawing the part from seven sides",
       "drew": "Drew the part from seven sides",
@@ -372,6 +362,16 @@
       "lookingFree": "The free AI is looking at the views",
       "fill": "Then I fill in the answers it is sure of",
       "slow": "When they are busy, the free services can take up to a minute"
+    },
+    "inChat": {
+      "title": "Layerwise in your chat",
+      "body": "If you use Claude, ChatGPT, Gemini or Grok, add the Layerwise connector: you ask for a part in the chat, with its measures, the chat makes it and works out how to print it, and it opens here. It runs on your own plan, with no key.",
+      "address": "Connector address",
+      "copy": "Copy",
+      "copied": "Copied",
+      "steps": "In your chat app, add a custom connector with this address and sign in with this account. The parts you make there show up in",
+      "parts": "My parts",
+      "guide": "How it works"
     }
   },
   "fixtures": {
@@ -751,7 +751,7 @@
     "sentBody": "I sent a sign-in link to {{email}}. Open it in this browser and you come back signed in.",
     "sentAgain": "Use another email",
     "keepsTitle": "What your account keeps",
-    "keepsParts": "The parts Claude makes for you",
+    "keepsParts": "The parts your chat makes for you",
     "keepsPartsNote": "Each one as its recipe, a few lines of text, so it opens here on any device",
     "keepsNot": "Never a file from your computer",
     "keepsNotNote": "A part you open from your disk stays in this browser, signed in or not",
@@ -773,8 +773,8 @@
     }
   },
   "consent": {
-    "signInTitle": "Sign in to link Claude",
-    "signInIntro": "Claude asked to use your Layerwise account. Sign in first and I'll show you what it can do.",
+    "signInTitle": "Sign in to link your chat",
+    "signInIntro": "A chat app asked to use your Layerwise account. Sign in first and I'll show you which one and what it can do.",
     "loading": "Reading the request…",
     "title": "{{client}} wants to use your Layerwise account",
     "as": "You're signed in as {{who}}.",
@@ -787,17 +787,17 @@
     "cannotOther": "See anything else in your account, or anyone else's",
     "allow": "Allow",
     "deny": "Don't allow",
-    "undo": "You can unlink Claude at any time in Claude's connector settings",
-    "failedTitle": "I couldn't link Claude",
-    "tryAgain": "Go back to Claude and connect Layerwise again.",
+    "undo": "You can unlink it at any time in the chat app's connector settings",
+    "failedTitle": "I couldn't link your chat",
+    "tryAgain": "Go back to the chat app and connect Layerwise again.",
     "returnsTo": "After you answer, you go back to"
   },
   "parts": {
     "title": "My parts",
-    "intro": "The parts Claude made for you through the Layerwise connector. Open one to orient it, choose the settings and export it.",
+    "intro": "The parts your chat made for you through the Layerwise connector. Open one to orient it, choose the settings and export it.",
     "loading": "Loading your parts…",
     "emptyTitle": "No parts yet",
-    "emptyBody": "Turn on the Layerwise connector in Claude and ask for a part, with its measures. It shows up here.",
+    "emptyBody": "Turn on the Layerwise connector in your chat (Claude, ChatGPT, Gemini or Grok) and ask for a part, with its measures. It shows up here.",
     "open": "Open",
     "delete": "Delete",
     "confirmDelete": "Delete {{name}}? This can't be undone."
@@ -1000,8 +1000,8 @@
     "shopOwnersBody": "Your shop keeps what you type in its settings: its name and link, the note for clients, the printer, the filaments and the prices. Anyone with the link sees the name, the note, the printer and the prices, because the quote is worked out from them. Your email is never shown to clients.\n\nClients' jobs are yours to handle: you can open, move and delete them on #shop. The 30-day clean-up above applies to them too.",
     "accountTitle": "Your account",
     "accountBody": "To sign you in I keep your email, your name and picture if Google or GitHub share them, and when you signed in. Supabase Auth handles the sign-in. There is no password, so none is stored.\n\nThe account also keeps the parts Claude makes for you: each one's name and recipe (the shapes and measures it is built from) and the date.",
-    "connectorTitle": "The Layerwise connector in Claude",
-    "connectorBody": "When you link Claude, it sends me the recipes of the parts you ask for, and I send back their size, seven views, the orientation and the settings, and the part in 3D for the card that shows it in the chat. This runs on a Supabase Edge Function, as you, and keeps nothing besides the recipes above.\n\nWhat you write in the chat stays between you and Anthropic, under Anthropic's privacy policy. I only see what Claude passes to my tools.",
+    "connectorTitle": "The Layerwise connector in your chat",
+    "connectorBody": "When you link a chat app (Claude, ChatGPT, Gemini or Grok), it sends me the recipes of the parts you ask for, and I send back their size, seven views, the orientation and the settings, and the part in 3D for the card that shows it in the chat. This runs on a Supabase Edge Function, as you, and keeps nothing besides the recipes above.\n\nWhat you write in the chat stays between you and the company behind that chat app (Anthropic, OpenAI, Google or xAI), under its privacy policy. I only see what the chat passes to my tools.",
     "whereTitle": "Where it is kept",
     "whereBody": "The account, the parts, the shops, the jobs and their files are in a Supabase project in the European Union (Paris). The app is a static site on GitHub Pages; GitHub may keep standard server logs, such as IP addresses, for its own security.",
     "neverTitle": "What I never do",
@@ -1016,31 +1016,6 @@
     "changesBody": "If this page changes, the date above changes with it, and the history is public in the project's repository.",
     "contactTitle": "Contact",
     "contactBody": "Questions or requests about your data:"
-  },
-  "claude": {
-    "title": "Layerwise in Claude",
-    "intro": "Ask Claude for a part in words. I build it, find the best way to print it and show it in the chat, and the app makes the file for your slicer. It uses your Claude plan: there's no key to set up.",
-    "connectTitle": "Connect it",
-    "connect1": "In Claude, open Settings, then Connectors.",
-    "connect2": "Find Layerwise in the directory, or add a custom connector with the address below.",
-    "connect3": "Sign in with Google or GitHub when Claude asks. It's free, and this account keeps the parts you make.",
-    "askTitle": "Ask for a part",
-    "askBody": "Say what the part is for and give the measures you know. Claude writes the part as simple solids, checks seven views of it and fixes what doesn't match. Then tell it what the part has to withstand, and I search about 200 orientations for your goal.",
-    "example": {
-      "hook": "Make me a hook to hang a backpack on a door, with two screw holes",
-      "bracket": "A shelf bracket with a brace, 80 mm on each side. Print it strong",
-      "box": "A box 80 × 50 × 30 mm with a lid that slides in",
-      "settings": "What settings should I use in PETG?"
-    },
-    "cardTitle": "What you see in the chat",
-    "cardBody": "A card with the part in 3D on the bed: drag it to turn it. After the search it shows the best three ways up. Pick one and the part turns onto it, with my reasons, the support it needs, its height and an estimate of filament, time and cost.",
-    "cardAlt": "The card in the chat: a backpack hook on the bed, three ways to print it, the reasons for the best one and an estimate",
-    "appTitle": "Open it in the app",
-    "appBody": "“Open in Layerwise” opens the part here, signed in. You can change the goal and the filament, compare the poses, cut it if it’s too big for your bed, and export a 3MF with the settings for PrusaSlicer, Bambu Studio or OrcaSlicer, or an STL with a settings sheet.",
-    "limitsTitle": "What it does well",
-    "limitsBody": "Functional parts: hooks, brackets, boxes, lids, spacers, adapters, knobs. Organic shapes such as figures are out of reach of a recipe; for those, open your own file in the app.\n\nThe engine decides how to print and Claude explains its reasons. Time and filament are ranges, not a slicer: check the slicer’s numbers before you print.",
-    "partsTitle": "Your parts",
-    "partsBody": "Each part made in the chat is kept in your account as its recipe, the shapes and measures it’s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink Claude in its connector settings. The connector never sees your chat, only what Claude passes to my tools."
   },
   "snap": {
     "sceneLabel": "A printed spool hanger breaks along a layer under a spool of filament. Then it is printed again on its side, and it holds",
@@ -1093,7 +1068,7 @@
       "title": "How I'd do it with yours",
       "one": {
         "title": "Show me the part",
-        "body": "STL, 3MF or OBJ, or ask Claude for one in words. I read it here, in your browser."
+        "body": "STL, 3MF or OBJ, or ask your chat for one in words. I read it here, in your browser."
       },
       "two": {
         "title": "Tell me what it's for",
@@ -1131,5 +1106,61 @@
       },
       "estimate": "My estimate with typical PLA, not a test"
     }
+  },
+  "chat": {
+    "title": "Layerwise in your chat",
+    "intro": "Ask your chat for a part in words. I build it, find the best way to print it and show it there, and the app makes the file for your slicer. It works in Claude, ChatGPT, Gemini and Grok, with the same address and on your own plan: there's no key to set up.",
+    "connectTitle": "Connect it",
+    "pick": "Your chat",
+    "menus": "Menus change: if a step doesn't match, look for “custom connector” or “custom app” in the chat's settings.",
+    "apps": {
+      "claude": {
+        "name": "Claude",
+        "s1": "In Claude, open Settings, then Connectors.",
+        "s2": "Find Layerwise in the directory, or add a custom connector with the address below.",
+        "s3": "Sign in with Google or GitHub when Claude asks. It's free, and this account keeps the parts you make."
+      },
+      "chatgpt": {
+        "name": "ChatGPT",
+        "s1": "In ChatGPT, open Settings, then Apps. If there's no way to add your own, turn on developer mode in the advanced settings.",
+        "s2": "Create an app with the address below, with OAuth to sign in.",
+        "s3": "Sign in with Google or GitHub when ChatGPT asks, then turn Layerwise on in the chat's tools.",
+        "note": "Adding your own app takes a paid ChatGPT plan, and some plans allow it only in developer mode. OpenAI's help says which."
+      },
+      "gemini": {
+        "name": "Gemini",
+        "s1": "On gemini.google.com, open Settings, then Connected apps.",
+        "s2": "Under Custom apps, add one with the address below.",
+        "s3": "Sign in with Google or GitHub when Gemini asks.",
+        "note": "Custom apps are reaching Gemini accounts over time. Until yours has them, Gemini CLI connects with the same address."
+      },
+      "grok": {
+        "name": "Grok",
+        "s1": "On grok.com, open Connectors and add a new one: Custom.",
+        "s2": "Give it the address below.",
+        "s3": "Sign in with Google or GitHub when Grok asks.",
+        "note": "On Grok Business and Enterprise, an admin may have to add it in the xAI console first."
+      }
+    },
+    "localTitle": "On your own computer",
+    "localBody": "The same tools also run on your computer, for Claude Desktop, Claude Code, Codex, Gemini CLI, Cursor and VS Code. They read and write the files on your disk and need no account.",
+    "localLink": "How to set it up",
+    "askTitle": "Ask for a part",
+    "askBody": "Say what the part is for and give the measures you know. The chat writes the part as simple solids, checks seven views of it and fixes what doesn't match. Then tell it what the part has to withstand, and I search about 200 orientations for your goal.",
+    "example": {
+      "hook": "Make me a hook to hang a backpack on a door, with two screw holes",
+      "bracket": "A shelf bracket with a brace, 80 mm on each side. Print it strong",
+      "box": "A box 80 × 50 × 30 mm with a lid that slides in",
+      "settings": "What settings should I use in PETG?"
+    },
+    "cardTitle": "What you see in the chat",
+    "cardBody": "In chats that show MCP apps, such as Claude, a card with the part in 3D on the bed: drag it to turn it. After the search it shows the best three ways up. Pick one and the part turns onto it, with my reasons, the support it needs, its height and an estimate of filament, time and cost. Elsewhere the same answer comes as text and pictures.",
+    "cardAlt": "The card in the chat: a backpack hook on the bed, three ways to print it, the reasons for the best one and an estimate",
+    "appTitle": "Open it in the app",
+    "appBody": "“Open in Layerwise” opens the part here, signed in. You can change the goal and the filament, compare the poses, cut it if it’s too big for your bed, and export a 3MF with the settings for PrusaSlicer, Bambu Studio or OrcaSlicer, or an STL with a settings sheet.",
+    "limitsTitle": "What it does well",
+    "limitsBody": "Functional parts: hooks, brackets, boxes, lids, spacers, adapters, knobs. Organic shapes such as figures are out of reach of a recipe; for those, open your own file in the app.\n\nThe engine decides how to print and the chat explains its reasons. Time and filament are ranges, not a slicer: check the slicer’s numbers before you print.",
+    "partsTitle": "Your parts",
+    "partsBody": "Each part made in the chat is kept in your account as its recipe, the shapes and measures it’s built from, so it opens again whenever you need it. You can delete any of them in My parts, and unlink a chat in its connector settings. The connector never sees your conversation, only what the chat passes to my tools."
   }
 }
