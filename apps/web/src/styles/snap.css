@@ -120,6 +120,51 @@ html:has(.sn-root) {
     border-bottom-color: var(--sn-line);
     backdrop-filter: blur(12px);
   }
+  /* a veil of the set's colour where the words sit over the film, so they read on any frame */
+  .sn-scrim {
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+    transition: opacity 700ms var(--lw-ease-out);
+  }
+  .sn-scrim--top {
+    top: 0;
+    height: 52%;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--sn-bg) 88%, transparent) 0%,
+      color-mix(in oklab, var(--sn-bg) 55%, transparent) 55%,
+      transparent
+    );
+  }
+  .sn-scrim--bottom {
+    bottom: 0;
+    height: 58%;
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--sn-bg) 90%, transparent) 0%,
+      color-mix(in oklab, var(--sn-bg) 60%, transparent) 50%,
+      transparent
+    );
+  }
+  @media (min-width: 1024px) {
+    .sn-scrim--top {
+      height: 46%;
+      background: linear-gradient(
+        to right,
+        color-mix(in oklab, var(--sn-bg) 70%, transparent) 0%,
+        transparent 55%
+      );
+    }
+    .sn-scrim--bottom {
+      height: 50%;
+      background: linear-gradient(
+        to right,
+        color-mix(in oklab, var(--sn-bg) 75%, transparent) 0%,
+        transparent 55%
+      );
+    }
+  }
   /* the 3D fades in on its first frame, over the set's own colour */
   .sn-stage {
     opacity: 0;
