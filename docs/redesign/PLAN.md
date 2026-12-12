@@ -17,6 +17,13 @@ so each branch still builds, tests and lints green.
 | `claude/design-blueprint` | Blueprint: an engineering drawing on a drafting table; sheets you pan, drag and zoom | Cyanotype · Drafting · CAD | done: [#5](https://github.com/cerejo2/layerwise/pull/5) |
 | `claude/design-firmware` | Firmware: the site as a printer's CRT terminal, ASCII 3D, draggable windows, G-code prompt | Phosphor · Amber · LCD | done: [#6](https://github.com/cerejo2/layerwise/pull/6) |
 
+## Decision (2026-12-12)
+
+The finalists were Molten, Toybox and Snap; a council of five advisors weighed them. **Snap**
+became the landing on `claude/site-snap` (draft PR into main), with the rest of the site in its
+theme, calmly: see `snap.md` and design-system.md → v3. The other branches stay as they are, open
+draft PRs, for reference.
+
 ## Rules that still hold in every branch
 
 - EN and PT for every string (`locales.test.ts`), the app's voice (first person, "tu", no hype, no `!`).

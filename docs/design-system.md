@@ -1,4 +1,4 @@
-# Layerwise design system (v2)
+# Layerwise design system (v3)
 
 > Tokens, voice and rules. Screens, components and motion come in Phase 6, after the 1b design gate (WORKFLOW §5.5).
 > Implementation: [`apps/web/src/styles/tokens.css`](../apps/web/src/styles/tokens.css) and [`index.css`](../apps/web/src/styles/index.css).
@@ -41,30 +41,31 @@ The chrome stays quiet so the part is the brightest thing on the screen.
 
 ## Colour tokens
 
-One graphite ramp with a hint of warmth for every surface, three text roles, one accent. Contrast checked with the WCAG formula (AA = 4.5:1 for text, 3:1 for controls).
+One warm ramp for every surface, three text roles, one accent: the orange of the PLA the landing's hook is printed in, as a **fill** (with dark text on it) and a deeper **ink** of it for text and outlines. Contrast checked with the WCAG formula (AA = 4.5:1 for text, 3:1 for controls). Dark is the Workshop, light the Studio (v3, below).
 
 | Token (Tailwind) | Dark | Light | Use | Contrast on `bg` (dark / light) |
 |------------------|------|-------|-----|---------------------------------|
-| `bg` | `#141312` | `#F7F6F3` | Page | |
-| `viewport` | `#0E0D0C` | `#E9E7E2` | 3D canvas background | |
-| `surface` | `#1B1A18` | `#FFFFFF` | Panels | |
-| `surface-2` | `#252321` | `#F0EEEA` | Raised: selected cards, active chips, info boxes | |
-| `border` | `fg` at 8% | `fg` at 10% | Hairlines | |
-| `border-strong` | `#6F6B65` | `#78736B` | Form fields, controls | 3.5 / 4.4 |
-| `fg` | `#EDEBE7` | `#1B1A17` | Primary text | 15.6 / 16.1 |
-| `fg-muted` | `#A8A49D` | `#57534C` | Secondary text | 7.5 / 7.1 |
-| `fg-subtle` | `#8F8B84` | `#6C675F` | Meta and captions only | 5.5 / 5.2 |
-| `accent` | `#F97316` | `#B93D0B` | Main action, selection, the best result | 6.6 / 5.2 |
-| `on-accent` | `#141312` | `#FFFFFF` | Text on accent | 6.6 / 5.6 |
-| `success` | `#4CC38A` | `#137638` | What a pose gains; the holes repair closed (the pulse in the 3D view) | 8.4 / 5.3 |
-| `info` | `#56B6C9` | `#0D6E88` | Load direction | 7.9 / 5.4 |
-| `warning` | `#E5A33B` | `#A14A07` | What a pose costs | 8.5 / 5.6 |
-| `danger` | `#F2666A` | `#C53030` | Errors | 6.1 / 5.1 |
-| `ring` | `#EDEBE7` | `#1B1A17` | Focus outline (visible over 3D) | 15.6 / 16.1 |
+| `bg` | `#13110F` | `#E8E4DD` | Page | |
+| `viewport` | `#0D0C0A` | `#DDD8CF` | 3D canvas background | |
+| `surface` | `#1A1714` | `#F4F1EC` | Panels | |
+| `surface-2` | `#24201C` | `#ECE8E1` | Raised: selected cards, active chips, info boxes | |
+| `border` | `fg` at 9% | `fg` at 12% | Hairlines | |
+| `border-strong` | `#756D63` | `#7C766D` | Form fields, controls | 3.7 / 3.6 |
+| `fg` | `#F2ECE4` | `#151413` | Primary text | 16.1 / 14.5 |
+| `fg-muted` | `#A39A8E` | `#57524B` | Secondary text | 6.8 / 6.1 |
+| `fg-subtle` | `#8F877C` | `#67615A` | Meta and captions only | 5.3 / 4.8 |
+| `accent` | `#FF5A1F` | `#E04A10` | Fills: the main action, selection, bars, the best result | 6.0 / 3.2 |
+| `accent-ink` | `#FF6A33` | `#A8380A` | Orange text and outlines (the "Best" tag, selected cards, links) | 6.6 / 5.1 |
+| `on-accent` | `#151413` | `#151413` | Text on accent | 5.9 / 4.5 |
+| `success` | `#4CC38A` | `#17703D` | What a pose gains; the holes repair closed (the pulse in the 3D view) | 8.5 / 4.8 |
+| `info` | `#56B6C9` | `#0D6E88` | Load direction | 8.0 / 4.6 |
+| `warning` | `#E5A33B` | `#A14A07` | What a pose costs | 8.6 / 4.7 |
+| `danger` | `#F2666A` | `#B42318` | Errors; "breaks" on the landing | 6.2 / 5.2 |
+| `ring` | `#F2ECE4` | `#151413` | Focus outline (visible over 3D) | 16.1 / 14.5 |
 
-On `surface-2` every text role still reaches 4.5:1 (lowest: `fg-subtle`, 4.6 dark and 4.8 light).
+On paper the orange fill is a shade deeper than the hook's plastic so a selected chip still stands 3:1 off the page. On `surface-2` every text role still reaches 4.5:1.
 
-**Score map** (`--lw-heat-0..4`), worse → better: dark `#45403B → #5A4A3D → #8A5A37 → #C2652A → #F97316`, light `#CFCAC2 → #C9B09B → #D08A55 → #D4621F → #B93D0B`. One hue family, so "better" reads as "hotter" without a rainbow. Never the only signal: the top picks are ringed and numbered.
+**Score map** (`--lw-heat-0..4`), worse → better: dark `#45403B → #5A4A3D → #8A5A37 → #C45A2A → #FF5A1F`, light `#D3CDC4 → #CFB29B → #D98A55 → #E2622A → #E04A10`. One hue family, so "better" reads as "hotter" without a rainbow. Never the only signal: the top picks are ringed and numbered.
 
 **3D view** (three.js reads these at runtime through `useCssVars`, so the scene follows the theme):
 
@@ -74,7 +75,7 @@ On `surface-2` every text role still reaches 4.5:1 (lowest: `fg-subtle`, 4.6 dar
 | `--lw-overhang` | `#E5484D` | `#DC2626` | Faces that need support. Red, as in most slicers, so orange only ever means "action" or "best" |
 | `--lw-support` | `#0E7490` | `#0891B2` | Support the engine measured, drawn under the overhangs |
 | `--lw-cut` | `#A0704A` | `#B9773F` | Faces a split leaves and the dowels that join them: the inside of the plastic, a muted tan that is neither the accent nor a warning |
-| `--lw-bed-cell` / `--lw-bed-section` | `#262422` / `#4A4743` | `#D6D3CD` / `#A8A49D` | Print-bed grid, 10 mm / 50 mm |
+| `--lw-bed-cell` / `--lw-bed-section` | `#24211E` / `#48433E` | `#D3CEC5` / `#A39D94` | Print-bed grid, 10 mm / 50 mm |
 
 Overhang, support and cut faces always come with a text legend in the view.
 
@@ -82,16 +83,17 @@ Overhang, support and cut faces always come with a text legend in the view.
 
 | Role | Font | Notes |
 |------|------|-------|
-| Headings, body, UI | IBM Plex Sans 400/500 (600 only for rare emphasis) | Hierarchy from size and colour, not weight. Sentence case everywhere: no uppercase tracked labels |
+| Page titles, the name, the main calls (v3) | Big Shoulders Display (variable), 800 titles, 700 buttons | Upper case, condensed, leading 0.86–0.92 (`.lw-title`, `.lw-btn--lg`, `.sn-display`). Only these: never body text or small labels |
+| Body, UI | IBM Plex Sans 400/500 (600 only for rare emphasis) | Hierarchy from size and colour, not weight. Sentence case |
 | Readouts (the signature) | JetBrains Mono (variable) | `font-mono tabular`, unit in `fg-subtle` |
 
-Sizes: 12 meta, 14 body and controls, 16 lead, 24–28 page title, 40–60 home headline (500, `-0.02em` from 40 px up; never negative tracking under 16 px). The landing hero (decided 2026-12-11) keeps Plex Sans 500, no second face: up to 96 px (`clamp(2.4rem, min(5.6vw, 9.5svh), 6rem)`), leading 0.98, tracking `-0.04em`, the second line in `fg-muted`; section titles up to 72 px at `-0.035em`.
+Sizes: 12 meta, 14 body and controls, 16 lead, 32–48 page titles in the display face; the landing's headline up to 90 px.
 
 ## Shape, depth, motion
 
 | Token | Value | Use |
 |-------|-------|-----|
-| `rounded-sm/md/lg/xl` | 6 / 10 / 16 / 24 px | Tags / controls / cards and panels / large panels. Nested radius: inner = outer − padding, never below 4 |
+| `rounded-sm/md/lg/xl` | 2 / 3 / 4 / 6 px | Square-ish, like a print off the bed (v3): buttons and tags / controls / cards and panels / large panels. Never pills |
 | `shadow-panel` | dark: a 3% inset top highlight; light: `0 1px 2px` at 5% | Depth on dark comes from surface steps and hairlines, not shadows. No glows anywhere |
 | `--lw-dur-instant/fast/base/slow/hero` | 100 / 160 / 260 / 480 / 900 ms | Press / hover / panel / model / before → after |
 | `ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Every UI transition |
@@ -136,5 +138,18 @@ What changes from v1:
 - **Anything that moves by itself for more than 5 s can be paused** (WCAG 2.2.2): the pause in the landing's Z rail, or M84.
 - **Numbers say what they are:** measured on your device, worked out by the engine, or my estimate.
 - **One button for the whole site** (`components/button.ts`, `.lw-btn` in index.css): on hover the colour prints in from the bottom, six layers in steps with a faint line between them, and unprints the same way; a press squashes a little; on a touch screen the fill prints on press. Primary is the accent; secondary is outlined and prints `surface-2`; ghost is text that steps to `fg`; danger is the danger colour. This replaces v1's "hover is a colour step" for buttons: it is still a colour step, delivered the way a printer would.
+
+## v3: the Snap theme, calm (2026-12-12)
+
+The owner picked Snap for the landing (a council of five weighed it against Molten and Toybox) and asked for the rest of the site to take its theme, calmly. The landing is where things move; every other page is still.
+
+- **Two sets, one per theme.** Dark is the Workshop (warm near-black, a lamp's warmth in the greys, a pegboard and a wooden bench on the landing); light is the Studio (a paper cyclorama). The landing's 3D follows the site's theme; its own set switcher is gone.
+- **One orange, the hook's PLA:** `accent` is a fill with dark text on it, `accent-ink` its deeper shade for text and outlines (the table above). Nothing else is orange.
+- **The display face** for page titles, the name in the header and a page's main call (`.lw-title`, `.lw-btn--lg`); body and UI stay Plex Sans, readouts JetBrains Mono.
+- **Square and flat:** radii of 2 to 6 px; buttons are a hairline or a fill that prints in from the bottom in six steps on hover, a pixel down when pressed. v2's leaning towards the pointer, the sheen and the slab's edge are gone, and so are the cards that leaned.
+- **The page behind** every screen but the tool is the landing's set, still: a soft light on the cove (`.lw-cove`, `components/Backdrop.tsx`). v2's moving filament field is gone, and the reading pages have the same backdrop.
+- **The landing** (`apps/web/src/snap/`, `docs/redesign/snap.md`): the headline and the call are on screen from the first frame; the film plays on a first visit; its numbers come from the engine at build time, and the break is labelled a simulation.
+
+What v2 introduced and v3 keeps: effects come from printing (the fill that prints in, the layers, the bed), numbers say what they are (measured, worked out by the engine, or my estimate), anything that moves by itself can be stopped or skipped.
 
 *The unslop rules are adapted from unslop by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0.*
